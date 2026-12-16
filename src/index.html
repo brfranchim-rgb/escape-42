@@ -747,6 +747,7 @@ function toggleLamp(on) {
   flashMsg(G.lamp ? 'Lanterna ligada' : 'Lanterna desligada', '#fff2d2'); broadcast();
 }
 function hint() {
+  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 's1' ? 'Olhe a prancheta presa na parede, ao lado do cofre.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
   if (G.stage !== 1) return;
   const keys = Object.keys(G.found), nf = keys.length;
   let h;
@@ -946,11 +947,7 @@ const R_LINKS = {
   p1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.3) }],
   k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.3) }]
 };
-const R_SYMS = [
-  { node: 's1', room: 'cirurgia', key: 'cirurgia7', p: { u: .88, v: .45 } },
-  { node: 'p1', room: 'cirurgia', key: 'cirurgia9', p: { u: .37, v: .655 } },
-  { node: 'k1', room: 'corredor', key: 'corredor3', p: { u: .645, v: .49 } }
-];
+const R_SYMS = []; // versão realista: sem símbolos na parede; a senha fica na prancheta ao lado do cofre
 const R_SAFE = { node: 's1', room: 'cirurgia', p: { u: .677, v: .557 } };
 const START = REAL ? ['s1', uy(.3)] : ['c1', 0];
 const NODES = REAL ? R_NODES : {
@@ -1227,7 +1224,7 @@ function vLoop(t) {
     gl.drawElements(gl.TRIANGLES, VG.n, gl.UNSIGNED_SHORT, 0);
   }
   const ck = G.stage ? fmt(elapsed()) : vClock; if (ck !== vClock) { vClock = ck; $('#clock').textContent = ck; }
-  const ob = G.stage === 2 ? 'Cofre aberto.' : `Símbolos encontrados: ${Object.keys(G.found).length} de 3 · o cofre fica na Ala Cirúrgica`;
+  const ob = G.stage === 2 ? 'Cofre aberto.' : REAL ? 'Descubra a senha do cofre da sala de cirurgia' : `Símbolos encontrados: ${Object.keys(G.found).length} de 3 · o cofre fica na Ala Cirúrgica`;
   if (ob !== vObj) { vObj = ob; $('#obj').textContent = ob; }
 }
 
