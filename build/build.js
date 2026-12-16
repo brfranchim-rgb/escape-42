@@ -33,12 +33,14 @@ fs.writeFileSync(path.join(dist, 'index.html'), html);
 const lite = html.replace('<script src="three.r128.es5.js"></script>', '');
 if (lite === html) console.warn('aviso: tag do three.js não encontrada para leve.html');
 fs.writeFileSync(path.join(dist, 'leve.html'), lite);
+fs.writeFileSync(path.join(dist, 'realista.html'), lite); // fotos 360° reais (mesmo arquivo; o caminho decide)
 fs.copyFileSync(path.join(root, 'config.js'), path.join(dist, 'config.js'));
 fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({ cleanUrls: true }, null, 2) + '\n');
 // imagens 360°
-const pano = path.join(root, 'pano');
-if (fs.existsSync(pano)) {
-  fs.mkdirSync(path.join(dist, 'pano'), { recursive: true });
-  fs.readdirSync(pano).forEach(f => fs.copyFileSync(path.join(pano, f), path.join(dist, 'pano', f)));
-}
+['pano', 'pano-real'].forEach(dir => {
+  const src = path.join(root, dir);
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(path.join(dist, dir), { recursive: true });
+  fs.readdirSync(src).forEach(f => fs.copyFileSync(path.join(src, f), path.join(dist, dir, f)));
+});
 console.log('ok:', n, 'scripts convertidos;', Math.round(fs.statSync(threeOut).size / 1024), 'KB de three.js');
