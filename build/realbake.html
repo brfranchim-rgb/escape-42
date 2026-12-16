@@ -8,9 +8,9 @@
 const log = s => { document.getElementById('log').textContent += s + '\n'; };
 const W = 4096, H = 2048;
 const JOBS = [
-  { id: 's1', src: 'surgery_4k.hdr', hdr: 1.0, tint: [0.97, 1.0, 0.97], lit: 1.0, sat: 0.6, syms: [], note: { u: .705, v: .5 }, surf: { wall: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .3, tile: 2.2, color: .45, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .3, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 } }, stains: 4, seed: 3 },
-  { id: 'p1', src: 'hospital_room.jpg', tint: [0.97, 1.0, 0.97], lit: 1.0, sat: 0.6, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .3, tile: 2.2, color: .45, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .3, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 } }, stains: 3, seed: 7 },
-  { id: 'k1', src: 'debris_basement_corridor.jpg', tint: [0.95, 1.0, 0.9], lit: 1.05, sat: 0.65, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .25, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .25, tile: 2.2, color: .4, top: 1.2 }, floor: { tex: 'damaged_concrete_floor_03', k: .25, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .25, tile: 3.2, color: .05 }, ceilH: 2.8 }, stains: 3, seed: 11 }
+  { id: 's1', src: 'surgery_4k.hdr', hdr: 1.0, tint: [0.92, 1.0, 0.86], lit: 1.0, sat: 0.35, syms: [], note: { u: .705, v: .5 }, surf: { wall: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .3, tile: 2.2, color: .45, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .3, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 } }, stains: 4, seed: 3 },
+  { id: 'p1', src: 'hospital_room.jpg', tint: [0.93, 1.0, 0.85], lit: 1.0, sat: 0.32, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .3, tile: 2.2, color: .45, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .3, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .3, tile: 3.2, color: .05 } }, stains: 3, seed: 7 },
+  { id: 'k1', src: 'debris_basement_corridor.jpg', tint: [0.95, 1.0, 0.9], lit: 1.05, sat: 0.5, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .25, tile: 3.2, color: .05 }, band: { tex: 'painted_concrete', k: .25, tile: 2.2, color: .4, top: 1.2 }, floor: { tex: 'damaged_concrete_floor_03', k: .25, tile: 3, color: .05 }, ceil: { tex: 'concrete_wall_003', k: .25, tile: 3.2, color: .05 }, ceilH: 2.8 }, stains: 3, seed: 11 }
 ];
 let seed = 1; const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
@@ -81,7 +81,7 @@ function grade(src, dst, job, dark) {
       r = Math.pow(r, 1.1) * k * .88; gg = Math.pow(gg, 1.1) * k * .97; b = Math.pow(b, 1.1) * k * 1.05;
     } else {
       // com a lanterna: mais contraste e cor de hospital velho
-      r = Math.pow(r, 1.1) * job.lit * t[0] * 1.02; gg = Math.pow(gg, 1.1) * job.lit * t[1]; b = Math.pow(b, 1.1) * job.lit * t[2] * .98;
+      r = Math.pow(r, 1.1) * job.lit * t[0] * 1.08; gg = Math.pow(gg, 1.1) * job.lit * t[1]; b = Math.pow(b, 1.1) * job.lit * t[2] * .92;
     }
     const n = (Math.random() - .5) * (dark ? .02 : .035); // granulado
     d[i] = Math.max(0, Math.min(255, (r + n) * 255)); d[i + 1] = Math.max(0, Math.min(255, (gg + n) * 255)); d[i + 2] = Math.max(0, Math.min(255, (b + n) * 255)); d[i + 3] = 255;
@@ -169,7 +169,7 @@ async function surfaceGrime(ctx, s) {
     const img = job.hdr ? await loadHDR(job.src, job.hdr) : await load(job.src);
     seed = job.seed;
     bg.drawImage(img, 0, 0, W, H);
-    await surfaceGrime(bg, job.surf); // azulejo encardido, mofo, tinta verde descascando, piso estragado
+    if (job.surf && job.surf.on) await surfaceGrime(bg, job.surf); // desligado: Bruno preferiu a versão limpa (16/12/2026)
     // sujeira e sangue sobre a foto original (valem para as duas versões)
     bg.globalCompositeOperation = 'multiply'; grime(bg); bg.globalCompositeOperation = 'source-over';
     blood(bg, job.stains);
