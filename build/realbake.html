@@ -161,7 +161,31 @@ async function surfaceGrime(ctx, s) {
   ctx.putImageData(id, 0, 0);
 }
 
-(async () => {  const base = document.createElement('canvas'); base.width = W; base.height = H; const bg = base.getContext('2d');
+// sala de cirurgia: a porta branca ao lado da principal vira parede, e uma porta igual aparece na parede oposta
+function moveDoor(g) {
+  const sx = 2470, sy = 838, sw = 150, sh = 562, dx = 3660; // região da porta branca (foto 4096 x 2048) e destino
+  const py = 790, ph = 610; const patch = g.getImageData(sx + 2, py, sw - 4, ph);
+  // apaga: cada linha vira um degradê entre a parede da esquerda e a da direita, com granulado leve
+  const id = g.getImageData(sx - 6, sy, sw + 12, sh), p = id.data, W2 = sw + 12;
+  for (let y = 0; y < sh; y++) {
+    const L = [0, 0, 0], R = [0, 0, 0];
+    for (let k = 0; k < 4; k++) for (let c = 0; c < 3; c++) { L[c] += p[(y * W2 + k) * 4 + c] / 4; R[c] += p[(y * W2 + W2 - 1 - k) * 4 + c] / 4; }
+    for (let x = 4; x < W2 - 4; x++) { const t = (x - 4) / (W2 - 9), n = (Math.random() - .5) * 3; const a = Math.min(1, y / 40); for (let c = 0; c < 3; c++) { const i = (y * W2 + x) * 4 + c; p[i] = p[i] + (L[c] + (R[c] - L[c]) * t + n - p[i]) * a; } }
+  }
+  g.putImageData(id, sx - 6, sy);
+  // cola a porta na parede oposta, com as bordas misturadas à parede
+  const pw = sw - 4, dst = g.getImageData(dx, py, pw, ph), q = dst.data, s = patch.data;
+  // ajusta o tom linha a linha: a diferença de cor nas bordas é corrigida em degradê, para não ficar um retângulo
+  for (let y = 0; y < ph; y++) {
+    const dl = [0, 0, 0], dr = [0, 0, 0];
+    for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) { dl[c] += (q[(y * pw + k) * 4 + c] - s[(y * pw + k) * 4 + c]) / 3; dr[c] += (q[(y * pw + pw - 1 - k) * 4 + c] - s[(y * pw + pw - 1 - k) * 4 + c]) / 3; }
+    for (let x = 0; x < pw; x++) {
+      const t = x / (pw - 1), e = Math.min(1, y / 30), i = (y * pw + x) * 4;
+      for (let c = 0; c < 3; c++) { const v = s[i + c] + dl[c] + (dr[c] - dl[c]) * t; q[i + c] = q[i + c] + (v - q[i + c]) * e; }
+    }
+  }
+  g.putImageData(dst, dx, py);
+}(async () => {  const base = document.createElement('canvas'); base.width = W; base.height = H; const bg = base.getContext('2d');
   const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
   const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2; const sg = small.getContext('2d');
   sg.imageSmoothingQuality = 'high';
@@ -169,6 +193,7 @@ async function surfaceGrime(ctx, s) {
     const img = job.hdr ? await loadHDR(job.src, job.hdr) : await load(job.src);
     seed = job.seed;
     bg.drawImage(img, 0, 0, W, H);
+    if (job.id === 's1') moveDoor(bg);
     if (job.surf && job.surf.on) await surfaceGrime(bg, job.surf); // desligado: Bruno preferiu a versão limpa (16/12/2026)
     // sujeira e sangue sobre a foto original (valem para as duas versões)
     bg.globalCompositeOperation = 'multiply'; grime(bg); bg.globalCompositeOperation = 'source-over';
