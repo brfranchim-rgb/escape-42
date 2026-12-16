@@ -939,22 +939,22 @@ const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360°
 /* Versão realista (/realista): fotos 360° reais. Pontos em coordenadas da foto (u = horizontal, v = vertical, 0..1). */
 const R_NODES = {
   s1: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Centro da sala' },
-  s1a: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Fundo da sala', off: { u: .26, m: 1.5 } },
-  s1b: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Bancada', off: { u: .1, m: 1.4 } },
-  s1c: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Perto do cofre', off: { u: .68, m: 1.3 } },
+  s1a: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Fundo da sala', off: { u: .26, m: 1.05 } },
+  s1b: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Bancada', off: { u: .1, m: 1.0 } },
+  s1c: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Perto do cofre', off: { u: .68, m: .95 } },
   p1: { room: 'cirurgia', name: 'Sala de preparo' },
   k1: { room: 'corredor', name: 'Corredor do subsolo' }
 };
 const S1_DOORS = [
   { to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .559, v: .56 }, yaw: uy(.36) },
-  { to: 'p1', door: true, label: 'Entrar na sala de preparo', p: { u: .622, v: .56 }, yaw: uy(.2) }
+  { to: 'p1', door: true, label: 'Entrar na sala de preparo', p: { u: .913, v: .56 }, yaw: uy(.2) }
 ];
 const R_LINKS = {
   s1: S1_DOORS.concat([{ to: 's1a' }, { to: 's1b' }, { to: 's1c' }]),
   s1a: S1_DOORS.concat([{ to: 's1' }, { to: 's1b' }]),
   s1b: S1_DOORS.concat([{ to: 's1' }, { to: 's1a' }]),
   s1c: S1_DOORS.concat([{ to: 's1' }]),
-  p1: [{ to: 's1c', door: true, label: 'Ir para a sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.15) }],
+  p1: [{ to: 's1', door: true, label: 'Ir para a sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.41) }],
   k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.06) }]
 };
 const R_SYMS = []; // versão realista: sem símbolos na parede; a senha fica na prancheta ao lado do cofre
@@ -1204,7 +1204,7 @@ function vLoop(t) {
   if (fwd && !VS.fwdHeld && VS.aim && !VS.aim.safe && !G.panel) { if (VS.aim.L.lock && !G.open[VS.aim.L.to + VS.aim.L.lock]) vAct(); else vGo(VS.aim.L); }
   VS.fwdHeld = fwd;
   if (VS.walk) { // caminhar dentro da mesma foto
-    const W = VS.walk; W.t = Math.min(1, W.t + dt / .8); const e = W.t * W.t * (3 - 2 * W.t);
+    const W = VS.walk; W.t = Math.min(1, W.t + dt / 1.1); const e = W.t * W.t * (3 - 2 * W.t);
     VS.cam = [W.a[0] + (W.b[0] - W.a[0]) * e, W.a[1] + (W.b[1] - W.a[1]) * e];
     if (W.t >= 1) { VS.walk = null; enterNode(W.to, null).then(() => { VS.busy = false; }, () => { VS.busy = false; }); }
   }
