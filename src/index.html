@@ -190,7 +190,8 @@ const Q = (() => {
 })();
 const LOW = Q.low;
 // /leve: versão com cenas 360° pré-renderizadas (a TV só mostra imagens; nada de 3D ao vivo)
-const VIEW = /\/leve(\.html)?$/.test(location.pathname) || /[?&]modo=leve/.test(location.search);
+const REAL = /\/realista(\.html)?$/.test(location.pathname) || /[?&]modo=realista/.test(location.search); // fotos 360° reais
+const VIEW = REAL || /\/leve(\.html)?$/.test(location.pathname) || /[?&]modo=leve/.test(location.search);
 if (LOW || Q.tv) document.documentElement.className += ' lite';
 
 /* ---------------- sala compartilhada ----------------
@@ -933,7 +934,26 @@ function loop(t) {
    "d" (escura, sem lanterna) e "l" (iluminada pela lanterna, com os símbolos).
    A TV desenha a escura e, no círculo da lanterna, a iluminada.
    ========================================================= */
-const NODES = {
+const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360° (0..1) -> direção
+/* Versão realista (/realista): fotos 360° reais. Pontos em coordenadas da foto (u = horizontal, v = vertical, 0..1). */
+const R_NODES = {
+  s1: { room: 'cirurgia', name: 'Sala de cirurgia' },
+  p1: { room: 'cirurgia', name: 'Sala de preparo' },
+  k1: { room: 'corredor', name: 'Corredor do subsolo' }
+};
+const R_LINKS = {
+  s1: [{ to: 'k1', door: true, label: 'Sair para o corredor', p: { u: .559, v: .56 }, yaw: uy(.36) }, { to: 'p1', door: true, label: 'Entrar na sala de preparo', p: { u: .622, v: .56 }, yaw: uy(.2) }],
+  p1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.3) }],
+  k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.3) }]
+};
+const R_SYMS = [
+  { node: 's1', room: 'cirurgia', key: 'cirurgia7', p: { u: .88, v: .45 } },
+  { node: 'p1', room: 'cirurgia', key: 'cirurgia9', p: { u: .37, v: .655 } },
+  { node: 'k1', room: 'corredor', key: 'corredor3', p: { u: .645, v: .49 } }
+];
+const R_SAFE = { node: 's1', room: 'cirurgia', p: { u: .677, v: .557 } };
+const START = REAL ? ['s1', uy(.3)] : ['c1', 0];
+const NODES = REAL ? R_NODES : {
   c1: { room: 'cirurgia', x: 0, z: 2.8, name: 'Entrada da Ala Cirúrgica' },
   c2: { room: 'cirurgia', x: 0, z: 0.3, name: 'Centro da sala' },
   c3: { room: 'cirurgia', x: 2.4, z: -0.4, name: 'Armário de medicamentos' },
@@ -946,7 +966,7 @@ const NODES = {
   k5: { room: 'corredor', x: 0, z: -13, name: 'Fim do corredor' }
 };
 // ligações: para onde dá para ir de cada ponto (porta = troca de sala, com ponto de mira e direção de chegada)
-const LINKS = {
+const LINKS = REAL ? R_LINKS : {
   c1: [{ to: 'c2' }, { to: 'k1', door: true, label: 'Entrar no corredor', p: [0, 1.5, 3.6], yaw: 0 }],
   c2: [{ to: 'c1' }, { to: 'c3' }, { to: 'c4' }, { to: 'c5' }],
   c3: [{ to: 'c2' }, { to: 'c5' }],
@@ -958,14 +978,15 @@ const LINKS = {
   k4: [{ to: 'k3' }, { to: 'k5' }],
   k5: [{ to: 'k4' }]
 };
-const SYMS = [
+const SYMS = REAL ? R_SYMS : [
   { room: 'cirurgia', key: 'cirurgia-3.96', p: [-3.96, 1.85, -1.0] },
   { room: 'cirurgia', key: 'cirurgia2.2', p: [2.2, .75, -3.96] },
   { room: 'corredor', key: 'corredor-1.47', p: [-1.47, 1.7, -4.2] }
 ];
-const SAFE = { room: 'cirurgia', p: [3.2, .75, -.35] };
+const SAFE = REAL ? R_SAFE : { room: 'cirurgia', p: [3.2, .75, -.35] };
 // direção (yaw/pitch da câmera) de um ponto 3D visto do nó
 function dirTo(n, p) {
+  if (!Array.isArray(p)) return { yaw: uy(p.u), pitch: (.5 - p.v) * Math.PI, dist: 1 }; // ponto na foto 360°
   const dx = p[0] - n.x, dy = p[1] - EYE, dz = p[2] - n.z, h = Math.hypot(dx, dz);
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, h), dist: Math.hypot(h, dy) };
 }
@@ -974,7 +995,7 @@ function angDist(y1, p1, y2, p2) { // ângulo entre duas direções
   return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
 }
 const PANO_RES = Q.tier === 'leve' ? '2k' : '4k';
-const panoUrl = (id, kind) => 'pano/' + id + '-' + kind + '-' + PANO_RES + '.jpg';
+const panoUrl = (id, kind) => (REAL ? 'pano-real/' : 'pano/') + id + '-' + kind + '-' + PANO_RES + '.jpg';
 
 /* ---------------- gerador (roda só no PC, em ?bake) ---------------- */
 function bake() {
@@ -1078,7 +1099,7 @@ function initViewer() {
   const mk = document.createElement('div'); mk.id = 'marks'; mk.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden';
   tvEl.insertBefore(mk, $('#vig'));
   VS.mk = mk;
-  enterNode('c1', 0, true);
+  enterNode(START[0], START[1], true);
 }
 function loadImg(url) {
   if (VS.cache[url]) return VS.cache[url];
@@ -1095,7 +1116,7 @@ function enterNode(id, yaw, first) {
     VG.ready = true;
     VS.node = id; cur = n.room;
     if (yaw != null) { V.yaw = V.ty = yaw; V.pitch = V.tp = 0; }
-    $('#roomName').textContent = n.room === 'cirurgia' ? 'Ala Cirúrgica' : 'Corredor · 2º andar';
+    $('#roomName').textContent = REAL ? n.name : n.room === 'cirurgia' ? 'Ala Cirúrgica' : 'Corredor · 2º andar';
     // marcadores
     VS.mk.textContent = '';
     VS.links = LINKS[id].map(L => {
@@ -1105,7 +1126,7 @@ function enterNode(id, yaw, first) {
       VS.mk.appendChild(el);
       return { L, d, el, label: L.label || 'Ir até: ' + t.name };
     });
-    if (n.room === SAFE.room) { const d = dirTo(n, SAFE.p); if (d.dist < 2.4) VS.links.push({ safe: true, d, el: null, label: 'Abrir o cofre' }); }
+    if (SAFE.node ? SAFE.node === id : n.room === SAFE.room) { const d = dirTo(n, SAFE.p); if (d.dist < 2.4) VS.links.push({ safe: true, d, el: null, label: 'Abrir o cofre' }); }
     // já pré-carrega os vizinhos
     LINKS[id].forEach(L => { loadImg(panoUrl(L.to, 'd')); loadImg(panoUrl(L.to, 'l')); });
     $('#pad').classList.add('hidden');
@@ -1186,7 +1207,7 @@ function vLoop(t) {
   // símbolos: aparecem na imagem iluminada; contam quando ficam no centro da lanterna de perto
   const n = NODES[VS.node];
   if (G.lamp && G.stage === 1 && !VS.busy) SYMS.forEach(s => {
-    if (s.room !== n.room || G.found[s.key]) return;
+    if ((s.node ? s.node !== VS.node : s.room !== n.room) || G.found[s.key]) return;
     const d = dirTo(n, s.p);
     if (d.dist < 3.3 && angDist(V.yaw, V.pitch, d.yaw, d.pitch) < 10 * D2R) { G.found[s.key] = 1; audio.beat(); flashMsg('Um símbolo apareceu na parede', '#e88'); }
   });
