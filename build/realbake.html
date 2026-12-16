@@ -8,9 +8,9 @@
 const log = s => { document.getElementById('log').textContent += s + '\n'; };
 const W = 4096, H = 2048;
 const JOBS = [
-  { id: 's1', src: 'surgery_4k.hdr', hdr: 1.0, tint: [0.92, 1.0, 0.86], lit: 1.0, sat: 0.35, syms: [{ ch: '✚', d: '7', u: .88, v: .45, size: 10 }], note: { u: .705, v: .5 }, stains: 4, seed: 3 },
-  { id: 'p1', src: 'hospital_room.jpg', tint: [0.93, 1.0, 0.85], lit: 1.0, sat: 0.32, syms: [{ ch: '●', d: '9', u: .37, v: .655, size: 8 }], stains: 3, seed: 7 },
-  { id: 'k1', src: 'debris_basement_corridor.jpg', tint: [0.95, 1.0, 0.9], lit: 1.05, sat: 0.5, syms: [{ ch: '▲', d: '3', u: .645, v: .49, size: 10 }], stains: 3, seed: 11 }
+  { id: 's1', src: 'surgery_4k.hdr', hdr: 1.0, tint: [0.95, 1.0, 0.93], lit: 1.0, sat: 0.6, syms: [], note: { u: .705, v: .5 }, surf: { wall: { tex: 'concrete_wall_003', k: .6, tile: 3.2, color: .2 }, band: { tex: 'painted_concrete', k: .55, tile: 2.2, color: .6, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .6, tile: 3, color: .3 }, ceil: { tex: 'concrete_wall_003', k: .6, tile: 3.2, color: .2 } }, stains: 4, seed: 3 },
+  { id: 'p1', src: 'hospital_room.jpg', tint: [0.95, 1.0, 0.93], lit: 1.0, sat: 0.6, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .6, tile: 3.2, color: .2 }, band: { tex: 'painted_concrete', k: .55, tile: 2.2, color: .6, top: 1.3 }, floor: { tex: 'damaged_concrete_floor_03', k: .6, tile: 3, color: .3 }, ceil: { tex: 'concrete_wall_003', k: .6, tile: 3.2, color: .2 } }, stains: 3, seed: 7 },
+  { id: 'k1', src: 'debris_basement_corridor.jpg', tint: [0.95, 1.0, 0.9], lit: 1.05, sat: 0.65, syms: [], surf: { wall: { tex: 'concrete_wall_003', k: .5, tile: 3.2, color: .2 }, band: { tex: 'painted_concrete', k: .45, tile: 2.2, color: .55, top: 1.2 }, floor: { tex: 'damaged_concrete_floor_03', k: .5, tile: 3, color: .25 }, ceil: { tex: 'concrete_wall_003', k: .5, tile: 3.2, color: .2 }, ceilH: 2.8 }, stains: 3, seed: 11 }
 ];
 let seed = 1; const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
@@ -58,15 +58,15 @@ function symbol(g, s) { // símbolo em vermelho, como pintado na parede
   g.restore();
 }
 function note(g, n) { // prancheta com a ordem dos símbolos
-  const x = n.u * W, y = n.v * H, w = 110, h = 150;
+  const x = n.u * W, y = n.v * H, w = 150, h = 200;
   g.save(); g.translate(x, y); g.rotate(-.04);
   g.fillStyle = '#5b4426'; g.fillRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12);
   g.fillStyle = '#d9d0b4'; g.fillRect(-w / 2, -h / 2, w, h);
   g.fillStyle = '#1d1a14'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = 'bold 15px sans-serif'; g.fillText('PROTOCOLO 042', 0, -h / 2 + 18);
-  g.font = '11px serif'; g.fillText('aplicar na ordem:', 0, -h / 2 + 38);
-  g.font = '30px serif'; g.fillText('✚ ▲ ●', 0, 0);
-  g.font = 'italic 11px serif'; g.fillText('a luz revela as doses', 0, h / 2 - 22);
+  g.font = 'bold 18px sans-serif'; g.fillText('PROTOCOLO 042', 0, -h / 2 + 22);
+  g.font = '14px serif'; g.fillText('armário de controlados', 0, -h / 2 + 48);
+  g.fillStyle = '#6b1410'; g.font = 'bold 50px serif'; g.fillText('7 3 9', 0, 8);
+  g.fillStyle = '#1d1a14'; g.font = 'italic 13px serif'; g.fillText('não esquecer!', 0, h / 2 - 28);
   g.restore();
 }
 function grade(src, dst, job, dark) {
@@ -102,6 +102,65 @@ async function loadHDR(url, expo) { // Radiance .hdr (RGBE com RLE) -> canvas co
   }
   g.putImageData(id, 0, 0); return c;
 }
+// texturas reais de sujeira (CC0, Poly Haven) projetadas no chão, nas paredes e no teto da foto 360°
+const TEXS = {};
+async function loadTex(name) {
+  if (TEXS[name]) return TEXS[name];
+  const im = await load('tex/' + name + '.jpg');
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; }
+  const n = d.length / 4; m = m.map(v => v / n);
+  const lm = .3 * m[0] + .59 * m[1] + .11 * m[2];
+  return (TEXS[name] = { d, w: c.width, h: c.height, m, lm });
+}
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// s.wall / s.band (faixa de tinta até 1,3 m) / s.floor / s.ceil: { tex, k (força), tile (metros), color (0..1: quanto da cor da textura passa) }
+async function surfaceGrime(ctx, s) {
+  const T = {}; for (const key of ['wall', 'band', 'floor', 'ceil']) if (s[key]) T[key] = await loadTex(s[key].tex);
+  const id = ctx.getImageData(0, 0, W, H), p = id.data;
+  const EYEH = s.eye || 1.6, CEIL = (s.ceilH || 3) - EYEH, R = s.radius || 3;
+  const sample = (t, u, v, out) => {
+    let x = Math.floor((u - Math.floor(u)) * t.w), y = Math.floor((v - Math.floor(v)) * t.h);
+    const i = (y * t.w + x) * 4; out[0] = t.d[i]; out[1] = t.d[i + 1]; out[2] = t.d[i + 2];
+  };
+  const c = [0, 0, 0];
+  const apply = (i, t, cfg, w) => {
+    if (w <= 0) return;
+    const pl = (.3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]) / 255; w *= .35 + .65 * smooth(.3, .7, pl);
+    // razão entre o pixel da textura e a média dela: manchas escurecem, partes limpas mantêm a foto
+    const lum = .3 * c[0] + .59 * c[1] + .11 * c[2];
+    const k = cfg.k * w, col = cfg.color || 0;
+    for (let ch = 0; ch < 3; ch++) {
+      const ratio = Math.min(1.02, ((lum / t.lm) * (1 - col) + (c[ch] / t.lm) * col) / 1.12); // só escurece (manchas), não lava a foto
+      p[i + ch] = Math.max(0, Math.min(255, p[i + ch] * (1 - k + k * ratio)));
+    }
+  };
+  for (let y = 0; y < H; y++) {
+    const lat = (.5 - (y + .5) / H) * Math.PI, tl = Math.tan(lat);
+    for (let x = 0; x < W; x++) {
+      const lon = ((x + .5) / W) * 2 * Math.PI - Math.PI, i = (y * W + x) * 4;
+      const sx = Math.sin(lon), cz = Math.cos(lon);
+      if (lat < 0 && T.floor) { // chão
+        const dist = Math.min(40, EYEH / Math.max(1e-3, -tl));
+        const w = smooth(-.12, -.42, lat) * (1 - smooth(5, 9, dist));
+        sample(T.floor, dist * sx / s.floor.tile, dist * cz / s.floor.tile, c); apply(i, T.floor, s.floor, w);
+      }
+      if (lat > 0 && T.ceil) { // teto
+        const dist = Math.min(40, CEIL / Math.max(1e-3, tl));
+        const w = smooth(.2, .5, lat);
+        sample(T.ceil, dist * sx / s.ceil.tile, dist * cz / s.ceil.tile, c); apply(i, T.ceil, s.ceil, w);
+      }
+      // paredes: cilindro em volta da câmera
+      const hgt = EYEH + R * tl, su = (lon * R) / s.wall.tile;
+      const ww = (1 - smooth(-.25, -.5, lat)) * (1 - smooth(.35, .7, lat));
+      if (T.band && hgt < s.band.top) { sample(T.band, su * s.wall.tile / s.band.tile, hgt / s.band.tile, c); apply(i, T.band, s.band, ww * smooth(s.band.top, s.band.top - .08, hgt)); }
+      sample(T.wall, su, hgt / s.wall.tile, c); apply(i, T.wall, s.wall, ww);
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
 (async () => {  const base = document.createElement('canvas'); base.width = W; base.height = H; const bg = base.getContext('2d');
   const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
   const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2; const sg = small.getContext('2d');
@@ -110,6 +169,7 @@ async function loadHDR(url, expo) { // Radiance .hdr (RGBE com RLE) -> canvas co
     const img = job.hdr ? await loadHDR(job.src, job.hdr) : await load(job.src);
     seed = job.seed;
     bg.drawImage(img, 0, 0, W, H);
+    await surfaceGrime(bg, job.surf); // azulejo encardido, mofo, tinta verde descascando, piso estragado
     // sujeira e sangue sobre a foto original (valem para as duas versões)
     bg.globalCompositeOperation = 'multiply'; grime(bg); bg.globalCompositeOperation = 'source-over';
     blood(bg, job.stains);
