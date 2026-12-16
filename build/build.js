@@ -29,5 +29,16 @@ if (!fs.existsSync(threeOut) || fs.statSync(threeOut).mtimeMs < fs.statSync(thre
 html = html.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'three.r128.es5.js');
 
 fs.writeFileSync(path.join(dist, 'index.html'), html);
+// versão leve (cenas 360° pré-renderizadas): não precisa do three.js
+const lite = html.replace('<script src="three.r128.es5.js"></script>', '');
+if (lite === html) console.warn('aviso: tag do three.js não encontrada para leve.html');
+fs.writeFileSync(path.join(dist, 'leve.html'), lite);
 fs.copyFileSync(path.join(root, 'config.js'), path.join(dist, 'config.js'));
+fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({ cleanUrls: true }, null, 2) + '\n');
+// imagens 360°
+const pano = path.join(root, 'pano');
+if (fs.existsSync(pano)) {
+  fs.mkdirSync(path.join(dist, 'pano'), { recursive: true });
+  fs.readdirSync(pano).forEach(f => fs.copyFileSync(path.join(pano, f), path.join(dist, 'pano', f)));
+}
 console.log('ok:', n, 'scripts convertidos;', Math.round(fs.statSync(threeOut).size / 1024), 'KB de three.js');
