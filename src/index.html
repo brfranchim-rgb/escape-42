@@ -737,7 +737,7 @@ function toggleLamp(on) {
   flashMsg(G.lamp ? 'Lanterna ligada' : 'Lanterna desligada', '#fff2d2'); broadcast();
 }
 function hint() {
-  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 'p1' ? 'Siga para a sala de cirurgia pela porta.' : VS.node === 's1' ? 'Olhe a prancheta ao lado do cofre. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
+  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 'p1' ? 'Siga para a sala de cirurgia pela porta.' : NODES[VS.node].img === 's1' ? 'Olhe a prancheta ao lado do cofre. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
   if (G.stage !== 1) return;
   const keys = Object.keys(G.found), nf = keys.length;
   let h;
@@ -938,17 +938,27 @@ function loop(t) {
 const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360° (0..1) -> direção
 /* Versão realista (/realista): fotos 360° reais. Pontos em coordenadas da foto (u = horizontal, v = vertical, 0..1). */
 const R_NODES = {
-  s1: { room: 'cirurgia', name: 'Sala de cirurgia' },
+  s1: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Centro da sala' },
+  s1a: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Fundo da sala', off: { u: .26, m: 1.5 } },
+  s1b: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Bancada', off: { u: .1, m: 1.4 } },
+  s1c: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Perto do cofre', off: { u: .68, m: 1.3 } },
   p1: { room: 'cirurgia', name: 'Sala de preparo' },
   k1: { room: 'corredor', name: 'Corredor do subsolo' }
 };
+const S1_DOORS = [
+  { to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .559, v: .56 }, yaw: uy(.36) },
+  { to: 'p1', door: true, label: 'Entrar na sala de preparo', p: { u: .622, v: .56 }, yaw: uy(.2) }
+];
 const R_LINKS = {
-  s1: [{ to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .559, v: .56 }, yaw: uy(.36) }, { to: 'p1', door: true, label: 'Voltar à sala de preparo', p: { u: .215, v: .56 }, yaw: uy(.2) }],
-  p1: [{ to: 's1', door: true, label: 'Ir para a sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.715) }],
-  k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.3) }]
+  s1: S1_DOORS.concat([{ to: 's1a' }, { to: 's1b' }, { to: 's1c' }]),
+  s1a: S1_DOORS.concat([{ to: 's1' }, { to: 's1b' }]),
+  s1b: S1_DOORS.concat([{ to: 's1' }, { to: 's1a' }]),
+  s1c: S1_DOORS.concat([{ to: 's1' }]),
+  p1: [{ to: 's1c', door: true, label: 'Ir para a sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.15) }],
+  k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.06) }]
 };
 const R_SYMS = []; // versão realista: sem símbolos na parede; a senha fica na prancheta ao lado do cofre
-const R_SAFE = { node: 's1', room: 'cirurgia', p: { u: .677, v: .557 } };
+const R_SAFE = { node: 's1', at: ['s1', 's1c'], room: 'cirurgia', p: { u: .677, v: .557 } };
 const START = REAL ? ['p1', uy(.2)] : ['c1', 0];
 const NODES = REAL ? R_NODES : {
   c1: { room: 'cirurgia', x: 0, z: 2.8, name: 'Entrada da Ala Cirúrgica' },
@@ -982,8 +992,17 @@ const SYMS = REAL ? R_SYMS : [
 ];
 const SAFE = REAL ? R_SAFE : { room: 'cirurgia', p: [3.2, .75, -.35] };
 // direção (yaw/pitch da câmera) de um ponto 3D visto do nó
+const ROOM = { r: 3.4, floor: 1.6, ceil: 1.4 }; // sala aproximada: paredes num cilindro de 3,4 m, chão 1,6 m abaixo do olho, teto 1,4 m acima
+function roomDist(lat) { const c = Math.cos(lat), s = Math.sin(lat); let d = ROOM.r / Math.max(.05, c); if (s < 0) d = Math.min(d, ROOM.floor / -s); if (s > 0) d = Math.min(d, ROOM.ceil / s); return Math.min(d, 12); }
+function camOf(n) { if (!n || !n.off) return [0, 0]; const lon = n.off.u * 2 * Math.PI - Math.PI; return [Math.sin(lon) * n.off.m, -Math.cos(lon) * n.off.m]; }
+function photoPoint(u, v) { const lon = u * 2 * Math.PI - Math.PI, lat = (.5 - v) * Math.PI, d = roomDist(lat); return [Math.cos(lat) * Math.sin(lon) * d, Math.sin(lat) * d, -Math.cos(lat) * Math.cos(lon) * d]; }
 function dirTo(n, p) {
-  if (!Array.isArray(p)) return { yaw: uy(p.u), pitch: (.5 - p.v) * Math.PI, dist: 1 }; // ponto na foto 360°
+  if (!Array.isArray(p)) { // ponto na foto 360°, visto de onde a câmera está
+    const c = camOf(n); if (!c[0] && !c[1]) return { yaw: uy(p.u), pitch: (.5 - p.v) * Math.PI, dist: 1 };
+    const q = photoPoint(p.u, p.v), dx = q[0] - c[0], dy = q[1], dz = q[2] - c[1], hh = Math.hypot(dx, dz);
+    return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, hh), dist: 1 };
+  }
+  if (n.img) { const c = camOf(n), dx = p[0] - c[0], dz = p[2] - c[1]; return { yaw: Math.atan2(-dx, -dz), pitch: -.5, dist: 1 }; } // ponto no chão da mesma foto
   const dx = p[0] - n.x, dy = p[1] - EYE, dz = p[2] - n.z, h = Math.hypot(dx, dz);
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, h), dist: Math.hypot(h, dy) };
 }
@@ -992,7 +1011,7 @@ function angDist(y1, p1, y2, p2) { // ângulo entre duas direções
   return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
 }
 const PANO_RES = Q.tier === 'leve' ? '2k' : '4k';
-const panoUrl = (id, kind) => (REAL ? 'pano-real/' : 'pano/') + id + '-' + kind + '-' + PANO_RES + '.jpg';
+const panoUrl = (id, kind) => (REAL ? 'pano-real/' : 'pano/') + ((NODES[id] && NODES[id].img) || id) + '-' + kind + '-' + PANO_RES + '.jpg';
 
 /* ---------------- gerador (roda só no PC, em ?bake) ---------------- */
 function bake() {
@@ -1056,7 +1075,7 @@ function bake() {
 
 /* ---------------- visualizador leve na TV ---------------- */
 let VG = null; // estado WebGL do visualizador
-const VS = { node: 'c1', busy: false, fade: 0, fadeTo: 0, onFade: null, fwdHeld: false, links: [], tex: {}, cache: {}, fov: 72 };
+const VS = { cam: [0, 0], img: '', walk: null, node: 'c1', busy: false, fade: 0, fadeTo: 0, onFade: null, fwdHeld: false, links: [], tex: {}, cache: {}, fov: 72 };
 function initViewer() {
   const tvEl = $('#tv');
   const cvs = document.createElement('canvas'); cvs.style.cssText = 'display:block;width:100%;height:100%';
@@ -1072,12 +1091,13 @@ function initViewer() {
     'gl_FragColor = vec4(mix(d, l, m) * uB, 1.0); }'));
   gl.linkProgram(prog); gl.useProgram(prog);
   // esfera vista por dentro (64 x 32), mesmas coordenadas do gerador
-  const LO = 64, LA = 32, pos = [], uvs = [], idx = [];
+  const LO = REAL ? 96 : 64, LA = REAL ? 48 : 32, pos = [], uvs = [], idx = [];
   for (let j = 0; j <= LA; j++) {
     const lat = Math.PI / 2 - j / LA * Math.PI;
     for (let i = 0; i <= LO; i++) {
       const lon = i / LO * 2 * Math.PI - Math.PI;
-      pos.push(Math.cos(lat) * Math.sin(lon) * 10, Math.sin(lat) * 10, -Math.cos(lat) * Math.cos(lon) * 10);
+      const rr = REAL ? roomDist(lat) : 10;
+      pos.push(Math.cos(lat) * Math.sin(lon) * rr, Math.sin(lat) * rr, -Math.cos(lat) * Math.cos(lon) * rr);
       uvs.push(i / LO, j / LA);
     }
   }
@@ -1109,21 +1129,23 @@ function enterNode(id, yaw, first) {
   const n = NODES[id];
   return Promise.all([loadImg(panoUrl(id, 'd')), loadImg(panoUrl(id, 'l'))]).then(ims => {
     const gl = VG.gl;
-    [[VG.tD, ims[0]], [VG.tL, ims[1]]].forEach(([t, im]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); });
+    const img = n.img || id;
+    if (VS.img !== img) [[VG.tD, ims[0]], [VG.tL, ims[1]]].forEach(([t, im]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); });
+    VS.img = img; VS.cam = camOf(n); VS.mk.style.display = '';
     VG.ready = true;
     VS.node = id; cur = n.room;
     if (yaw != null) { V.yaw = V.ty = yaw; V.pitch = V.tp = 0; }
-    $('#roomName').textContent = REAL ? n.name : n.room === 'cirurgia' ? 'Ala Cirúrgica' : 'Corredor · 2º andar';
+    $('#roomName').textContent = REAL ? (n.title || n.name) : n.room === 'cirurgia' ? 'Ala Cirúrgica' : 'Corredor · 2º andar';
     // marcadores
     VS.mk.textContent = '';
     VS.links = LINKS[id].map(L => {
-      const t = NODES[L.to], d = dirTo(n, L.p || [t.x, .25, t.z]);
+      const t = NODES[L.to], d = dirTo(n, L.p || (t.img ? [camOf(t)[0], 0, camOf(t)[1]] : [t.x, .25, t.z]));
       const el = document.createElement('div');
       el.style.cssText = 'position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(255,240,200,.85);background:radial-gradient(circle,rgba(255,230,170,.45),rgba(255,230,170,0) 70%);display:none';
       VS.mk.appendChild(el);
       return { L, d, el, label: L.label || 'Ir até: ' + t.name };
     });
-    if (SAFE.node ? SAFE.node === id : n.room === SAFE.room) { const d = dirTo(n, SAFE.p); if (d.dist < 2.4) VS.links.push({ safe: true, d, el: null, label: 'Abrir o cofre' }); }
+    if (SAFE.at ? SAFE.at.indexOf(id) >= 0 : SAFE.node ? SAFE.node === id : n.room === SAFE.room) { const d = dirTo(n, SAFE.p); if (d.dist < 2.4) VS.links.push({ safe: true, d, el: null, label: 'Abrir o cofre' }); }
     // já pré-carrega os vizinhos
     LINKS[id].forEach(L => { loadImg(panoUrl(L.to, 'd')); loadImg(panoUrl(L.to, 'l')); });
     $('#pad').classList.add('hidden'); G.panel = null;
@@ -1132,6 +1154,8 @@ function enterNode(id, yaw, first) {
 }
 function vGo(L) {
   if (VS.busy) return;
+  const T = NODES[L.to], N0 = NODES[VS.node];
+  if (!L.door && T.img && N0.img === T.img) { VS.busy = true; audio.step(); VS.mk.style.display = 'none'; VS.walk = { a: VS.cam.slice(), b: camOf(T), t: 0, to: L.to }; return; }
   VS.busy = true; if (L.door) audio.door(); else audio.step();
   VS.fadeTo = 1;
   VS.onFade = () => enterNode(L.to, L.door ? L.yaw : null).then(() => { VS.fadeTo = 0; VS.busy = false; }, () => { VS.fadeTo = 0; VS.busy = false; });
@@ -1144,7 +1168,7 @@ function vAct() {
   else vGo(a.L);
 }
 let vLast = performance.now(), vSurge = 0, vClock = '', vObj = '';
-function mat4(fovy, asp, yaw, pitch) {
+function mat4(fovy, asp, yaw, pitch, cam) {
   // projeção * rotX(-pitch) * rotY(-yaw), em colunas (WebGL)
   const f = 1 / Math.tan(fovy / 2), nn = .1, ff = 100;
   const cy = Math.cos(-yaw), sy = Math.sin(-yaw), cx = Math.cos(-pitch), sx = Math.sin(-pitch);
@@ -1153,6 +1177,7 @@ function mat4(fovy, asp, yaw, pitch) {
   const p = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (ff + nn) / (nn - ff), -1, 0, 0, 2 * ff * nn / (nn - ff), 0];
   const o = new Float32Array(16);
   for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) { let s = 0; for (let k = 0; k < 4; k++) s += p[k * 4 + rr] * r[c * 4 + k]; o[c * 4 + rr] = s; }
+  if (cam && (cam[0] || cam[1])) for (let rr = 0; rr < 4; rr++) o[12 + rr] -= o[rr] * cam[0] + o[8 + rr] * cam[1];
   return o;
 }
 function vLoop(t) {
@@ -1178,6 +1203,11 @@ function vLoop(t) {
   const fwd = (P.mz > .6 || K.w) && G.stage === 1;
   if (fwd && !VS.fwdHeld && VS.aim && !VS.aim.safe && !G.panel) { if (VS.aim.L.lock && !G.open[VS.aim.L.to + VS.aim.L.lock]) vAct(); else vGo(VS.aim.L); }
   VS.fwdHeld = fwd;
+  if (VS.walk) { // caminhar dentro da mesma foto
+    const W = VS.walk; W.t = Math.min(1, W.t + dt / .8); const e = W.t * W.t * (3 - 2 * W.t);
+    VS.cam = [W.a[0] + (W.b[0] - W.a[0]) * e, W.a[1] + (W.b[1] - W.a[1]) * e];
+    if (W.t >= 1) { VS.walk = null; enterNode(W.to, null).then(() => { VS.busy = false; }, () => { VS.busy = false; }); }
+  }
   // transição: escurece, troca a imagem, clareia (com leve zoom)
   if (VS.fadeTo > VS.fade) { VS.fade = Math.min(1, VS.fade + dt * 4); if (VS.fade >= 1 && VS.onFade) { const f = VS.onFade; VS.onFade = null; f(); } }
   else if (VS.fadeTo < VS.fade) VS.fade = Math.max(0, VS.fade - dt * 3);
@@ -1215,7 +1245,7 @@ function vLoop(t) {
   // desenha
   const gl = VG.gl;
   if (VG.ready) {
-    gl.uniformMatrix4fv(VG.uM, false, mat4(fov, VG.cvs.width / VG.cvs.height, V.yaw, V.pitch));
+    gl.uniformMatrix4fv(VG.uM, false, mat4(fov, VG.cvs.width / VG.cvs.height, V.yaw, V.pitch, VS.cam));
     gl.uniform2f(VG.uC, VG.cvs.width / 2, VG.cvs.height / 2);
     gl.uniform1f(VG.uR, VG.cvs.height * .3);
     gl.uniform1f(VG.uLamp, G.lamp ? (Math.random() < .01 ? .5 : 1) : 0);
