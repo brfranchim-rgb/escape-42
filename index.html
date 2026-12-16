@@ -75,24 +75,21 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .note-s{color:var(--dim);font-size:14px}
 /* gamepad */
 #ctl.gp-on{max-width:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;touch-action:none}
-.gp{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:0}
-.gp .joy{width:min(44vh,34vw);min-height:0;justify-self:center}
-.gp .mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(30vw,220px)}
+#ctl.gp-on.rot90{position:fixed;inset:auto;top:0;left:0;margin:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+.gp{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:12px;min-height:0}
+.zone{position:relative;touch-action:none;border-radius:14px;background:radial-gradient(ellipse at center,#16150f 0,transparent 70%);overflow:hidden}
+.zone .zl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;letter-spacing:.18em;color:var(--dim);pointer-events:none}
+.ring{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border:2px solid #4a463d;border-radius:50%;background:radial-gradient(circle,#24221b,rgba(12,12,10,.6) 70%);pointer-events:none;opacity:.45;transition:opacity .12s}
+.ring.on{opacity:1;transition:none}
+.ring .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#e6e2d6;transition:none}
+.gp .mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;width:min(26vmax,200px)}
 .gp .mid button{padding:10px 6px;font-size:18px;min-height:48px}
 .gp .mid .act{font-size:24px;padding:16px 6px}
 .lamp[aria-pressed=true]{background:#e8d79a;color:#1a1607;border-color:#e8d79a}
 .lamp[aria-pressed=false]{background:#1a1a16;color:var(--dim)}
 .gp-msg{text-align:center;font-size:17px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kp{position:fixed;inset:0;background:rgba(5,6,5,.94);display:grid;place-items:center;z-index:30;padding:16px}
+.kp{position:fixed;inset:0;background:rgba(5,6,5,.94);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
 .kp .in{width:min(92vw,420px);display:flex;flex-direction:column;gap:10px}
-.rot{display:none;text-align:center;color:var(--dim);font-size:14px}
-@media (orientation:portrait){
-  .gp{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-content:center}
-  .gp .mid{grid-column:1/3;grid-row:1;width:auto;display:grid;grid-template-columns:1fr 1fr}
-  .gp .mid .act{grid-column:1/3}
-  .gp .joy{width:min(42vw,40vh)}
-  .rot{display:block}
-}
 @media (prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 </head>
@@ -161,7 +158,8 @@ async function connect(code) {
 async function supaRoom(code) {
   const cfg = window.E42_CONFIG;
   if (!cfg || !window.supabase || !cfg.url || !cfg.key) return null;
-  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // eventsPerSecond: o padrão (10) descartava comandos do joystick e deixava o movimento travado
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { params: { eventsPerSecond: 40 } } });
   const me = Math.random().toString(36).slice(2);
   const ch = sb.channel('e42h-' + code, { config: { broadcast: { self: false }, presence: { key: me } } });
   const hs = {}; let peerCb = null, myState = null;
@@ -543,10 +541,12 @@ function initScene() {
 const V = { yaw: 0, pitch: 0, ty: 0, tp: 0, gyroBase: 0, keys: {}, lx: 0, ly: 0, lT: 0 };
 const G = { stage: 0, t0: 0, finalT: 0, local: false, found: {}, aim: null, busy: false, code: '', lamp: true };
 let tvStarted = false, peers = [];
+window.__e42 = { V, P: null }; // para depuração
 const START_YAW = { cirurgia: 0, corredor: 0 };
 /* ---- andar: posição, limites e obstáculos (AABB no plano XZ) ---- */
 const P = { x: 0, z: 1.5, vx: 0, vz: 0, mx: 0, mz: 0, mT: 0, bob: 0, bobAmp: 0, stepPh: 0 };
-const EYE = 1.6, PR = .3, SPEED = 1.7, REACH = 2.0;
+const EYE = 1.6, PR = .3, SPEED = 2.0, REACH = 2.0;
+window.__e42.P = P;
 const SPAWN = { cirurgia: { x: 0, z: 3.1, yaw: 0 }, corredor: { x: 0, z: 2.1, yaw: 0 } };
 const BOUNDS = { cirurgia: [-4, 4, -4, 4], corredor: [-1.5, 1.5, -19, 3] };
 const OBST = {
@@ -626,6 +626,10 @@ function hint() {
 function handleCmd(d) {
   switch (d.t) {
     case 'start': begin(); break;
+    case 'pad': {
+      const c = v => Math.max(-1, Math.min(1, +v || 0)), now = performance.now();
+      P.mx = c(d.mx); P.mz = c(d.my); V.lx = c(d.lx); V.ly = c(d.ly); P.mT = V.lT = now; break;
+    }
     case 'look': V.lx = Math.max(-1, Math.min(1, +d.x || 0)); V.ly = Math.max(-1, Math.min(1, +d.y || 0)); V.lT = performance.now(); break;
     case 'lamp': toggleLamp(); break;
     case 'hint': hint(); break;
@@ -701,28 +705,30 @@ function go(to) {
 let last = performance.now(), surgeT = 0;
 function loop(t) {
   requestAnimationFrame(loop);
-  const dt = Math.min(.05, (t - last) / 1000); last = t;
-  // teclas
+  const dt = Math.min(.05, (t - last) / 1000); last = t;  // teclas
   const K = V.keys, sp = 1.6 * dt;
   if (K.arrowleft) V.ty += sp; if (K.arrowright) V.ty -= sp;
   if (K.arrowup) V.tp = clampP(V.tp + sp); if (K.arrowdown) V.tp = clampP(V.tp - sp);
   // joystick direito do celular: gira a câmera (curva suave para mirar com precisão)
-  if (t - V.lT > 400) V.lx = V.ly = 0;
-  if (V.lx || V.ly) {
-    const cx = Math.sign(V.lx) * V.lx * V.lx, cy2 = Math.sign(V.ly) * V.ly * V.ly;
-    V.ty -= cx * 2.6 * dt; V.tp = clampP(V.tp + cy2 * 1.7 * dt);
+  if (t - V.lT > 500) V.lx = V.ly = 0;
+  // suaviza a entrada (sem trancos entre pacotes) e aplica a cada quadro
+  const ls = Math.min(1, dt * 14);
+  V.lxs = (V.lxs || 0) + (V.lx - (V.lxs || 0)) * ls; V.lys = (V.lys || 0) + (V.ly - (V.lys || 0)) * ls;
+  if (Math.abs(V.lxs) > .005 || Math.abs(V.lys) > .005) {
+    const curve = v => Math.sign(v) * Math.pow(Math.abs(v), 1.6);
+    V.ty -= curve(V.lxs) * 3.0 * dt; V.tp = clampP(V.tp + curve(V.lys) * 1.8 * dt);
     V.yaw = V.ty; V.pitch = V.tp;
   }
   V.yaw += (V.ty - V.yaw) * Math.min(1, dt * 10); V.pitch += (V.tp - V.pitch) * Math.min(1, dt * 10);
   camera.rotation.y = V.yaw; camera.rotation.x = V.pitch;
   // andar (teclado + joystick do celular)
-  if (t - P.mT > 400) P.mx = P.mz = 0;
+  if (t - P.mT > 500) P.mx = P.mz = 0;
   let ix = (K.d ? 1 : 0) - (K.a ? 1 : 0) + P.mx, iz = (K.w ? 1 : 0) - (K.s ? 1 : 0) + P.mz;
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   if (G.stage !== 1 || G.busy) ix = iz = 0;
   const sy = Math.sin(V.yaw), cy = Math.cos(V.yaw);
   const tx = (ix * cy - iz * sy) * SPEED, tz = (-ix * sy - iz * cy) * SPEED;
-  const acc = Math.min(1, dt * ((ix || iz) ? 7 : 10));
+  const acc = Math.min(1, dt * ((ix || iz) ? 9 : 11));
   P.vx += (tx - P.vx) * acc; P.vz += (tz - P.vz) * acc;
   const nx = P.x + P.vx * dt; if (!blocked(nx, P.z)) P.x = nx; else P.vx = 0;
   const nz = P.z + P.vz * dt; if (!blocked(P.x, nz)) P.z = nz; else P.vz = 0;
@@ -802,25 +808,54 @@ function mountCtl(host, send, code) {
   const myName = () => { try { return localStorage.getItem('e42name') || ''; } catch (e) { return ''; } };
   const aimText = st => st.aim ? 'Mirando: ' + st.aim : 'Joystick esquerdo anda · direito olha';
 
-  // joystick genérico: envia {t, x, y} a cada 80 ms enquanto está sendo usado
-  function stick(label, t) {
-    const joy = el('div', 'joy'); const knob = el('div', 'knob'); joy.append(knob, el('span', 'jl', label));
-    let jid = null, jc = null, R0 = 55, v = { x: 0, y: 0 }, timer = null;
-    const tx = () => send({ t, x: +v.x.toFixed(2), y: +v.y.toFixed(2) });
+  /* ---- entrada dos dois joysticks: um pacote só, até 25 vezes por segundo ---- */
+  const inp = { mx: 0, my: 0, lx: 0, ly: 0 }; let dirty = false, lastTx = 0, padTimer = null;
+  const active = () => inp.mx || inp.my || inp.lx || inp.ly;
+  function padTick() {
+    const now = performance.now();
+    if (dirty || (active() && now - lastTx > 150)) {
+      dirty = false; lastTx = now;
+      send({ t: 'pad', mx: +inp.mx.toFixed(2), my: +inp.my.toFixed(2), lx: +inp.lx.toFixed(2), ly: +inp.ly.toFixed(2) });
+    }
+  }
+  // tela em pé com a rotação travada: a interface gira 90° e os toques são convertidos
+  const rotated = () => host.classList.contains('rot90');
+  const toUI = (dx, dy) => rotated() ? { x: dy, y: -dx } : { x: dx, y: dy };
+  function fitRotation() {
+    const on = host.classList.contains('gp-on') && innerHeight > innerWidth;
+    host.classList.toggle('rot90', on);
+    host.style.width = on ? innerHeight + 'px' : ''; host.style.height = on ? innerWidth + 'px' : '';
+  }
+  addEventListener('resize', fitRotation); addEventListener('orientationchange', () => setTimeout(fitRotation, 200));
+  // joystick flutuante: o centro é onde o dedo encosta, em qualquer ponto da metade da tela
+  function stick(label, kx, ky) {
+    const zone = el('div', 'zone'), ring = el('div', 'ring'), knob = el('div', 'knob');
+    ring.append(knob); zone.append(ring, el('span', 'zl', label));
+    const home = () => { ring.style.left = '50%'; ring.style.top = '50%'; };
+    home();
+    let id = null, c0 = null;
+    const R = 50, DEAD = .1;
+    const local = e => { const r = zone.getBoundingClientRect(); const p = toUI(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); return { x: p.x + zone.offsetWidth / 2, y: p.y + zone.offsetHeight / 2 }; };
     const set = e => {
-      let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const l = Math.hypot(dx, dy); if (l > R0) { dx *= R0 / l; dy *= R0 / l; }
+      const p = local(e); let dx = p.x - c0.x, dy = p.y - c0.y; const l = Math.hypot(dx, dy);
+      if (l > R) { // o centro acompanha o dedo quando passa do limite (como nos jogos de celular)
+        c0.x += dx - dx * R / l; c0.y += dy - dy * R / l; dx *= R / l; dy *= R / l;
+        ring.style.left = c0.x + 'px'; ring.style.top = c0.y + 'px';
+      }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
-      v = Math.hypot(dx, dy) / R0 < .12 ? { x: 0, y: 0 } : { x: dx / R0, y: -dy / R0 };
+      const m = Math.min(1, Math.hypot(dx, dy) / R);
+      // zona morta radial com saída suave
+      const k = m < DEAD ? 0 : (m - DEAD) / (1 - DEAD) / (m || 1);
+      inp[kx] = dx / R * k; inp[ky] = -dy / R * k; dirty = true;
     };
-    joy.addEventListener('pointerdown', e => {
-      e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch (_) {} jid = e.pointerId;
-      const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; R0 = r.width * .32;
-      set(e); tx(); clearInterval(timer); timer = setInterval(tx, 80);
+    zone.addEventListener('pointerdown', e => {
+      if (id !== null) return; e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+      id = e.pointerId; c0 = local(e); ring.style.left = c0.x + 'px'; ring.style.top = c0.y + 'px'; ring.classList.add('on'); set(e);
     });
-    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) set(e); });
-    const end = e => { if (e.pointerId !== jid) return; jid = null; clearInterval(timer); v = { x: 0, y: 0 }; knob.style.transform = ''; tx(); };
-    joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
-    return joy;
+    zone.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); set(e); } });
+    const end = e => { if (e.pointerId !== id) return; id = null; inp[kx] = inp[ky] = 0; dirty = true; knob.style.transform = ''; ring.classList.remove('on'); home(); };
+    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+    return zone;
   }
   function keypad() {
     let digits = '';
@@ -847,7 +882,9 @@ function mountCtl(host, send, code) {
   }
   function render(st) {
     wrap.textContent = ''; lampBtn = msgEl = null;
-    host.classList.toggle('gp-on', st.stage === 1);
+    host.classList.toggle('gp-on', st.stage === 1); fitRotation();
+    clearInterval(padTimer); inp.mx = inp.my = inp.lx = inp.ly = 0;
+    if (st.stage === 1) padTimer = setInterval(padTick, 50);
     const msg = el('div', 'c-msg'); wrap.append(msg);
     if (!st.stage) {
       msg.textContent = st.lost ? 'Não consegui conectar à sala. Confira a internet e recarregue a página.' : 'Você está na sala. Deite o celular para jogar. Quando todos entrarem, comecem.';
@@ -868,8 +905,8 @@ function mountCtl(host, send, code) {
     const cofre = el('button', '', 'Cofre'); cofre.onclick = () => { buzz(15); keypad(); };
     const dica = el('button', '', 'Dica'); dica.onclick = () => { buzz(15); send({ t: 'hint' }); };
     mid.append(act, lampBtn, cofre, dica);
-    gp.append(stick('ANDAR', 'move'), mid, stick('OLHAR', 'look'));
-    wrap.append(gp, el('div', 'rot', 'Dica: deite o celular para ficar mais confortável.'));
+    gp.append(stick('ANDAR', 'mx', 'my'), mid, stick('OLHAR', 'lx', 'ly'));
+    wrap.append(gp);
   }
   return function view(st) {
     lastSt = st; tr.textContent = st.time || '';
