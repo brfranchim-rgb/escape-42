@@ -104,8 +104,7 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
   <div class="box">
     <h1>Escape 42 · Hospital</h1>
     <p>Ande pela Ala Cirúrgica e pelo corredor, chegue perto das paredes com a lanterna e descubra os símbolos. Abra a TV aqui e use o celular como controle.</p>
-    <div class="row"><button class="main" id="goTV">Abrir na TV</button></div>
-    <div class="join"><input id="joinCode" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala"><button id="goCtl">Entrar como celular</button></div>
+    <div class="row"><button class="main" id="goTV">Iniciar</button></div>
   </div>
 </section>
 
@@ -123,7 +122,7 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
   <div class="panel" id="lobby">
     <div class="box">
       <h1>Ala Cirúrgica · Hospital 42</h1>
-      <p>Entrem na sala pelo celular: escaneiem o QR ou digitem o código.<br>Com o celular deitado: o joystick esquerdo anda, o direito olha, e os botões do meio agem, ligam a lanterna e pedem dica.</p>
+      <p>Entrem na sala pelo celular: escaneiem o QR com a câmera.<br>Com o celular deitado: o joystick esquerdo anda, o direito olha, e os botões do meio agem, ligam a lanterna e pedem dica.</p>
       <div id="codeBig">····</div>
       <div id="qr"></div>
       <div id="players"></div>
@@ -298,12 +297,8 @@ function route() {
   if (h === 'tv') startTV();
   else if (/^sala-[A-Z]{4}$/.test(h)) startCtl(h.slice(5));
 }
-if (REAL) $('#home p').textContent = 'Explore o hospital abandonado com a lanterna e descubra a senha do cofre. Abra a TV aqui e use o celular como controle.';
+if (REAL) $('#home p').textContent = 'Explore o hospital abandonado com a lanterna e descubra a senha do cofre. Na próxima tela, conecte o celular pelo QR para usá-lo como controle.';
 $('#goTV').onclick = () => { location.hash = 'tv'; startTV(); };
-$('#goCtl').onclick = () => {
-  const c = $('#joinCode').value.trim().toUpperCase();
-  if (/^[A-Z]{4}$/.test(c)) { location.hash = 'sala-' + c; startCtl(c); } else $('#joinCode').focus();
-};
 
 /* ---------------- audio ---------------- */
 const audio = (() => {
@@ -706,7 +701,7 @@ function startTV() {
   try { new QRCode($('#qr'), { text: url, width: 180, height: 180, colorDark: '#0b0b09', colorLight: '#e9e4d6' }); } catch (e) {}
   connect(code).then(r => {
     if (!r) { $('#roomNote').textContent = 'Não consegui abrir a sala. Verifique a internet da TV e recarregue a página.'; return; }
-    $('#roomNote').textContent = r.local ? 'Sem internet para a sala: modo teste só neste PC.' : 'Sala aberta. Escaneie o QR com o celular ou digite o código em ' + location.host + '.';
+    $('#roomNote').textContent = r.local ? 'Sem internet para a sala: modo teste só neste PC.' : 'Sala aberta. Escaneie o QR com a câmera do celular.';
     r.on('cmd', d => handleCmd(d || {}));
     r.onPeers(list => { peers = (list || []).map(p => ({ state: p && (p.state || p.presence || p.data) || {} })).filter(p => p.state.role === 'player'); renderPlayers(); });
     try { r.presence({ role: 'tv' }); } catch (e) {}
