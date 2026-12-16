@@ -10,17 +10,25 @@ Todas as fotos vêm do Poly Haven e têm licença **CC0** (domínio público): p
 
 Licença: https://polyhaven.com/license
 
+## Texturas de sujeira (também CC0, Poly Haven)
+
+Foram projetadas no chão, nas paredes e no teto das fotos:
+
+- Mofo e manchas nas paredes e no teto: https://polyhaven.com/a/concrete_wall_003
+- Faixa de tinta verde descascando, até 1,3 m de altura: https://polyhaven.com/a/painted_concrete
+- Piso estragado: https://polyhaven.com/a/damaged_concrete_floor_03
+
 ## O que foi alterado
 
-- Cor e luz: mais escuro, menos saturado e com tom esverdeado de hospital velho.
+- Cor e luz: menos saturado, com tom amarelado de hospital velho dos anos 90.
 - Sujeira e umidade nas paredes, e manchas de sangue.
-- A prancheta "PROTOCOLO 042" ao lado do cofre.
-- Os símbolos ✚7, ●9 e ▲3, pintados só na versão que a lanterna revela.
+- A prancheta "PROTOCOLO 042" ao lado do cofre, com a senha.
+- Não há símbolos nas paredes. A senha do cofre (739) está escrita na prancheta.
 
 Cada ponto tem duas versões:
 
 - `-d`: escura, sem lanterna.
-- `-l`: iluminada pela lanterna, com os símbolos.
+- `-l`: iluminada pela lanterna.
 
 Cada versão vem em dois tamanhos:
 
