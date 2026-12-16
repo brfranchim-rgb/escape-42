@@ -1,0 +1,12 @@
+{
+  "name": "escape-42-build",
+  "private": true,
+  "description": "Converte o jogo para navegadores de TV antigos. Uso: npm install && npm run build (gera ../dist).",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0"
+  }
+}
