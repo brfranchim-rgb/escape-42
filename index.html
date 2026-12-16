@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Escape 42 · Hospital 360°</title>
 <meta name="description" content="Escape room de terror em 3D: jogue na TV e use o celular como controle.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
@@ -73,8 +73,26 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .knob{width:38%;height:38%;border-radius:50%;background:#e6e2d6;opacity:.85;pointer-events:none;transition:transform .05s}
 .jl{position:absolute;bottom:8%;font-size:13px;letter-spacing:.15em;color:var(--dim);pointer-events:none}
 .note-s{color:var(--dim);font-size:14px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.g3 button{padding:10px 4px}
+/* gamepad */
+#ctl.gp-on{max-width:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;touch-action:none}
+.gp{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:0}
+.gp .joy{width:min(44vh,34vw);min-height:0;justify-self:center}
+.gp .mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(30vw,220px)}
+.gp .mid button{padding:10px 6px;font-size:18px;min-height:48px}
+.gp .mid .act{font-size:24px;padding:16px 6px}
+.lamp[aria-pressed=true]{background:#e8d79a;color:#1a1607;border-color:#e8d79a}
+.lamp[aria-pressed=false]{background:#1a1a16;color:var(--dim)}
+.gp-msg{text-align:center;font-size:17px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp{position:fixed;inset:0;background:rgba(5,6,5,.94);display:grid;place-items:center;z-index:30;padding:16px}
+.kp .in{width:min(92vw,420px);display:flex;flex-direction:column;gap:10px}
+.rot{display:none;text-align:center;color:var(--dim);font-size:14px}
+@media (orientation:portrait){
+  .gp{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-content:center}
+  .gp .mid{grid-column:1/3;grid-row:1;width:auto;display:grid;grid-template-columns:1fr 1fr}
+  .gp .mid .act{grid-column:1/3}
+  .gp .joy{width:min(42vw,40vh)}
+  .rot{display:block}
+}
 @media (prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 </head>
@@ -95,13 +113,13 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
   <div class="ov" id="aim"></div>
   <div class="ov" id="hudL"><div class="t" id="roomName">Ala Cirúrgica</div><div class="s" id="obj">Encontre os símbolos com a lanterna.</div></div>
   <div class="ov" id="hudR"><div id="clock">00:00</div><div class="s" id="codeMini" style="color:var(--dim)"></div></div>
-  <div class="ov" id="help">WASD para andar · arraste o mouse ou setas para olhar · Enter, E ou clique para entrar/agir (chegue perto)</div>
+  <div class="ov" id="help">WASD para andar · arraste o mouse ou setas para olhar · Enter, E ou clique para agir (chegue perto) · F lanterna · H dica</div>
   <div class="ov" id="flash"></div>
   <div id="pad" class="hidden"><div class="disp" id="padDisp"></div><div class="keys" id="padKeys"></div><div class="note-s" style="margin-top:8px">Digite com o teclado ou clique. Esc fecha.</div></div>
   <div class="panel" id="lobby">
     <div class="box">
       <h1>Ala Cirúrgica · Hospital 42</h1>
-      <p>Entrem na sala pelo celular: escaneiem o QR ou digitem o código.<br>No celular: joystick à esquerda para andar, área à direita (ou giroscópio) para olhar. No PC: WASD + mouse.</p>
+      <p>Entrem na sala pelo celular: escaneiem o QR ou digitem o código.<br>No celular (deitado): joystick esquerdo anda, joystick direito olha, botões no meio para agir, lanterna e dica. No PC: WASD + mouse.</p>
       <div id="codeBig">····</div>
       <div id="qr"></div>
       <div id="players"></div>
@@ -522,8 +540,8 @@ function initScene() {
 /* =========================================================
    TV · jogo
    ========================================================= */
-const V = { yaw: 0, pitch: 0, ty: 0, tp: 0, gyroBase: 0, keys: {} };
-const G = { stage: 0, t0: 0, finalT: 0, local: false, found: {}, aim: null, busy: false, code: '' };
+const V = { yaw: 0, pitch: 0, ty: 0, tp: 0, gyroBase: 0, keys: {}, lx: 0, ly: 0, lT: 0 };
+const G = { stage: 0, t0: 0, finalT: 0, local: false, found: {}, aim: null, busy: false, code: '', lamp: true };
 let tvStarted = false, peers = [];
 const START_YAW = { cirurgia: 0, corredor: 0 };
 /* ---- andar: posição, limites e obstáculos (AABB no plano XZ) ---- */
@@ -586,16 +604,31 @@ function elapsed() { return G.stage === 0 ? 0 : (G.finalT || (performance.now() 
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function flashMsg(t, c) { const f = $('#flash'); f.textContent = t; f.style.color = c || '#e6e2d6'; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 function broadcast() {
-  safeEmit('state', { stage: G.stage, room: cur, time: fmt(elapsed()), aim: G.aim ? G.aim.label + (G.far ? ' (chegue mais perto)' : '') : '', found: Object.keys(G.found).length });
+  safeEmit('state', { stage: G.stage, room: cur, time: fmt(elapsed()), aim: G.aim ? G.aim.label + (G.far ? ' (chegue mais perto)' : '') : '', found: Object.keys(G.found).length, lamp: G.lamp });
+}
+function toggleLamp(on) {
+  G.lamp = typeof on === 'boolean' ? on : !G.lamp;
+  audio.tick(); setTimeout(() => audio.tick(), 60);
+  flashMsg(G.lamp ? 'Lanterna ligada' : 'Lanterna desligada', '#fff2d2'); broadcast();
+}
+function hint() {
+  if (G.stage !== 1) return;
+  const keys = Object.keys(G.found), nf = keys.length;
+  let h;
+  if (!G.lamp) h = 'Ligue a lanterna: os símbolos só aparecem com luz.';
+  else if (nf === 0) h = 'Chegue perto das paredes e aponte a lanterna. Os símbolos só aparecem com luz.';
+  else if (nf < 3 && !keys.some(k => k.startsWith('corredor'))) h = 'Ainda falta um símbolo no corredor.';
+  else if (nf < 3) h = 'Falta um símbolo na Ala Cirúrgica. Olhe também perto do chão.';
+  else h = 'A prancheta ao lado do cofre diz a ordem dos símbolos. Abra o cofre de perto.';
+  flashMsg(h, '#e8d79a');
 }
 
 function handleCmd(d) {
   switch (d.t) {
     case 'start': begin(); break;
-    case 'gyro': V.ty = V.gyroBase + (-d.yaw) * D2R; V.tp = clampP(d.pitch * D2R); break;
-    case 'drag': V.ty += d.dx * .006; V.tp = clampP(V.tp + d.dy * .006); break;
-    case 'calib': V.gyroBase = V.ty; break;
-    case 'center': V.ty = V.gyroBase = START_YAW[cur]; V.tp = 0; break;
+    case 'look': V.lx = Math.max(-1, Math.min(1, +d.x || 0)); V.ly = Math.max(-1, Math.min(1, +d.y || 0)); V.lT = performance.now(); break;
+    case 'lamp': toggleLamp(); break;
+    case 'hint': hint(); break;
     case 'act': act(); break;
     case 'move': P.mx = Math.max(-1, Math.min(1, +d.x || 0)); P.mz = Math.max(-1, Math.min(1, +d.y || 0)); P.mT = performance.now(); break;
     case 'code': tryCode(String(d.v || '')); break;
@@ -619,6 +652,8 @@ function bindPC() {
       e.preventDefault(); return;
     }
     if (k === 'Enter' || k === 'e' || k === 'E' || k === ' ') { if (G.stage === 0) begin(); else act(); e.preventDefault(); return; }
+    if (k === 'f' || k === 'F') { if (G.stage === 1) toggleLamp(); return; }
+    if (k === 'h' || k === 'H') { hint(); return; }
     V.keys[k.toLowerCase()] = true;
   });
   addEventListener('keyup', e => { V.keys[e.key.toLowerCase()] = false; });
@@ -671,6 +706,13 @@ function loop(t) {
   const K = V.keys, sp = 1.6 * dt;
   if (K.arrowleft) V.ty += sp; if (K.arrowright) V.ty -= sp;
   if (K.arrowup) V.tp = clampP(V.tp + sp); if (K.arrowdown) V.tp = clampP(V.tp - sp);
+  // joystick direito do celular: gira a câmera (curva suave para mirar com precisão)
+  if (t - V.lT > 400) V.lx = V.ly = 0;
+  if (V.lx || V.ly) {
+    const cx = Math.sign(V.lx) * V.lx * V.lx, cy2 = Math.sign(V.ly) * V.ly * V.ly;
+    V.ty -= cx * 2.6 * dt; V.tp = clampP(V.tp + cy2 * 1.7 * dt);
+    V.yaw = V.ty; V.pitch = V.tp;
+  }
   V.yaw += (V.ty - V.yaw) * Math.min(1, dt * 10); V.pitch += (V.tp - V.pitch) * Math.min(1, dt * 10);
   camera.rotation.y = V.yaw; camera.rotation.x = V.pitch;
   // andar (teclado + joystick do celular)
@@ -702,14 +744,14 @@ function loop(t) {
     F.light.intensity = F.base * k * surge;
     if (F.mesh) F.mesh.material.color.setScalar(Math.min(1, .25 + .75 * k * (surge > 1 ? 1.2 : 1)));
   });
-  flash.intensity = 2.2 * (Math.random() < .01 ? .3 : 1);
+  flash.intensity = G.lamp ? 2.2 * (Math.random() < .01 ? .3 : 1) : 0;
   // símbolos sob a lanterna
   const cp = camera.position, lo = Math.cos(18 * D2R), hi = Math.cos(7 * D2R);
   symbols.forEach(s => {
     if (s.userData.room !== cur) return;
     const dv = s.position.clone().sub(cp), dist = dv.length(), dir = dv.normalize();
     const lo2 = Math.min(lo, Math.cos(Math.atan(.5 / Math.max(.1, dist)))); // de perto o facho cobre mais
-    const a = Math.max(0, Math.min(1, (f.dot(dir) - lo2) / (hi - lo2))) * Math.max(.25, Math.min(1, (7 - dist) / 4));
+    const a = G.lamp ? Math.max(0, Math.min(1, (f.dot(dir) - lo2) / (hi - lo2))) * Math.max(.25, Math.min(1, (7 - dist) / 4)) : 0;
     s.material.opacity += (a - s.material.opacity) * Math.min(1, dt * 6);
     if (a > .85 && G.stage === 1) { const key = s.userData.room + s.position.x; if (!G.found[key]) { G.found[key] = 1; audio.beat(); flashMsg('Um símbolo apareceu na parede', '#e88'); } }
   });
@@ -753,91 +795,90 @@ function startCtl(code) {
 function mountCtl(host, send, code) {
   host.textContent = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const buzz = (ms = 25) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const top = el('div', 'c-top'); const tl = el('span'); tl.append('Sala ', el('b', '', code)); const tr = el('span'); top.append(tl, tr);
-  const wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px'; host.append(top, wrap);
-  let key = '', tab = 'olhar', digits = '', gyroOn = false, h0 = null, p0 = 0, lastG = 0, lastSt = {};
+  const wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;flex:1;min-height:0'; host.append(top, wrap);
+  let key = '', lastSt = {}, lampBtn = null, msgEl = null;
   const myName = () => { try { return localStorage.getItem('e42name') || ''; } catch (e) { return ''; } };
-  // giroscópio: direção para onde aponta a traseira do celular
-  function orient(e) {
-    if (e.alpha == null) return;
-    const a = e.alpha * D2R, b = e.beta * D2R, gm = e.gamma * D2R;
-    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(gm), sg = Math.sin(gm);
-    const x = -ca * sg - sa * sb * cg, y = -sa * sg + ca * sb * cg, z = -cb * cg;
-    const heading = Math.atan2(x, y) / D2R, pitch = Math.asin(Math.max(-1, Math.min(1, z))) / D2R;
-    if (h0 === null) { h0 = heading; p0 = pitch; }
-    let dy = heading - h0; while (dy > 180) dy -= 360; while (dy < -180) dy += 360;
-    const now = performance.now(); if (now - lastG > 50) { lastG = now; send({ t: 'gyro', yaw: +dy.toFixed(1), pitch: +(pitch - p0).toFixed(1) }); }
+  const aimText = st => st.aim ? 'Mirando: ' + st.aim : 'Joystick esquerdo anda · direito olha';
+
+  // joystick genérico: envia {t, x, y} a cada 80 ms enquanto está sendo usado
+  function stick(label, t) {
+    const joy = el('div', 'joy'); const knob = el('div', 'knob'); joy.append(knob, el('span', 'jl', label));
+    let jid = null, jc = null, R0 = 55, v = { x: 0, y: 0 }, timer = null;
+    const tx = () => send({ t, x: +v.x.toFixed(2), y: +v.y.toFixed(2) });
+    const set = e => {
+      let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const l = Math.hypot(dx, dy); if (l > R0) { dx *= R0 / l; dy *= R0 / l; }
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      v = Math.hypot(dx, dy) / R0 < .12 ? { x: 0, y: 0 } : { x: dx / R0, y: -dy / R0 };
+    };
+    joy.addEventListener('pointerdown', e => {
+      e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch (_) {} jid = e.pointerId;
+      const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; R0 = r.width * .32;
+      set(e); tx(); clearInterval(timer); timer = setInterval(tx, 80);
+    });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) set(e); });
+    const end = e => { if (e.pointerId !== jid) return; jid = null; clearInterval(timer); v = { x: 0, y: 0 }; knob.style.transform = ''; tx(); };
+    joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+    return joy;
   }
-  async function enableGyro(btn) {
-    try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
-        const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') throw 0;
-      }
-      if (!('DeviceOrientationEvent' in window)) throw 0;
-      h0 = null; addEventListener('deviceorientation', orient); gyroOn = true; send({ t: 'calib' });
-      btn.textContent = 'Giroscópio ligado ✓';
-      setTimeout(() => { if (h0 === null) btn.textContent = 'Sem sinal do giroscópio: use o arraste'; }, 1500);
-    } catch (e) { btn.textContent = 'Giroscópio indisponível: use o arraste'; }
+  function keypad() {
+    let digits = '';
+    const ov = el('div', 'kp'), inn = el('div', 'in');
+    const disp = el('div', 'disp2', ' '), keys = el('div', 'keys');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach(k => {
+      const b = el('button', '', k); if (k === 'OK') b.className = 'main';
+      b.onclick = () => {
+        buzz(15);
+        if (k === '⌫') digits = digits.slice(0, -1);
+        else if (k === 'OK') { if (digits.length === 3) { send({ t: 'code', v: digits }); digits = ''; ov.remove(); } }
+        else if (digits.length < 3) digits += k;
+        disp.textContent = digits || ' ';
+      };
+      keys.append(b);
+    });
+    const close = el('button', '', 'Fechar'); close.onclick = () => ov.remove();
+    inn.append(el('div', 'c-msg', 'Código do cofre (3 dígitos)'), disp, keys, close, el('div', 'note-s', 'Os símbolos nas paredes dão os dígitos; a prancheta dá a ordem.'));
+    ov.append(inn); host.append(ov);
+  }
+  async function fullscreen() {
+    try { await document.documentElement.requestFullscreen(); } catch (e) {}
+    try { await screen.orientation.lock('landscape'); } catch (e) {}
   }
   function render(st) {
-    wrap.textContent = '';
+    wrap.textContent = ''; lampBtn = msgEl = null;
+    host.classList.toggle('gp-on', st.stage === 1);
     const msg = el('div', 'c-msg'); wrap.append(msg);
     if (!st.stage) {
-      msg.textContent = st.lost ? 'Não consegui conectar à sala. Confira a internet e recarregue a página.' : 'Você está na sala. Quando todos entrarem, comecem.';
+      msg.textContent = st.lost ? 'Não consegui conectar à sala. Confira a internet e recarregue a página.' : 'Você está na sala. Deite o celular para jogar. Quando todos entrarem, comecem.';
       const nm = el('input'); nm.placeholder = 'Seu nome'; nm.maxLength = 16; nm.value = myName(); nm.setAttribute('aria-label', 'Seu nome');
       nm.onchange = () => { try { localStorage.setItem('e42name', nm.value); } catch (e) {} try { rm && rm.presence({ role: 'player', name: nm.value }); } catch (e) {} };
-      const b = el('button', 'main', 'Iniciar partida'); b.onclick = () => send({ t: 'start' });
-      wrap.append(nm, b); return;
+      const b = el('button', 'main', 'Iniciar partida'); b.onclick = () => { fullscreen(); send({ t: 'start' }); };
+      const fs = el('button', '', 'Tela cheia'); fs.onclick = fullscreen;
+      wrap.append(nm, b, fs); return;
     }
     if (st.stage === 2) { msg.textContent = `Cofre aberto em ${st.time}. Vocês escaparam.`; return; }
-    msg.id = 'cmsg'; msg.textContent = st.aim ? 'Mirando: ' + st.aim : 'Ande com o joystick e olhe em volta.';
-    const tabs = el('div', 'tabs');
-    [['olhar', 'Olhar e andar'], ['cofre', 'Cofre']].forEach(([k, l]) => { const b = el('button', '', l); b.setAttribute('aria-pressed', tab === k); b.onclick = () => { tab = k; render(lastSt); }; tabs.append(b); });
-    wrap.append(tabs);
-    if (tab === 'olhar') {
-      const g3 = el('div', 'g3');
-      const gb = el('button', '', gyroOn ? 'Giroscópio ligado ✓' : 'Ativar giroscópio'); gb.onclick = () => enableGyro(gb);
-      const cb = el('button', '', 'Calibrar'); cb.onclick = () => { h0 = null; send({ t: 'calib' }); };
-      const rb = el('button', '', 'Centralizar'); rb.onclick = () => { h0 = null; send({ t: 'center' }); };
-      g3.append(gb, cb, rb);
-      const row = el('div', 'duo');
-      const joy = el('div', 'joy'); const knob = el('div', 'knob'); joy.append(knob, el('span', 'jl', 'ANDAR'));
-      let jid = null, jc = null, jv = { x: 0, y: 0 }, jt = null;
-      const R0 = 55;
-      const jsend = () => send({ t: 'move', x: +jv.x.toFixed(2), y: +jv.y.toFixed(2) });
-      const jset = e => {
-        let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const l = Math.hypot(dx, dy); if (l > R0) { dx *= R0 / l; dy *= R0 / l; }
-        knob.style.transform = `translate(${dx}px,${dy}px)`;
-        const m = Math.hypot(dx, dy) / R0; jv = m < .15 ? { x: 0, y: 0 } : { x: dx / R0, y: -dy / R0 };
-      };
-      joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); jid = e.pointerId; const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; jset(e); jsend(); clearInterval(jt); jt = setInterval(jsend, 80); });
-      joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jset(e); });
-      const jend = e => { if (e.pointerId !== jid) return; jid = null; clearInterval(jt); jv = { x: 0, y: 0 }; knob.style.transform = ''; jsend(); };
-      joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
-      const pad = el('div', 'touch', 'Arraste para olhar\n(toque = agir)');
-      row.append(joy, pad);
-      // arraste: junta o movimento e envia no máximo a cada 50 ms
-      let last = null, moved = 0, accX = 0, accY = 0, dt = null;
-      const flush = () => { dt = null; if (accX || accY) { send({ t: 'drag', dx: Math.round(accX), dy: Math.round(accY) }); accX = accY = 0; } };
-      pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); last = { x: e.clientX, y: e.clientY }; moved = 0; });
-      pad.addEventListener('pointermove', e => { if (!last) return; const dx = e.clientX - last.x, dy = e.clientY - last.y; moved += Math.abs(dx) + Math.abs(dy); last = { x: e.clientX, y: e.clientY }; accX += dx; accY += dy; if (!dt) dt = setTimeout(flush, 50); });
-      pad.addEventListener('pointerup', () => { if (last && moved < 8) send({ t: 'act' }); last = null; });
-      const a = el('button', 'act', 'ENTRAR / AGIR'); a.onclick = () => { send({ t: 'act' }); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
-      wrap.append(g3, row, a, el('div', 'note-s', 'Joystick à esquerda: andar. Área à direita ou giroscópio: olhar. Portas e cofre só funcionam de perto. Calibrar: aponte o celular para a TV e toque.'));
-    } else {
-      const disp = el('div', 'disp2', digits || ' '); const keys = el('div', 'keys');
-      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach(k => {
-        const b = el('button', '', k); if (k === 'OK') b.className = 'main';
-        b.onclick = () => { if (k === '⌫') digits = digits.slice(0, -1); else if (k === 'OK') { if (digits.length === 3) { send({ t: 'code', v: digits }); digits = ''; } } else if (digits.length < 3) digits += k; disp.textContent = digits || ' '; };
-        keys.append(b);
-      });
-      wrap.append(disp, keys, el('div', 'note-s', 'O cofre fica na Ala Cirúrgica. Os símbolos nas paredes dão os dígitos; a prancheta dá a ordem.'));
-    }
+    msg.className = 'gp-msg'; msg.textContent = aimText(st); msgEl = msg;
+    const gp = el('div', 'gp');
+    const mid = el('div', 'mid');
+    const act = el('button', 'act', 'AGIR'); act.onclick = () => { buzz(30); send({ t: 'act' }); };
+    lampBtn = el('button', 'lamp', st.lamp === false ? 'Lanterna: desligada' : 'Lanterna: ligada');
+    lampBtn.setAttribute('aria-pressed', st.lamp !== false);
+    lampBtn.onclick = () => { buzz(20); send({ t: 'lamp' }); };
+    const cofre = el('button', '', 'Cofre'); cofre.onclick = () => { buzz(15); keypad(); };
+    const dica = el('button', '', 'Dica'); dica.onclick = () => { buzz(15); send({ t: 'hint' }); };
+    mid.append(act, lampBtn, cofre, dica);
+    gp.append(stick('ANDAR', 'move'), mid, stick('OLHAR', 'look'));
+    wrap.append(gp, el('div', 'rot', 'Dica: deite o celular para ficar mais confortável.'));
   }
   return function view(st) {
     lastSt = st; tr.textContent = st.time || '';
     const k = (st.stage || 0) + '|' + (st.lost ? 1 : 0);
-    if (k === key) { const m = wrap.querySelector('#cmsg'); if (m) m.textContent = st.aim ? 'Mirando: ' + st.aim : 'Ande com o joystick e olhe em volta.'; return; }
+    if (k === key) {
+      if (msgEl) msgEl.textContent = aimText(st);
+      if (lampBtn && typeof st.lamp === 'boolean') { lampBtn.setAttribute('aria-pressed', st.lamp); lampBtn.textContent = st.lamp ? 'Lanterna: ligada' : 'Lanterna: desligada'; }
+      return;
+    }
     key = k; render(st);
   };
 }
