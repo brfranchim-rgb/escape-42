@@ -737,7 +737,7 @@ function toggleLamp(on) {
   flashMsg(G.lamp ? 'Lanterna ligada' : 'Lanterna desligada', '#fff2d2'); broadcast();
 }
 function hint() {
-  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 'p1' ? 'Siga para a sala de cirurgia pela porta.' : NODES[VS.node].img === 's1' ? 'Olhe a prancheta ao lado do cofre. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
+  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 'p1' ? 'Siga para a sala de cirurgia pela porta.' : /^s1/.test(VS.node) ? 'Olhe a prancheta ao lado do cofre, na parede da direita. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
   if (G.stage !== 1) return;
   const keys = Object.keys(G.found), nf = keys.length;
   let h;
@@ -937,29 +937,36 @@ function loop(t) {
    ========================================================= */
 const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360° (0..1) -> direção
 /* Versão realista (/realista): fotos 360° reais. Pontos em coordenadas da foto (u = horizontal, v = vertical, 0..1). */
+/* Ala cirúrgica modelada em 3D (cena3d/hospital.py) e renderizada em 360° de cada ponto.
+   Planta: sala de preparo (sul) -> porta -> sala de cirurgia -> porta dupla com senha (norte) -> corredor.
+   Todas as fotos olham para o norte no centro (u = .5), então a direção se mantém ao andar.
+   Os u/v vêm de cena3d/render/pontos.json. */
 const R_NODES = {
-  s1: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Centro da sala' },
-  s1a: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Fundo da sala', off: { u: .26, m: 1.05 } },
-  s1b: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Bancada', off: { u: .1, m: 1.0 } },
-  s1c: { room: 'cirurgia', img: 's1', title: 'Sala de cirurgia', name: 'Perto do cofre', off: { u: .68, m: .95 } },
-  p1: { room: 'cirurgia', name: 'Sala de preparo' },
-  k1: { room: 'corredor', name: 'Corredor do subsolo' }
+  p1: { room: 'cirurgia', title: 'Sala de preparo', name: 'Sala de preparo' },
+  s1: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Entrada da sala' },
+  s1a: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Armários' },
+  s1b: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Cofre' },
+  s1c: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Porta principal' },
+  k1: { room: 'corredor', title: 'Corredor', name: 'Porta do centro cirúrgico' },
+  k2: { room: 'corredor', title: 'Corredor', name: 'Lado da escada' },
+  k3: { room: 'corredor', title: 'Corredor', name: 'Lado da UTI' }
 };
-const S1_DOORS = [
-  { to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .559, v: .56 }, yaw: uy(.36) },
-  { to: 'p1', door: true, label: 'Entrar na sala de preparo', p: { u: .913, v: .56 }, yaw: uy(.2) }
-];
 const R_LINKS = {
-  s1: S1_DOORS.concat([{ to: 's1a' }, { to: 's1b' }, { to: 's1c' }]),
-  s1a: S1_DOORS.concat([{ to: 's1' }, { to: 's1b' }]),
-  s1b: S1_DOORS.concat([{ to: 's1' }, { to: 's1a' }]),
-  s1c: S1_DOORS.concat([{ to: 's1' }]),
-  p1: [{ to: 's1', door: true, label: 'Ir para a sala de cirurgia', p: { u: .674, v: .58 }, yaw: uy(.41) }],
-  k1: [{ to: 's1', door: true, label: 'Voltar à sala de cirurgia', p: { u: .156, v: .55 }, yaw: uy(.06) }]
+  p1: [{ to: 's1', door: true, label: 'Entrar na sala de cirurgia', p: { u: .5, v: .563 }, yaw: uy(.5) }],
+  s1: [{ to: 'p1', door: true, label: 'Voltar à sala de preparo', p: { u: 0, v: .6 }, yaw: uy(0) },
+    { to: 's1a', p: { u: .383, v: .664 } }, { to: 's1b', p: { u: .607, v: .653 } }, { to: 's1c', p: { u: .5, v: .612 } }],
+  s1a: [{ to: 's1', p: { u: .883, v: .664 } }, { to: 's1b', p: { u: .738, v: .627 } }, { to: 's1c', p: { u: .612, v: .658 } }],
+  s1b: [{ to: 's1', p: { u: .107, v: .653 } }, { to: 's1a', p: { u: .238, v: .627 } }, { to: 's1c', p: { u: .377, v: .669 } }],
+  s1c: [{ to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .5, v: .6 }, yaw: uy(.5) },
+    { to: 's1', p: { u: 0, v: .612 } }, { to: 's1a', p: { u: .112, v: .658 } }, { to: 's1b', p: { u: .877, v: .669 } }],
+  k1: [{ to: 's1c', door: true, label: 'Voltar à sala de cirurgia', p: { u: 0, v: .6 }, yaw: uy(0) },
+    { to: 'k2', p: { u: .25, v: .599 } }, { to: 'k3', p: { u: .75, v: .599 } }],
+  k2: [{ to: 'k1', p: { u: .75, v: .599 } }],
+  k3: [{ to: 'k1', p: { u: .25, v: .599 } }]
 };
 const R_SYMS = []; // versão realista: sem símbolos na parede; a senha fica na prancheta ao lado do cofre
-const R_SAFE = { node: 's1', at: ['s1', 's1c'], room: 'cirurgia', p: { u: .677, v: .557 } };
-const START = REAL ? ['p1', uy(.2)] : ['c1', 0];
+const R_SAFE = { node: 's1b', at: ['s1b'], room: 'cirurgia', p: { u: .759, v: .613 } };
+const START = REAL ? ['p1', uy(.5)] : ['c1', 0];
 const NODES = REAL ? R_NODES : {
   c1: { room: 'cirurgia', x: 0, z: 2.8, name: 'Entrada da Ala Cirúrgica' },
   c2: { room: 'cirurgia', x: 0, z: 0.3, name: 'Centro da sala' },
@@ -1209,8 +1216,9 @@ function vLoop(t) {
     if (W.t >= 1) { VS.walk = null; enterNode(W.to, null).then(() => { VS.busy = false; }, () => { VS.busy = false; }); }
   }
   // transição: escurece, troca a imagem, clareia (com leve zoom)
-  if (VS.fadeTo > VS.fade) { VS.fade = Math.min(1, VS.fade + dt * 4); if (VS.fade >= 1 && VS.onFade) { const f = VS.onFade; VS.onFade = null; f(); } }
+  if (VS.fadeTo > VS.fade) VS.fade = Math.min(1, VS.fade + dt * 4);
   else if (VS.fadeTo < VS.fade) VS.fade = Math.max(0, VS.fade - dt * 3);
+  if (VS.fade >= 1 && VS.onFade) { const f = VS.onFade; VS.onFade = null; f(); } // também quando já estava escuro
   const fov = (72 - VS.fade * 14) * D2R;
   // mira: ponto/cofre mais perto do centro da tela
   let best = null, bd = 1e9;
