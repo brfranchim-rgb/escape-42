@@ -123,13 +123,12 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
   <div class="panel" id="lobby">
     <div class="box">
       <h1>Ala Cirúrgica · Hospital 42</h1>
-      <p>Entrem na sala pelo celular: escaneiem o QR ou digitem o código.<br>No celular (deitado): joystick esquerdo anda, joystick direito olha, botões no meio para agir, lanterna e dica. No PC: WASD + mouse.</p>
+      <p>Entrem na sala pelo celular: escaneiem o QR ou digitem o código.<br>Com o celular deitado: o joystick esquerdo anda, o direito olha, e os botões do meio agem, ligam a lanterna e pedem dica.</p>
       <div id="codeBig">····</div>
       <div id="qr"></div>
       <div id="players"></div>
       <p id="roomNote">Conectando a sala…</p>
-      <div class="row" id="lobbyBtns"><button class="main" id="start">Começar</button><button id="local">Jogar só na TV</button></div>
-      <div id="qual"></div>
+      <div class="row" id="lobbyBtns"><button class="main" id="start">Começar</button></div>
     </div>
   </div>
   <div class="panel hidden" id="win">
@@ -299,6 +298,7 @@ function route() {
   if (h === 'tv') startTV();
   else if (/^sala-[A-Z]{4}$/.test(h)) startCtl(h.slice(5));
 }
+if (REAL) $('#home p').textContent = 'Explore o hospital abandonado com a lanterna e descubra a senha do cofre. Abra a TV aqui e use o celular como controle.';
 $('#goTV').onclick = () => { location.hash = 'tv'; startTV(); };
 $('#goCtl').onclick = () => {
   const c = $('#joinCode').value.trim().toUpperCase();
@@ -700,24 +700,19 @@ function startTV() {
   $('#home').classList.add('hidden'); $('#tv').classList.remove('hidden');
   if (!VIEW && !window.THREE) { $('#roomNote').textContent = 'Não consegui carregar o motor 3D (three.js). Recarregue a página.'; return; }
   if (VIEW) initViewer(); else initScene();
-  buildQual();
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
   G.code = code; $('#codeBig').textContent = code; $('#codeMini').textContent = 'Sala ' + code;
   const url = BASE() + '#sala-' + code;
   try { new QRCode($('#qr'), { text: url, width: 180, height: 180, colorDark: '#0b0b09', colorLight: '#e9e4d6' }); } catch (e) {}
   connect(code).then(r => {
-    if (!r) { $('#roomNote').textContent = 'Sem conexão de sala aqui. Use "Jogar só na TV".'; return; }
+    if (!r) { $('#roomNote').textContent = 'Não consegui abrir a sala. Verifique a internet da TV e recarregue a página.'; return; }
     $('#roomNote').textContent = r.local ? 'Sem internet para a sala: modo teste só neste PC.' : 'Sala aberta. Escaneie o QR com o celular ou digite o código em ' + location.host + '.';
-    const sim = document.createElement('button'); sim.textContent = 'Abrir celular simulado';
-    sim.onclick = () => window.open(BASE() + '#sala-' + code, 'e42cel' + Date.now(), 'width=400,height=760');
-    $('#lobbyBtns').append(sim);
     r.on('cmd', d => handleCmd(d || {}));
     r.onPeers(list => { peers = (list || []).map(p => ({ state: p && (p.state || p.presence || p.data) || {} })).filter(p => p.state.role === 'player'); renderPlayers(); });
     try { r.presence({ role: 'tv' }); } catch (e) {}
   });
   renderPlayers();
   $('#start').onclick = () => begin();
-  $('#local').onclick = () => { G.local = true; begin(); };
   $('#again').onclick = () => location.reload();
   bindPC();
   buildPad();
