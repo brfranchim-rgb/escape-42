@@ -23,16 +23,26 @@ P = dict(x0=-2.0, x1=2.0, y0=-7.0, y1=-3.2) # sala de preparo
 K = dict(x0=-8.0, x1=8.0, y0=3.4, y1=5.6)   # corredor
 T = 0.2                                     # espessura das paredes
 
-NODES = {
-    'p1':  (0.0, -5.6),
-    's1':  (0.0, -2.1),
-    's1a': (-1.9, 0.0),
-    's1b': (1.9, 0.3),
-    's1c': (0.0, 2.25),
-    'k1':  (0.0, 4.5),
-    'k2':  (-5.0, 4.5),
-    'k3':  (5.0, 4.5),
+# pontos de câmera a cada 80 cm, longe das paredes e dos móveis (o jogo anda de um para o outro)
+OBST = {
+    'p': [(-2, -1.45, -6.3, -4), (-1.08, -.72, -5.18, -4.82), (1.5, 2, -4.9, -3.5), (1.6, 2, -6.6, -5.2), (.5, 1.5, -7, -6.4)],
+    's': [(-.35, .35, -1.0, 1.32), (-.85, .85, .05, .22), (-1.31, -.59, 1.23, 1.97), (.62, 1.18, -.82, -.38), (1.2, 2.3, -2.5, -1.9),
+          (-.98, -.42, -.93, -.37), (-3.2, -2.58, -2.2, 2.4), (-2.85, -2.35, 2.18, 3.32), (2.3, 3.2, -.4, .9), (2.8, 3.1, -1.4, -1.1), (2.22, 2.58, .72, 1.08)],
+    'k': [(1.0, 3.0, 4.9, 5.6), (-6.75, -5.65, 4.74, 5.56), (5.9, 7.7, 5.0, 5.6)],
 }
+GRID = {
+    'p': ([-.8, 0, .8], [-6.4, -5.6, -4.8, -4.0]),
+    's': ([-2.4, -1.6, -.8, 0, .8, 1.6, 2.4], [-2.4, -1.6, -.8, 0, .8, 1.6, 2.4]),
+    'k': ([round(-7.2 + .8 * i, 1) for i in range(19)], [4.3]),
+}
+def free(r, x, y, pad=.3):
+    return not any(a - pad < x < b + pad and c - pad < y < d + pad for (a, b, c, d) in OBST[r])
+NODES = {}
+for r, (xs, ys) in GRID.items():
+    i = 0
+    for y in ys:
+        for x in xs:
+            if free(r, x, y): NODES['%s%02d' % (r, i)] = (x, y); i += 1
 EYE = 1.6
 
 # ---------------------------------------------------------------- materiais
@@ -510,7 +520,7 @@ def import_model(name, loc, rot_z=0., scale=1.):
     return root
 
 for item in [
-    ('wheelchair_01', (-6.2, 5.0, 0), math.radians(200)),
+    ('wheelchair_01', (-6.2, 5.15, 0), math.radians(110)),
     ('plastic_monobloc_chair_01', (2.0, 5.25, 0), math.pi), ('plastic_monobloc_chair_01', (2.6, 5.25, 0), math.pi),
     ('plastic_monobloc_chair_01', (1.4, 5.25, 0), math.pi + .15),
     ('metal_trash_can', (6.9, 5.3, 0), 0),
@@ -558,23 +568,16 @@ TARGETS = {
     'cofre': (S['x1'] - .44, .25, 1.28), 'prancheta': (S['x1'] - .02, -.49, 1.42),
     'porta_raiox': (-4.2, K['y1'], 1.1), 'porta_uti': (4.2, K['y1'], 1.1), 'escada': (K['x0'], 4.5, 1.1),
 }
-for k, (x, y) in NODES.items(): TARGETS['no_' + k] = (x, y, 0.)
-uv = {}
-for n, (cx, cy) in NODES.items():
-    uv[n] = {}
-    for t, (x, y, z) in TARGETS.items():
-        dx, dy, dz = x - cx, y - cy, z - EYE
-        hd = math.hypot(dx, dy)
-        if hd < .05: continue
-        u = (.5 + math.atan2(dx, dy) / (2 * math.pi)) % 1
-        v = .5 - math.atan2(dz, hd) / math.pi
-        uv[n][t] = [round(u, 4), round(v, 4), round(hd, 2)]
 os.makedirs(OUT, exist_ok=True)
-with open(os.path.join(OUT, 'pontos.json'), 'w', encoding='utf-8') as f: json.dump({'nodes': NODES, 'eye': EYE, 'uv': uv}, f, indent=1)
+# o jogo calcula sozinho a direção de cada alvo a partir destas posições (metros; +Y = norte = centro da foto)
+with open(os.path.join(OUT, 'mapa.json'), 'w', encoding='utf-8') as f:
+    json.dump({'eye': EYE, 'nodes': {k: [x, y] for k, (x, y) in NODES.items()}, 'targets': TARGETS}, f, separators=(',', ':'))
+print('NOS', len(NODES), ' '.join(NODES))
 
 if SAVE: bpy.ops.wm.save_as_mainfile(filepath=SAVE)
 for n, (x, y) in NODES.items():
     if ONLY and n not in ONLY: continue
+    if os.path.exists(os.path.join(OUT, n + '.png')): continue  # retoma de onde parou
     cam.location = (x, y, EYE)
     sc.render.filepath = os.path.join(OUT, n + '.png')
     bpy.ops.render.render(write_still=True)
