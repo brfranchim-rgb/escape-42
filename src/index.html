@@ -667,7 +667,7 @@ function buildQual() {
    TV · jogo
    ========================================================= */
 const V = { yaw: 0, pitch: 0, ty: 0, tp: 0, gyroBase: 0, keys: {}, lx: 0, ly: 0, lT: 0 };
-const G = { stage: 0, t0: 0, finalT: 0, local: false, found: {}, aim: null, busy: false, code: '', lamp: true, panel: null, bad: 0, open: {} };
+const G = { stage: 0, t0: 0, finalT: 0, local: false, found: {}, aim: null, busy: false, code: '', lamp: false, panel: null, bad: 0, open: {} };
 let tvStarted = false, peers = [];
 window.__e42 = { V, P: null }; // para depuração
 const START_YAW = { cirurgia: 0, corredor: 0 };
@@ -723,7 +723,7 @@ function renderPlayers() {
 function begin() {
   if (G.stage) return;
   audio.start(); G.stage = 1; G.t0 = performance.now();
-  $('#lobby').classList.add('hidden'); flashMsg('A energia está falhando. Usem a lanterna.', '#fff2d2'); broadcast();
+  $('#lobby').classList.add('hidden'); flashMsg('A energia está falhando. Ligue a lanterna no celular.', '#fff2d2'); broadcast();
 }
 function elapsed() { return G.stage === 0 ? 0 : (G.finalT || (performance.now() - G.t0) / 1000); }
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
