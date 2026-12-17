@@ -302,7 +302,8 @@ $('#goTV').onclick = () => { location.hash = 'tv'; startTV(); };
 
 /* ---------------- audio ---------------- */
 const audio = (() => {
-  let ac, master;
+  let ac, master, nb, breathing = false;
+  function noiseBuf() { if (!nb) { nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return nb; }
   function start() {
     if (ac) return;
     try {
@@ -323,7 +324,26 @@ const audio = (() => {
     tick() { env(2400, .03, .05, 'square'); },
     bad() { env(90, .5, .25, 'square'); },
     ok() { [523, 659, 784].forEach((f, i) => setTimeout(() => env(f, .5, .15, 'triangle'), i * 140)); },
-    step() { env(rnd(62, 78), .09, .09, 'triangle'); env(rnd(180, 240), .03, .015, 'square'); },
+    step() { // passo: batida grave + raspar de sola no piso
+      if (!ac) return; env(rnd(58, 72), .08, .1, 'sine');
+      const s = ac.createBufferSource(); s.buffer = noiseBuf(); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(500, 900); f.Q.value = 1.2;
+      const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .14);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t, rnd(0, 1.5)); s.stop(t + .16);
+    },
+    breathe() { // respiração do personagem: mais rápida andando e mais ainda no escuro (lanterna desligada)
+      if (!ac || breathing) return; breathing = true;
+      const one = () => {
+        const dark = !G.lamp, walk = !!VS.walking, per = dark ? (walk ? 2.1 : 2.6) : (walk ? 3.0 : 4.2), vol = dark ? .09 : .055;
+        const t = ac.currentTime, s = ac.createBufferSource(); s.buffer = noiseBuf(); s.loop = true;
+        const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .7; f.frequency.setValueAtTime(1300, t); f.frequency.linearRampToValueAtTime(700, t + per * .45);
+        const g = ac.createGain(); g.gain.setValueAtTime(.0001, t);
+        g.gain.linearRampToValueAtTime(vol * .8, t + per * .3); g.gain.linearRampToValueAtTime(.0001, t + per * .42); // inspira
+        g.gain.linearRampToValueAtTime(vol, t + per * .52); g.gain.linearRampToValueAtTime(.0001, t + per * .85); // expira
+        s.connect(f); f.connect(g); g.connect(master); s.start(t, rnd(0, 1)); s.stop(t + per);
+        setTimeout(one, per * 1000);
+      };
+      one();
+    },
     beat() { env(55, .18, .5); setTimeout(() => env(48, .16, .35), 160); }
   };
 })();
@@ -722,7 +742,7 @@ function renderPlayers() {
 }
 function begin() {
   if (G.stage) return;
-  audio.start(); G.stage = 1; G.t0 = performance.now();
+  audio.start(); audio.breathe(); G.stage = 1; G.t0 = performance.now();
   $('#lobby').classList.add('hidden'); flashMsg('A energia está falhando. Ligue a lanterna no celular.', '#fff2d2'); broadcast();
 }
 function elapsed() { return G.stage === 0 ? 0 : (G.finalT || (performance.now() - G.t0) / 1000); }
@@ -737,7 +757,7 @@ function toggleLamp(on) {
   flashMsg(G.lamp ? 'Lanterna ligada' : 'Lanterna desligada', '#fff2d2'); broadcast();
 }
 function hint() {
-  if (REAL) { if (G.stage === 1) flashMsg(VS.node === 'p1' ? 'Siga para a sala de cirurgia pela porta.' : /^s1/.test(VS.node) ? 'Olhe a prancheta ao lado do cofre, na parede da direita. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
+  if (REAL) { if (G.stage === 1) flashMsg(VS.node[0] === 'p' ? 'Siga para a sala de cirurgia pela porta à frente.' : VS.node[0] === 's' ? 'Olhe a prancheta ao lado do cofre, na parede da direita. O número do protocolo abre a porta principal.' : 'O cofre fica na sala de cirurgia.', '#e8d79a'); return; }
   if (G.stage !== 1) return;
   const keys = Object.keys(G.found), nf = keys.length;
   let h;
@@ -940,33 +960,41 @@ const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360°
 /* Ala cirúrgica modelada em 3D (cena3d/hospital.py) e renderizada em 360° de cada ponto.
    Planta: sala de preparo (sul) -> porta -> sala de cirurgia -> porta dupla com senha (norte) -> corredor.
    Todas as fotos olham para o norte no centro (u = .5), então a direção se mantém ao andar.
-   Os u/v vêm de cena3d/render/pontos.json. */
-const R_NODES = {
-  p1: { room: 'cirurgia', title: 'Sala de preparo', name: 'Sala de preparo' },
-  s1: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Entrada da sala' },
-  s1a: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Armários' },
-  s1b: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Cofre' },
-  s1c: { room: 'cirurgia', title: 'Sala de cirurgia', name: 'Porta principal' },
-  k1: { room: 'corredor', title: 'Corredor', name: 'Porta do centro cirúrgico' },
-  k2: { room: 'corredor', title: 'Corredor', name: 'Lado da escada' },
-  k3: { room: 'corredor', title: 'Corredor', name: 'Lado da UTI' }
+   As direções são calculadas das posições em R_MAP. */
+// pontos de câmera a cada 80 cm (gerados por cena3d/hospital.py -> mapa.json). Posições em metros, +Y = norte.
+const R_MAP = /*MAPA*/{"eye":1.6,"nodes":{"p00":[-0.8,-6.4],"p01":[0,-6.4],"p02":[-0.8,-5.6],"p03":[0,-5.6],"p04":[0.8,-5.6],"p05":[0,-4.8],"p06":[0.8,-4.8],"p07":[-0.8,-4.0],"p08":[0,-4.0],"p09":[0.8,-4.0],"s00":[-1.6,-2.4],"s01":[-0.8,-2.4],"s02":[0,-2.4],"s03":[0.8,-2.4],"s04":[-1.6,-1.6],"s05":[-0.8,-1.6],"s06":[0,-1.6],"s07":[0.8,-1.6],"s08":[-1.6,-0.8],"s09":[1.6,-0.8],"s10":[2.4,-0.8],"s11":[-1.6,0],"s12":[1.6,0],"s13":[-1.6,0.8],"s14":[-0.8,0.8],"s15":[0.8,0.8],"s16":[1.6,0.8],"s17":[0.8,1.6],"s18":[1.6,1.6],"s19":[2.4,1.6],"s20":[-1.6,2.4],"s21":[-0.8,2.4],"s22":[0,2.4],"s23":[0.8,2.4],"s24":[1.6,2.4],"s25":[2.4,2.4],"k00":[-7.2,4.3],"k01":[-6.4,4.3],"k02":[-5.6,4.3],"k03":[-4.8,4.3],"k04":[-4.0,4.3],"k05":[-3.2,4.3],"k06":[-2.4,4.3],"k07":[-1.6,4.3],"k08":[-0.8,4.3],"k09":[0.0,4.3],"k10":[0.8,4.3],"k11":[1.6,4.3],"k12":[2.4,4.3],"k13":[3.2,4.3],"k14":[4.0,4.3],"k15":[4.8,4.3],"k16":[5.6,4.3],"k17":[6.4,4.3],"k18":[7.2,4.3]},"targets":{"porta_preparo":[0,-3.1,1.1],"porta_principal":[0,3.3,1.15],"painel":[1.15,3.19,1.35],"cofre":[2.7600000000000002,0.25,1.28],"prancheta":[3.18,-0.49,1.42],"porta_raiox":[-4.2,5.6,1.1],"porta_uti":[4.2,5.6,1.1],"escada":[-8.0,4.5,1.1]}}/*FIM*/;
+const R_ROOMS = {
+  p: { room: 'cirurgia', title: 'Sala de preparo', x0: -2, x1: 2, y0: -7, y1: -3.2, h: 2.8 },
+  s: { room: 'cirurgia', title: 'Sala de cirurgia', x0: -3.2, x1: 3.2, y0: -3, y1: 3.2, h: 3 },
+  k: { room: 'corredor', title: 'Corredor', x0: -8, x1: 8, y0: 3.4, y1: 5.6, h: 2.8 }
 };
-const R_LINKS = {
-  p1: [{ to: 's1', door: true, label: 'Entrar na sala de cirurgia', p: { u: .5, v: .563 }, yaw: uy(.5) }],
-  s1: [{ to: 'p1', door: true, label: 'Voltar à sala de preparo', p: { u: 0, v: .6 }, yaw: uy(0) },
-    { to: 's1a', p: { u: .383, v: .664 } }, { to: 's1b', p: { u: .607, v: .653 } }, { to: 's1c', p: { u: .5, v: .612 } }],
-  s1a: [{ to: 's1', p: { u: .883, v: .664 } }, { to: 's1b', p: { u: .738, v: .627 } }, { to: 's1c', p: { u: .612, v: .658 } }],
-  s1b: [{ to: 's1', p: { u: .107, v: .653 } }, { to: 's1a', p: { u: .238, v: .627 } }, { to: 's1c', p: { u: .377, v: .669 } }],
-  s1c: [{ to: 'k1', door: true, lock: '042', label: 'Porta principal', p: { u: .5, v: .6 }, yaw: uy(.5) },
-    { to: 's1', p: { u: 0, v: .612 } }, { to: 's1a', p: { u: .112, v: .658 } }, { to: 's1b', p: { u: .877, v: .669 } }],
-  k1: [{ to: 's1c', door: true, label: 'Voltar à sala de cirurgia', p: { u: 0, v: .6 }, yaw: uy(0) },
-    { to: 'k2', p: { u: .25, v: .599 } }, { to: 'k3', p: { u: .75, v: .599 } }],
-  k2: [{ to: 'k1', p: { u: .75, v: .599 } }],
-  k3: [{ to: 'k1', p: { u: .25, v: .599 } }]
-};
+const R_NODES = {};
+Object.keys(R_MAP.nodes || {}).forEach(id => { const r = R_ROOMS[id[0]], p = R_MAP.nodes[id]; R_NODES[id] = { room: r.room, title: r.title, name: r.title, r: id[0], rx: p[0], ry: p[1] }; });
+function rNear(r, x, y) { let b = null, bd = 1e9; Object.keys(R_NODES).forEach(id => { const n = R_NODES[id]; if (n.r !== r) return; const d = Math.hypot(n.rx - x, n.ry - y); if (d < bd) { bd = d; b = id; } }); return b; }
+function rDir(n, x, y, z) { const dx = x - n.rx, dy = y - n.ry, dz = z - R_MAP.eye, hd = Math.hypot(dx, dy); return { yaw: -Math.atan2(dx, dy), pitch: Math.atan2(dz, hd), dist: Math.hypot(hd, dz) }; }
+// vizinhos para andar: mesma sala, até 1,2 m (inclui diagonais)
+const R_NEI = {};
+Object.keys(R_NODES).forEach(a => { const A = R_NODES[a]; R_NEI[a] = Object.keys(R_NODES).filter(b => b !== a && R_NODES[b].r === A.r && Math.hypot(R_NODES[b].rx - A.rx, R_NODES[b].ry - A.ry) < 1.2); });
+// portas: lado A <-> lado B (o jogador atravessa e chega olhando para frente)
+const R_DOORS = REAL ? [
+  { at: [0, -3.1, 1.1], a: rNear('p', 0, -4.0), b: rNear('s', 0, -2.4), labelA: 'Entrar na sala de cirurgia', labelB: 'Voltar à sala de preparo' },
+  { at: [0, 3.3, 1.15], a: rNear('s', 0, 2.4), b: rNear('k', 0, 4.3), lock: '042', labelA: 'Porta principal', labelB: 'Voltar à sala de cirurgia' }
+] : [];
+function rLinks(id) { // portas e cofre visíveis deste ponto
+  const n = R_NODES[id], out = [];
+  R_DOORS.forEach(D => {
+    const side = R_NODES[D.a].r === n.r ? 'a' : R_NODES[D.b].r === n.r ? 'b' : ''; if (!side) return;
+    const d = rDir(n, D.at[0], D.at[1], D.at[2]); if (d.dist > 2.4) return;
+    const to = side === 'a' ? D.b : D.a, T = R_NODES[to], from = R_NODES[side === 'a' ? D.a : D.b];
+    out.push({ to, door: true, lock: side === 'a' ? D.lock : null, label: side === 'a' ? D.labelA : D.labelB, d, yaw: -Math.atan2(T.rx - from.rx, T.ry - from.ry) });
+  });
+  if (n.r === 's') { const c = R_MAP.targets.cofre, d = rDir(n, c[0], c[1], c[2]); if (d.dist < 2.0) out.push({ safe: true, d }); }
+  return out;
+}
+const R_LINKS = {}; Object.keys(R_NODES).forEach(id => { R_LINKS[id] = []; });
 const R_SYMS = []; // versão realista: sem símbolos na parede; a senha fica na prancheta ao lado do cofre
-const R_SAFE = { node: 's1b', at: ['s1b'], room: 'cirurgia', p: { u: .759, v: .613 } };
-const START = REAL ? ['p1', uy(.5)] : ['c1', 0];
+const R_SAFE = { room: 'cirurgia', p: [0, 0, 0] };
+const START = REAL ? [rNear('p', 0, -5.6), 0] : ['c1', 0];
 const NODES = REAL ? R_NODES : {
   c1: { room: 'cirurgia', x: 0, z: 2.8, name: 'Entrada da Ala Cirúrgica' },
   c2: { room: 'cirurgia', x: 0, z: 0.3, name: 'Centro da sala' },
@@ -1018,7 +1046,16 @@ function angDist(y1, p1, y2, p2) { // ângulo entre duas direções
   return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
 }
 const PANO_RES = Q.tier === 'leve' ? '2k' : '4k';
-const panoUrl = (id, kind) => (REAL ? 'pano-real/' : 'pano/') + ((NODES[id] && NODES[id].img) || id) + '-' + kind + '-' + PANO_RES + '.jpg';
+const panoUrl = (id, kind) => REAL ? 'pano-real/' + id + '-' + kind + '-2k.jpg' : 'pano/' + ((NODES[id] && NODES[id].img) || id) + '-' + kind + '-' + PANO_RES + '.jpg';
+// distância até as paredes/chão/teto da sala, vista do ponto (forma aproximada para dar profundidade ao andar)
+function rBoxDist(n, lat, lon) {
+  const R = R_ROOMS[n.r], e = Math.cos(lat) * Math.sin(lon), no = Math.cos(lat) * Math.cos(lon), up = Math.sin(lat);
+  let d = 30;
+  if (e > 1e-4) d = Math.min(d, (R.x1 - n.rx) / e); else if (e < -1e-4) d = Math.min(d, (R.x0 - n.rx) / e);
+  if (no > 1e-4) d = Math.min(d, (R.y1 - n.ry) / no); else if (no < -1e-4) d = Math.min(d, (R.y0 - n.ry) / no);
+  if (up > 1e-4) d = Math.min(d, (R.h - R_MAP.eye) / up); else if (up < -1e-4) d = Math.min(d, R_MAP.eye / -up);
+  return Math.max(.3, d);
+}
 
 /* ---------------- gerador (roda só no PC, em ?bake) ---------------- */
 function bake() {
@@ -1082,20 +1119,20 @@ function bake() {
 
 /* ---------------- visualizador leve na TV ---------------- */
 let VG = null; // estado WebGL do visualizador
-const VS = { cam: [0, 0], img: '', walk: null, node: 'c1', busy: false, fade: 0, fadeTo: 0, onFade: null, fwdHeld: false, links: [], tex: {}, cache: {}, fov: 72 };
+const VS = { mv: null, bob: 0, bobPh: 0, bobA: 0, arrived: false, bumped: false, cam: [0, 0], img: '', walk: null, node: 'c1', busy: false, fade: 0, fadeTo: 0, onFade: null, fwdHeld: false, links: [], tex: {}, cache: {}, fov: 72 };
 function initViewer() {
   const tvEl = $('#tv');
   const cvs = document.createElement('canvas'); cvs.style.cssText = 'display:block;width:100%;height:100%';
   tvEl.insertBefore(cvs, tvEl.firstChild);
-  $('#help').textContent = 'Setas ou mouse para olhar · W ou Enter para ir até o ponto mirado · F lanterna · H dica';
+  $('#help').textContent = REAL ? 'Setas ou mouse para olhar · W/S para andar · Enter para agir · F lanterna · H dica' : 'Setas ou mouse para olhar · W ou Enter para ir até o ponto mirado · F lanterna · H dica';
   const gl = cvs.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false }) || cvs.getContext('experimental-webgl');
   if (!gl) { $('#roomNote').textContent = 'Este navegador não tem WebGL.'; return; }
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec3 p; attribute vec2 uv; uniform mat4 m; varying vec2 vUv; void main(){ vUv = uv; gl_Position = m * vec4(p, 1.0); }'));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D tD; uniform sampler2D tL; uniform vec2 uC; uniform float uR; uniform float uLamp; uniform float uB; varying vec2 vUv;' +
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D tD; uniform sampler2D tL; uniform vec2 uC; uniform float uR; uniform float uLamp; uniform float uB; uniform float uA; varying vec2 vUv;' +
     'void main(){ vec3 d = texture2D(tD, vUv).rgb; vec3 l = texture2D(tL, vUv).rgb; float m = uLamp * (1.0 - smoothstep(uR * 0.45, uR, distance(gl_FragCoord.xy, uC)));' +
-    'gl_FragColor = vec4(mix(d, l, m) * uB, 1.0); }'));
+    'gl_FragColor = vec4(mix(d, l, m) * uB, uA); }'));
   gl.linkProgram(prog); gl.useProgram(prog);
   // esfera vista por dentro (64 x 32), mesmas coordenadas do gerador
   const LO = REAL ? 96 : 64, LA = REAL ? 48 : 32, pos = [], uvs = [], idx = [];
@@ -1110,13 +1147,15 @@ function initViewer() {
   }
   for (let j = 0; j < LA; j++) for (let i = 0; i < LO; i++) { const a = j * (LO + 1) + i, b = a + LO + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const buf = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
-  buf(gl.ARRAY_BUFFER, new Float32Array(pos)); const lp = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  const pA = buf(gl.ARRAY_BUFFER, new Float32Array(pos)), pB = buf(gl.ARRAY_BUFFER, new Float32Array(pos)); const lp = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
   buf(gl.ARRAY_BUFFER, new Float32Array(uvs)); const lu = gl.getAttribLocation(prog, 'uv'); gl.enableVertexAttribArray(lu); gl.vertexAttribPointer(lu, 2, gl.FLOAT, false, 0, 0);
   buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx));
   gl.uniform1i(gl.getUniformLocation(prog, 'tD'), 0); gl.uniform1i(gl.getUniformLocation(prog, 'tL'), 1);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const U = n => gl.getUniformLocation(prog, n);
-  VG = { gl, cvs, n: idx.length, uM: U('m'), uC: U('uC'), uR: U('uR'), uLamp: U('uLamp'), uB: U('uB'), tD: gl.createTexture(), tL: gl.createTexture(), ready: false };
-  [VG.tD, VG.tL].forEach(t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); });
+  VG = { gl, cvs, n: idx.length, LO, LA, lp, pA, pB, uM: U('m'), uC: U('uC'), uR: U('uR'), uLamp: U('uLamp'), uB: U('uB'), uA: U('uA'), tD: gl.createTexture(), tL: gl.createTexture(), tD2: gl.createTexture(), tL2: gl.createTexture(), ready: false };
+  gl.uniform1f(VG.uA, 1);
+  [VG.tD, VG.tL, VG.tD2, VG.tL2].forEach(t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); });
   const resize = () => { const s = Math.min(window.devicePixelRatio || 1, 1280 / Math.max(1, innerWidth)); cvs.width = Math.round(innerWidth * s); cvs.height = Math.round(innerHeight * s); gl.viewport(0, 0, cvs.width, cvs.height); };
   addEventListener('resize', resize); resize();
   // marcadores dos pontos vizinhos (HTML leve por cima)
@@ -1132,8 +1171,82 @@ function loadImg(url) {
   const keys = Object.keys(VS.cache); if (keys.length > 8) delete VS.cache[keys[0]]; // guarda poucas na memória
   return p;
 }
+/* ---- andar livre na versão realista: uma foto 360° a cada 80 cm; ao andar, a foto atual avança e a próxima aparece por cima ---- */
+function rMesh(buf, id) { // malha da esfera moldada na sala, vista deste ponto
+  const gl = VG.gl, n = NODES[id], a = new Float32Array((VG.LO + 1) * (VG.LA + 1) * 3); let k = 0;
+  for (let j = 0; j <= VG.LA; j++) {
+    const lat = Math.PI / 2 - j / VG.LA * Math.PI;
+    for (let i = 0; i <= VG.LO; i++) {
+      const lon = i / VG.LO * 2 * Math.PI - Math.PI, r = rBoxDist(n, lat, lon);
+      a[k++] = Math.cos(lat) * Math.sin(lon) * r; a[k++] = Math.sin(lat) * r; a[k++] = -Math.cos(lat) * Math.cos(lon) * r;
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+}
+function rUpload(tD, tL, ims) { const gl = VG.gl; [[tD, ims[0]], [tL, ims[1]]].forEach(([t, im]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); }); }
+const rImgs = id => Promise.all([loadImg(panoUrl(id, 'd')), loadImg(panoUrl(id, 'l'))]);
+function rArrive(id) { // atualiza portas/cofre e marcadores do ponto atual
+  const n = NODES[id]; VS.node = id; cur = n.room;
+  $('#roomName').textContent = n.title;
+  VS.mk.textContent = ''; VS.mk.style.display = '';
+  VS.links = rLinks(id).map(L => {
+    if (L.safe) return { safe: true, d: L.d, el: null, label: 'Abrir o cofre' };
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(255,240,200,.85);background:radial-gradient(circle,rgba(255,230,170,.45),rgba(255,230,170,0) 70%);display:none';
+    VS.mk.appendChild(el);
+    return { L, d: L.d, el, label: L.label };
+  });
+  const nx = rPick(1); if (nx) rImgs(nx); // já carrega o próximo passo à frente
+  broadcast();
+}
+function rPick(dir, from) { // vizinho mais alinhado com para onde se olha (dir = 1 frente, -1 trás)
+  const id = from || VS.node, n = NODES[id], hy = V.ty + (dir < 0 ? Math.PI : 0); let best = null, bs = 1e9;
+  R_NEI[id].forEach(b => {
+    const t = NODES[b], d = rDir(n, t.rx, t.ry, R_MAP.eye); let a = (d.yaw - hy) % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; a = Math.abs(a);
+    if (a > 55 * D2R) return; const s = a * 1.6 + d.dist; if (s < bs) { bs = s; best = b; }
+  });
+  return best;
+}
+function yawOff(y) { let a = (y - V.ty) % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return Math.abs(a); }
+function rStep(dir) {
+  const to = rPick(dir); if (!to) { if (!VS.bumped) { VS.bumped = true; flashMsg(dir > 0 ? 'Não dá para seguir por aqui.' : 'Não dá para recuar.', '#bbb'); } return; }
+  VS.busy = true; const from = NODES[VS.node], T = NODES[to];
+  rImgs(to).then(ims => {
+    rUpload(VG.tD2, VG.tL2, ims); rMesh(VG.pB, to);
+    VS.mv = { to, t: 0, dur: Math.hypot(T.rx - from.rx, T.ry - from.ry) / 1.35, dE: T.rx - from.rx, dN: T.ry - from.ry };
+    VS.mk.style.display = 'none';
+    const nx = rPick(dir, to); if (nx) rImgs(nx);
+  }, () => { VS.busy = false; flashMsg('Não consegui carregar a imagem do ponto ' + to, '#c7261c'); });
+}
+function rEndStep() { // a foto da frente vira a atual (troca as texturas, sem enviar de novo)
+  const M = VS.mv; VS.mv = null;
+  [VG.tD, VG.tD2] = [VG.tD2, VG.tD]; [VG.tL, VG.tL2] = [VG.tL2, VG.tL]; [VG.pA, VG.pB] = [VG.pB, VG.pA];
+  VS.busy = false; VS.arrived = VS.chain = true; rArrive(M.to);
+}
+function rWalk(dt, K) {
+  const f = P.mz + (K.w ? 1 : 0) - (K.s ? 1 : 0), push = Math.abs(f) > .55 && G.stage === 1 && !G.panel;
+  if (VS.mv) {
+    VS.mv.t += dt / VS.mv.dur; VS.bob += dt * 11;
+    if (Math.floor(VS.bob / Math.PI) !== VS.bobPh) { VS.bobPh = Math.floor(VS.bob / Math.PI); audio.step(); }
+    if (VS.mv.t >= 1) rEndStep();
+  } else if (push && !VS.busy && !VS.fadeTo) {
+    // sem mais chão à frente: se há uma porta mais ou menos à frente, atravessa (ou pede a senha)
+    const door = f > 0 && !rPick(1) && VS.links.filter(o => o.L && o.L.door && yawOff(o.d.yaw) < 45 * D2R).sort((a, b) => yawOff(a.d.yaw) - yawOff(b.d.yaw))[0];
+    if (door) { if (!VS.fwdHeld || VS.chain) { VS.chain = false; const L = door.L; if (L.lock && !G.open[L.to + L.lock]) openPanel({ kind: 'door', title: 'Porta principal · senha de 3 dígitos', L }); else vGo(L); } }
+    else rStep(f > 0 ? 1 : -1);
+  }
+  if (!push) VS.bumped = VS.chain = false;
+  VS.arrived = false; VS.fwdHeld = push && f > 0;
+  VS.walking = !!VS.mv; VS.bobA += ((VS.mv ? 1 : 0) - VS.bobA) * Math.min(1, dt * 6);
+}
 function enterNode(id, yaw, first) {
   const n = NODES[id];
+  if (REAL) return rImgs(id).then(ims => {
+    rUpload(VG.tD, VG.tL, ims); rMesh(VG.pA, id); VS.mv = null; VG.ready = true;
+    if (yaw != null) { V.yaw = V.ty = yaw; V.pitch = V.tp = 0; }
+    $('#pad').classList.add('hidden'); G.panel = null;
+    rArrive(id);
+  }, () => { flashMsg('Não consegui carregar a imagem do ponto ' + id, '#c7261c'); });
   return Promise.all([loadImg(panoUrl(id, 'd')), loadImg(panoUrl(id, 'l'))]).then(ims => {
     const gl = VG.gl;
     const img = n.img || id;
@@ -1208,8 +1321,9 @@ function vLoop(t) {
   V.yaw += (V.ty - V.yaw) * Math.min(1, dt * 10); V.pitch += (V.tp - V.pitch) * Math.min(1, dt * 10);
   // empurrar o joystick para frente (ou W) vai até o ponto mirado
   const fwd = (P.mz > .6 || K.w) && G.stage === 1;
-  if (fwd && !VS.fwdHeld && VS.aim && !VS.aim.safe && !G.panel) { if (VS.aim.L.lock && !G.open[VS.aim.L.to + VS.aim.L.lock]) vAct(); else vGo(VS.aim.L); }
-  VS.fwdHeld = fwd;
+  if (REAL) rWalk(dt, K);
+  else if (fwd && !VS.fwdHeld && VS.aim && !VS.aim.safe && !G.panel) { if (VS.aim.L.lock && !G.open[VS.aim.L.to + VS.aim.L.lock]) vAct(); else vGo(VS.aim.L); }
+  if (!REAL) VS.fwdHeld = fwd;
   if (VS.walk) { // caminhar dentro da mesma foto
     const W = VS.walk; W.t = Math.min(1, W.t + dt / 1.1); const e = W.t * W.t * (3 - 2 * W.t);
     VS.cam = [W.a[0] + (W.b[0] - W.a[0]) * e, W.a[1] + (W.b[1] - W.a[1]) * e];
@@ -1226,7 +1340,7 @@ function vLoop(t) {
   VS.links.forEach(o => {
     // pontos no chão: basta olhar na direção (sem precisar mirar para baixo)
     let dy = (o.d.yaw - V.yaw) % (2 * Math.PI); if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI;
-    const a = o.safe || o.L.door ? angDist(V.yaw, V.pitch, o.d.yaw, o.d.pitch) : (V.pitch > -1.1 && V.pitch < .7 ? Math.abs(dy) : 9);
+    const a = o.safe || (o.L.door && !REAL) ? angDist(V.yaw, V.pitch, o.d.yaw, o.d.pitch) : (V.pitch > -1.1 && V.pitch < .7 ? Math.abs(dy) : 9);
     const lim = o.safe ? 16 * D2R : 22 * D2R;
     if (a < lim && a < bd) { bd = a; best = o; }
     if (o.el) { // posição na tela
@@ -1253,14 +1367,26 @@ function vLoop(t) {
   // desenha
   const gl = VG.gl;
   if (VG.ready) {
-    gl.uniformMatrix4fv(VG.uM, false, mat4(fov, VG.cvs.width / VG.cvs.height, V.yaw, V.pitch, VS.cam));
+    const asp2 = VG.cvs.width / VG.cvs.height;
+    // balanço da cabeça ao andar (só na imagem)
+    const by = REAL ? Math.sin(VS.bob) * .007 * VS.bobA : 0, bp = REAL ? Math.sin(VS.bob * 2) * .011 * VS.bobA : 0;
     gl.uniform2f(VG.uC, VG.cvs.width / 2, VG.cvs.height / 2);
     gl.uniform1f(VG.uR, VG.cvs.height * .3);
     gl.uniform1f(VG.uLamp, G.lamp ? (Math.random() < .01 ? .5 : 1) : 0);
     gl.uniform1f(VG.uB, b * (1 - VS.fade));
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, VG.tD);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, VG.tL);
-    gl.drawElements(gl.TRIANGLES, VG.n, gl.UNSIGNED_SHORT, 0);
+    const draw = (pb, tD, tL, cam, a) => {
+      if (REAL) { gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.vertexAttribPointer(VG.lp, 3, gl.FLOAT, false, 0, 0); }
+      gl.uniformMatrix4fv(VG.uM, false, mat4(fov, asp2, V.yaw + by, V.pitch + bp, cam));
+      gl.uniform1f(VG.uA, a);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tD);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tL);
+      gl.drawElements(gl.TRIANGLES, VG.n, gl.UNSIGNED_SHORT, 0);
+    };
+    if (REAL && VS.mv) { // a foto atual avança e a próxima aparece por cima
+      const M = VS.mv, t = Math.min(1, M.t), e = t * t * (3 - 2 * t), x = Math.max(0, Math.min(1, (t - .15) / .7));
+      draw(VG.pA, VG.tD, VG.tL, [M.dE * e, -M.dN * e], 1);
+      gl.enable(gl.BLEND); draw(VG.pB, VG.tD2, VG.tL2, [-M.dE * (1 - e), M.dN * (1 - e)], x * x * (3 - 2 * x)); gl.disable(gl.BLEND);
+    } else draw(VG.pA, VG.tD, VG.tL, REAL ? null : VS.cam, 1);
   }
   const ck = G.stage ? fmt(elapsed()) : vClock; if (ck !== vClock) { vClock = ck; $('#clock').textContent = ck; }
   const ob = G.stage === 2 ? 'Cofre aberto.' : REAL ? 'Descubra a senha do cofre da sala de cirurgia' : `Símbolos encontrados: ${Object.keys(G.found).length} de 3 · o cofre fica na Ala Cirúrgica`;
