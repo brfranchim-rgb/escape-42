@@ -1002,7 +1002,7 @@ const uy = u => Math.PI - u * 2 * Math.PI; // posição horizontal na foto 360°
    Todas as fotos olham para o norte no centro (u = .5), então a direção se mantém ao andar.
    As direções são calculadas das posições em R_MAP. */
 // pontos de câmera a cada 80 cm (gerados por cena3d/hospital.py -> mapa.json). Posições em metros, +Y = norte.
-const R_MAP = /*MAPA*/{"eye":1.6,"nodes":{"p00":[-0.8,-6.4],"p01":[0,-6.4],"p02":[-0.8,-5.6],"p03":[0,-5.6],"p04":[0.8,-5.6],"p05":[0,-4.8],"p06":[0.8,-4.8],"p07":[-0.8,-4.0],"p08":[0,-4.0],"p09":[0.8,-4.0],"s00":[-1.6,-2.4],"s01":[-0.8,-2.4],"s02":[0,-2.4],"s03":[0.8,-2.4],"s04":[-1.6,-1.6],"s05":[-0.8,-1.6],"s06":[0,-1.6],"s07":[0.8,-1.6],"s08":[-1.6,-0.8],"s09":[1.6,-0.8],"s10":[2.4,-0.8],"s11":[-1.6,0],"s12":[1.6,0],"s13":[-1.6,0.8],"s14":[-0.8,0.8],"s15":[0.8,0.8],"s16":[1.6,0.8],"s17":[0.8,1.6],"s18":[1.6,1.6],"s19":[2.4,1.6],"s20":[-1.6,2.4],"s21":[-0.8,2.4],"s22":[0,2.4],"s23":[0.8,2.4],"s24":[1.6,2.4],"s25":[2.4,2.4],"k00":[-7.2,4.3],"k01":[-6.4,4.3],"k02":[-5.6,4.3],"k03":[-4.8,4.3],"k04":[-4.0,4.3],"k05":[-3.2,4.3],"k06":[-2.4,4.3],"k07":[-1.6,4.3],"k08":[-0.8,4.3],"k09":[0.0,4.3],"k10":[0.8,4.3],"k11":[1.6,4.3],"k12":[2.4,4.3],"k13":[3.2,4.3],"k14":[4.0,4.3],"k15":[4.8,4.3],"k16":[5.6,4.3],"k17":[6.4,4.3],"k18":[7.2,4.3]},"targets":{"porta_preparo":[0,-3.1,1.1],"porta_principal":[0,3.3,1.15],"painel":[1.15,3.19,1.35],"cofre":[2.7600000000000002,0.25,1.28],"prancheta":[3.18,-0.49,1.42],"porta_raiox":[-4.2,5.6,1.1],"porta_uti":[4.2,5.6,1.1],"escada":[-8.0,4.5,1.1]}}/*FIM*/;
+const R_MAP = /*MAPA*/{"eye":1.6,"nodes":{"p-8_-64":[-0.8,-6.4],"p-4_-64":[-0.4,-6.4],"p0_-64":[0.0,-6.4],"p-8_-60":[-0.8,-6.0],"p-4_-60":[-0.4,-6.0],"p0_-60":[0.0,-6.0],"p4_-60":[0.4,-6.0],"p8_-60":[0.8,-6.0],"p-8_-56":[-0.8,-5.6],"p-4_-56":[-0.4,-5.6],"p0_-56":[0.0,-5.6],"p4_-56":[0.4,-5.6],"p8_-56":[0.8,-5.6],"p-4_-52":[-0.4,-5.2],"p0_-52":[0.0,-5.2],"p4_-52":[0.4,-5.2],"p8_-52":[0.8,-5.2],"p-4_-48":[-0.4,-4.8],"p0_-48":[0.0,-4.8],"p4_-48":[0.4,-4.8],"p8_-48":[0.8,-4.8],"p-8_-44":[-0.8,-4.4],"p-4_-44":[-0.4,-4.4],"p0_-44":[0.0,-4.4],"p4_-44":[0.4,-4.4],"p8_-44":[0.8,-4.4],"p-8_-40":[-0.8,-4.0],"p-4_-40":[-0.4,-4.0],"p0_-40":[0.0,-4.0],"p4_-40":[0.4,-4.0],"p8_-40":[0.8,-4.0],"s-20_-24":[-2.0,-2.4],"s-16_-24":[-1.6,-2.4],"s-12_-24":[-1.2,-2.4],"s-8_-24":[-0.8,-2.4],"s-4_-24":[-0.4,-2.4],"s0_-24":[0.0,-2.4],"s4_-24":[0.4,-2.4],"s8_-24":[0.8,-2.4],"s-20_-20":[-2.0,-2.0],"s-16_-20":[-1.6,-2.0],"s-12_-20":[-1.2,-2.0],"s-8_-20":[-0.8,-2.0],"s-4_-20":[-0.4,-2.0],"s0_-20":[0.0,-2.0],"s4_-20":[0.4,-2.0],"s8_-20":[0.8,-2.0],"s-20_-16":[-2.0,-1.6],"s-16_-16":[-1.6,-1.6],"s-12_-16":[-1.2,-1.6],"s-8_-16":[-0.8,-1.6],"s-4_-16":[-0.4,-1.6],"s0_-16":[0.0,-1.6],"s4_-16":[0.4,-1.6],"s8_-16":[0.8,-1.6],"s-20_-12":[-2.0,-1.2],"s-16_-12":[-1.6,-1.2],"s8_-12":[0.8,-1.2],"s12_-12":[1.2,-1.2],"s16_-12":[1.6,-1.2],"s20_-12":[2.0,-1.2],"s24_-12":[2.4,-1.2],"s-20_-8":[-2.0,-0.8],"s-16_-8":[-1.6,-0.8],"s16_-8":[1.6,-0.8],"s20_-8":[2.0,-0.8],"s24_-8":[2.4,-0.8],"s-20_-4":[-2.0,-0.4],"s-16_-4":[-1.6,-0.4],"s16_-4":[1.6,-0.4],"s-20_0":[-2.0,0.0],"s-16_0":[-1.6,0.0],"s-12_0":[-1.2,0.0],"s12_0":[1.2,0.0],"s16_0":[1.6,0.0],"s-20_4":[-2.0,0.4],"s-16_4":[-1.6,0.4],"s-12_4":[-1.2,0.4],"s12_4":[1.2,0.4],"s16_4":[1.6,0.4],"s-20_8":[-2.0,0.8],"s-16_8":[-1.6,0.8],"s-12_8":[-1.2,0.8],"s-8_8":[-0.8,0.8],"s8_8":[0.8,0.8],"s12_8":[1.2,0.8],"s16_8":[1.6,0.8],"s-20_12":[-2.0,1.2],"s8_12":[0.8,1.2],"s12_12":[1.2,1.2],"s16_12":[1.6,1.2],"s-20_16":[-2.0,1.6],"s8_16":[0.8,1.6],"s12_16":[1.2,1.6],"s16_16":[1.6,1.6],"s20_16":[2.0,1.6],"s24_16":[2.4,1.6],"s-20_20":[-2.0,2.0],"s0_20":[0.0,2.0],"s4_20":[0.4,2.0],"s8_20":[0.8,2.0],"s12_20":[1.2,2.0],"s16_20":[1.6,2.0],"s20_20":[2.0,2.0],"s24_20":[2.4,2.0],"s-20_24":[-2.0,2.4],"s-16_24":[-1.6,2.4],"s-12_24":[-1.2,2.4],"s-8_24":[-0.8,2.4],"s-4_24":[-0.4,2.4],"s0_24":[0.0,2.4],"s4_24":[0.4,2.4],"s8_24":[0.8,2.4],"s12_24":[1.2,2.4],"s16_24":[1.6,2.4],"s20_24":[2.0,2.4],"s24_24":[2.4,2.4],"k-72_43":[-7.2,4.3],"k-68_43":[-6.8,4.3],"k-64_43":[-6.4,4.3],"k-60_43":[-6.0,4.3],"k-56_43":[-5.6,4.3],"k-52_43":[-5.2,4.3],"k-48_43":[-4.8,4.3],"k-44_43":[-4.4,4.3],"k-40_43":[-4.0,4.3],"k-36_43":[-3.6,4.3],"k-32_43":[-3.2,4.3],"k-28_43":[-2.8,4.3],"k-24_43":[-2.4,4.3],"k-20_43":[-2.0,4.3],"k-16_43":[-1.6,4.3],"k-12_43":[-1.2,4.3],"k-8_43":[-0.8,4.3],"k-4_43":[-0.4,4.3],"k0_43":[0.0,4.3],"k4_43":[0.4,4.3],"k8_43":[0.8,4.3],"k12_43":[1.2,4.3],"k16_43":[1.6,4.3],"k20_43":[2.0,4.3],"k24_43":[2.4,4.3],"k28_43":[2.8,4.3],"k32_43":[3.2,4.3],"k36_43":[3.6,4.3],"k40_43":[4.0,4.3],"k44_43":[4.4,4.3],"k48_43":[4.8,4.3],"k52_43":[5.2,4.3],"k56_43":[5.6,4.3],"k60_43":[6.0,4.3],"k64_43":[6.4,4.3],"k68_43":[6.8,4.3],"k72_43":[7.2,4.3]},"targets":{"porta_preparo":[0,-3.1,1.1],"porta_principal":[0,3.3,1.15],"painel":[1.15,3.19,1.35],"cofre":[2.7600000000000002,0.25,1.28],"prancheta":[3.18,-0.49,1.42],"porta_raiox":[-4.2,5.6,1.1],"porta_uti":[4.2,5.6,1.1],"escada":[-8.0,4.5,1.1]}}/*FIM*/;
 const R_ROOMS = {
   p: { room: 'cirurgia', title: 'Sala de preparo', x0: -2, x1: 2, y0: -7, y1: -3.2, h: 2.8 },
   s: { room: 'cirurgia', title: 'Sala de cirurgia', x0: -3.2, x1: 3.2, y0: -3, y1: 3.2, h: 3 },
@@ -1014,7 +1014,7 @@ function rNear(r, x, y) { let b = null, bd = 1e9; Object.keys(R_NODES).forEach(i
 function rDir(n, x, y, z) { const dx = x - n.rx, dy = y - n.ry, dz = z - R_MAP.eye, hd = Math.hypot(dx, dy); return { yaw: -Math.atan2(dx, dy), pitch: Math.atan2(dz, hd), dist: Math.hypot(hd, dz) }; }
 // vizinhos para andar: mesma sala, até 1,2 m (inclui diagonais)
 const R_NEI = {};
-Object.keys(R_NODES).forEach(a => { const A = R_NODES[a]; R_NEI[a] = Object.keys(R_NODES).filter(b => b !== a && R_NODES[b].r === A.r && Math.hypot(R_NODES[b].rx - A.rx, R_NODES[b].ry - A.ry) < 1.2); });
+Object.keys(R_NODES).forEach(a => { const A = R_NODES[a]; R_NEI[a] = Object.keys(R_NODES).filter(b => b !== a && R_NODES[b].r === A.r && Math.hypot(R_NODES[b].rx - A.rx, R_NODES[b].ry - A.ry) < .9); });
 // portas: lado A <-> lado B (o jogador atravessa e chega olhando para frente)
 const R_DOORS = REAL ? [
   { at: [0, -3.1, 1.1], a: rNear('p', 0, -4.0), b: rNear('s', 0, -2.4), labelA: 'Entrar na sala de cirurgia', labelB: 'Voltar à sala de preparo' },
@@ -1175,7 +1175,7 @@ function initViewer() {
     'gl_FragColor = vec4(mix(d, l, m) * uB, uA); }'));
   gl.linkProgram(prog); gl.useProgram(prog);
   // esfera vista por dentro (64 x 32), mesmas coordenadas do gerador
-  const LO = REAL ? 96 : 64, LA = REAL ? 48 : 32, pos = [], uvs = [], idx = [];
+  const LO = REAL ? 128 : 64, LA = REAL ? 64 : 32, pos = [], uvs = [], idx = [];
   for (let j = 0; j <= LA; j++) {
     const lat = Math.PI / 2 - j / LA * Math.PI;
     for (let i = 0; i <= LO; i++) {
@@ -1208,23 +1208,29 @@ function loadImg(url) {
   if (VS.cache[url]) return VS.cache[url];
   const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
   VS.cache[url] = p;
-  const keys = Object.keys(VS.cache); if (keys.length > 8) delete VS.cache[keys[0]]; // guarda poucas na memória
+  const keys = Object.keys(VS.cache); if (keys.length > 14) delete VS.cache[keys[0]]; // guarda poucas na memória
   return p;
 }
 /* ---- andar livre na versão realista: uma foto 360° a cada 80 cm; ao andar, a foto atual avança e a próxima aparece por cima ---- */
-function rMesh(buf, id) { // malha da esfera moldada na sala, vista deste ponto
-  const gl = VG.gl, n = NODES[id], a = new Float32Array((VG.LO + 1) * (VG.LA + 1) * 3); let k = 0;
+function rMesh(buf, id, dep) { // malha da esfera moldada na sala (profundidade real de cada direção), vista deste ponto
+  const gl = VG.gl, n = NODES[id], a = new Float32Array((VG.LO + 1) * (VG.LA + 1) * 3); let k = 0, q = 0;
   for (let j = 0; j <= VG.LA; j++) {
     const lat = Math.PI / 2 - j / VG.LA * Math.PI;
     for (let i = 0; i <= VG.LO; i++) {
-      const lon = i / VG.LO * 2 * Math.PI - Math.PI, r = rBoxDist(n, lat, lon);
+      const lon = i / VG.LO * 2 * Math.PI - Math.PI, r = dep && dep.length === (VG.LO + 1) * (VG.LA + 1) ? dep[q++] / 100 : rBoxDist(n, lat, lon);
       a[k++] = Math.cos(lat) * Math.sin(lon) * r; a[k++] = Math.sin(lat) * r; a[k++] = -Math.cos(lat) * Math.cos(lon) * r;
     }
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
 }
 function rUpload(tD, tL, ims) { const gl = VG.gl; [[tD, ims[0]], [tL, ims[1]]].forEach(([t, im]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); }); }
-const rImgs = id => Promise.all([loadImg(panoUrl(id, 'd')), loadImg(panoUrl(id, 'l'))]);
+const rDeps = {};
+function rDepth(id) { // pano-real/<id>.bin: distância (cm) até a superfície em cada vértice da esfera
+  if (rDeps[id]) return rDeps[id];
+  return rDeps[id] = new Promise(res => { try { const x = new XMLHttpRequest(); x.open('GET', 'pano-real/' + id + '.bin'); x.responseType = 'arraybuffer'; x.onload = () => res(x.status === 200 && x.response ? new Uint16Array(x.response) : null); x.onerror = () => res(null); x.send(); } catch (e) { res(null); } });
+}
+const rImgs = id => Promise.all([loadImg(panoUrl(id, 'd')), loadImg(panoUrl(id, 'l')), rDepth(id)]);
+function rAhead(dir, id) { let a = id; for (let i = 0; i < 2; i++) { a = rPick(dir, a); if (!a) return; rImgs(a); } } // carrega 2 passos à frente
 function rArrive(id) { // atualiza portas/cofre e marcadores do ponto atual
   const n = NODES[id]; VS.node = id; cur = n.room;
   $('#roomName').textContent = n.title;
@@ -1236,7 +1242,7 @@ function rArrive(id) { // atualiza portas/cofre e marcadores do ponto atual
     VS.mk.appendChild(el);
     return { L, d: L.d, el, label: L.label };
   });
-  const nx = rPick(1); if (nx) rImgs(nx); // já carrega o próximo passo à frente
+  rAhead(1, id);
   broadcast();
 }
 function rPick(dir, from) { // vizinho mais alinhado com para onde se olha (dir = 1 frente, -1 trás)
@@ -1252,10 +1258,10 @@ function rStep(dir) {
   const to = rPick(dir); if (!to) { if (!VS.bumped) { VS.bumped = true; flashMsg(dir > 0 ? 'Não dá para seguir por aqui.' : 'Não dá para recuar.', '#bbb'); } return; }
   VS.busy = true; const from = NODES[VS.node], T = NODES[to];
   rImgs(to).then(ims => {
-    rUpload(VG.tD2, VG.tL2, ims); rMesh(VG.pB, to);
+    rUpload(VG.tD2, VG.tL2, ims); rMesh(VG.pB, to, ims[2]);
     VS.mv = { to, t: 0, dur: Math.hypot(T.rx - from.rx, T.ry - from.ry) / 1.35, dE: T.rx - from.rx, dN: T.ry - from.ry };
     VS.mk.style.display = 'none';
-    const nx = rPick(dir, to); if (nx) rImgs(nx);
+    rAhead(dir, to);
   }, () => { VS.busy = false; flashMsg('Não consegui carregar a imagem do ponto ' + to, '#c7261c'); });
 }
 function rEndStep() { // a foto da frente vira a atual (troca as texturas, sem enviar de novo)
@@ -1268,8 +1274,9 @@ function rWalk(dt, K) {
   if (VS.mv) {
     VS.mv.t += dt / VS.mv.dur; VS.bob += dt * 11;
     if (Math.floor(VS.bob / Math.PI) !== VS.bobPh) { VS.bobPh = Math.floor(VS.bob / Math.PI); audio.step(); }
-    if (VS.mv.t >= 1) rEndStep();
-  } else if (push && !VS.busy && !VS.fadeTo) {
+    if (VS.mv.t >= 1) rEndStep(); // e, se o joystick continua empurrado, já emenda o próximo passo no mesmo quadro
+  }
+  if (!VS.mv && push && !VS.busy && !VS.fadeTo) {
     // sem mais chão à frente: se há uma porta mais ou menos à frente, atravessa (ou pede a senha)
     const door = f > 0 && !rPick(1) && VS.links.filter(o => o.L && o.L.door && yawOff(o.d.yaw) < 45 * D2R).sort((a, b) => yawOff(a.d.yaw) - yawOff(b.d.yaw))[0];
     if (door) { if (!VS.fwdHeld || VS.chain) { VS.chain = false; const L = door.L; if (L.lock && !G.open[L.to + L.lock]) openPanel({ kind: 'door', title: 'Porta principal · senha de 3 dígitos', L }); else vGo(L); } }
@@ -1282,7 +1289,7 @@ function rWalk(dt, K) {
 function enterNode(id, yaw, first) {
   const n = NODES[id];
   if (REAL) return rImgs(id).then(ims => {
-    rUpload(VG.tD, VG.tL, ims); rMesh(VG.pA, id); VS.mv = null; VG.ready = true;
+    rUpload(VG.tD, VG.tL, ims); rMesh(VG.pA, id, ims[2]); VS.mv = null; VG.ready = true;
     if (yaw != null) { V.yaw = V.ty = yaw; V.pitch = V.tp = 0; }
     $('#pad').classList.add('hidden'); G.panel = null;
     rArrive(id);
@@ -1423,7 +1430,7 @@ function vLoop(t) {
       gl.drawElements(gl.TRIANGLES, VG.n, gl.UNSIGNED_SHORT, 0);
     };
     if (REAL && VS.mv) { // a foto atual avança e a próxima aparece por cima
-      const M = VS.mv, t = Math.min(1, M.t), e = t * t * (3 - 2 * t), x = Math.max(0, Math.min(1, (t - .15) / .7));
+      const M = VS.mv, t = Math.min(1, M.t), e = t * t * (3 - 2 * t), x = Math.max(0, Math.min(1, (t - .1) / .8));
       draw(VG.pA, VG.tD, VG.tL, [M.dE * e, -M.dN * e], 1);
       gl.enable(gl.BLEND); draw(VG.pB, VG.tD2, VG.tL2, [-M.dE * (1 - e), M.dN * (1 - e)], x * x * (3 - 2 * x)); gl.disable(gl.BLEND);
     } else draw(VG.pA, VG.tD, VG.tL, REAL ? null : VS.cam, 1);
