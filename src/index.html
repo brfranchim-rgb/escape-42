@@ -96,6 +96,25 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 #qual{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--dim);font-size:15px}
 #qual button{padding:6px 14px;min-height:38px;font-size:15px}
 #qual button[aria-pressed=true]{background:var(--ink);color:#0b0b09}
+/* escolha na tela inicial */
+.choose button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:230px;padding:16px 22px}
+.choose b{font:600 26px/1 "Barlow Condensed",sans-serif}
+.choose small{font-size:14px;opacity:.8;font-weight:400}
+/* só no celular: jogo em cima, controle embaixo */
+body.solo #tv{bottom:42%;touch-action:none}
+body.solo #ctl{top:58%;max-width:none;margin:0;padding:6px 10px max(8px,env(safe-area-inset-bottom));gap:6px;overflow:hidden;background:#0b0b09;border-top:1px solid #2a2822}
+body.solo #ctl .c-top{display:none}
+body.solo #ctl .gp{gap:8px}
+body.solo #ctl .gp .mid{width:min(30vw,150px);gap:6px}
+body.solo #ctl .gp .mid button{min-height:40px;padding:6px 4px;font-size:15px}
+body.solo #ctl .gp .mid .act{font-size:20px;padding:10px 4px}
+body.solo #ctl .gp-msg{font-size:14px;min-height:18px}
+body.solo #ctl .ring{width:96px;height:96px;margin:-48px 0 0 -48px}
+body.solo #ctl .ring .knob{width:42px;height:42px;margin:-21px 0 0 -21px}
+body.solo #pad,body.solo #help,body.solo #hudR .s{display:none}
+body.solo #hudL .t{font-size:20px}body.solo #hudL .s{font-size:12px}body.solo #hudL{top:10px;left:12px}body.solo #hudR{top:10px;right:12px}body.solo #clock{font-size:26px}
+body.solo #flash{font-size:22px;top:12%;white-space:normal;width:90%;text-align:center}body.solo #aim{font-size:16px}
+@media (orientation:landscape){body.solo #tv{bottom:0;right:38%}body.solo #ctl{top:0;left:62%}body.solo #ctl .gp{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}body.solo #ctl .gp .mid{grid-row:1;grid-column:1/3;flex-direction:row;width:auto}}
 #fps{top:70px;right:24px;font:14px monospace;color:#9fc38a;text-shadow:0 1px 2px #000}
 </style>
 </head>
@@ -103,8 +122,8 @@ h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 <section id="home">
   <div class="box">
     <h1>Escape 42 · Hospital</h1>
-    <p>Ande pela Ala Cirúrgica e pelo corredor, chegue perto das paredes com a lanterna e descubra os símbolos. Abra a TV aqui e use o celular como controle.</p>
-    <div class="row"><button class="main" id="goTV">Iniciar</button></div>
+    <p>Ande pela Ala Cirúrgica e pelo corredor, chegue perto das paredes com a lanterna e descubra os símbolos. Escolha onde vai jogar.</p>
+    <div class="row choose"><button class="main" id="goTV"><b>TV ou notebook</b><small>O celular vira o controle pelo QR</small></button><button class="main" id="goSolo"><b>Só no celular</b><small>Jogo e controle na mesma tela</small></button></div>
   </div>
 </section>
 
@@ -295,10 +314,13 @@ function route() {
   const h = location.hash.slice(1);
   if (/[?&]bake/.test(location.search) && window.THREE) { bake(); return; }
   if (h === 'tv') startTV();
+  else if (h === 'solo') startSolo();
   else if (/^sala-[A-Z]{4}$/.test(h)) startCtl(h.slice(5));
 }
-if (REAL) $('#home p').textContent = 'Explore o hospital abandonado com a lanterna e descubra a senha do cofre. Na próxima tela, conecte o celular pelo QR para usá-lo como controle.';
+if (REAL) $('#home p').textContent = 'Explore o hospital abandonado com a lanterna e descubra a senha do cofre. Escolha onde vai jogar.';
 $('#goTV').onclick = () => { location.hash = 'tv'; startTV(); };
+$('#goSolo').onclick = () => { location.hash = 'solo'; startSolo(true); };
+const TW = () => ($('#tv') && $('#tv').clientWidth) || innerWidth, TH = () => ($('#tv') && $('#tv').clientHeight) || innerHeight;
 
 /* ---------------- audio ---------------- */
 const audio = (() => {
@@ -635,19 +657,19 @@ function initScene() {
   const tvEl = $('#tv'); tvEl.insertBefore(renderer.domElement, tvEl.firstChild);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0d0c);
   scene.fog = new THREE.FogExp2(0x0b0d0c, .095);
-  camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, .05, 60); camera.rotation.order = 'YXZ'; camera.position.set(0, 1.6, 1.5);
+  camera = new THREE.PerspectiveCamera(72, TW() / TH(), .05, 60); camera.rotation.order = 'YXZ'; camera.position.set(0, 1.6, 1.5);
   scene.add(camera);
   flash = new THREE.SpotLight(0xfff0d0, 2.2, 14, .38, .5, 1.2); flash.position.set(.15, -.12, 0);
   flash.target.position.set(0, 0, -1); camera.add(flash, flash.target);
   buildTextures(); buildCirurgia(); buildCorredor(); buildDust();
-  addEventListener('resize', () => { applyRes(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+  addEventListener('resize', () => { applyRes(); camera.aspect = TW() / TH(); camera.updateProjectionMatrix(); });
 }
 /* resolução de render: alvo de 540 linhas no modo leve e 1080 no alto, multiplicado pela escala adaptativa */
 const RQ = { scale: 1, min: LOW ? .6 : .5, frames: 0, fpsT: 0, fps: 0, cap: false, lastR: 0, lastUp: 0, t0: 0 };
 function applyRes() {
-  const base = Math.min(window.devicePixelRatio || 1, (LOW ? 540 : 1080) / Math.max(1, innerHeight));
+  const base = Math.min(window.devicePixelRatio || 1, (LOW ? 540 : 1080) / Math.max(1, TH()));
   renderer.setPixelRatio(Math.max(.25, base * RQ.scale));
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(TW(), TH());
 }
 function adapt(t) {
   RQ.frames++;
@@ -657,7 +679,7 @@ function adapt(t) {
   RQ.prev = t;
   const span = t - RQ.fpsT; if (span < 2000) return;
   const fps = RQ.fps = RQ.frames * 1000 / span; RQ.frames = 0; RQ.fpsT = t;
-  if (!$('#fps').classList.contains('hidden')) $('#fps').textContent = Math.round(fps) + ' fps · ' + Q.tier + ' · ' + Math.round(renderer.getPixelRatio() * innerHeight) + 'p' + (RQ.cap ? ' · 30' : '');
+  if (!$('#fps').classList.contains('hidden')) $('#fps').textContent = Math.round(fps) + ' fps · ' + Q.tier + ' · ' + Math.round(renderer.getPixelRatio() * TH()) + 'p' + (RQ.cap ? ' · 30' : '');
   const bad = fps < (RQ.cap ? 25 : 48);
   RQ.bad = bad ? (RQ.bad || 0) + 1 : 0;
   if (bad && RQ.bad < 2 && fps >= 30) return; // leve queda: espera 2 medições seguidas (4 s)
@@ -710,11 +732,28 @@ function blocked(x, z) {
   return false;
 }
 
+/* jogar só no celular: o jogo em cima e o controle embaixo, na mesma tela, sem sala */
+let soloView = null;
+function startSolo(tap) {
+  if (tvStarted) return;
+  document.body.classList.add('solo'); G.solo = true;
+  startTV();
+  $('#lobby .box').innerHTML = '<h1>Hospital 42</h1><p>Joystick da esquerda anda, o da direita olha. Você também pode arrastar o dedo na imagem para olhar.</p><div class="row"><button class="main" id="soloGo">Começar</button></div>';
+  $('#soloGo').onclick = () => { soloCtl(); begin(); };
+  if (tap) { soloCtl(); begin(); }
+}
+function soloCtl() {
+  if (soloView) return; $('#ctl').classList.remove('hidden');
+  soloView = mountCtl($('#ctl'), d => handleCmd(d || {}), '', true);
+  soloView({ stage: 1, lamp: G.lamp });
+  try { const de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen; const p = rq && rq.call(de); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
 function startTV() {
   if (tvStarted) return; tvStarted = true;
   $('#home').classList.add('hidden'); $('#tv').classList.remove('hidden');
   if (!VIEW && !window.THREE) { $('#roomNote').textContent = 'Não consegui carregar o motor 3D (three.js). Recarregue a página.'; return; }
   if (VIEW) initViewer(); else initScene();
+  if (G.solo) { $('#start').onclick = () => begin(); $('#again').onclick = () => location.reload(); bindPC(); buildPad(); requestAnimationFrame(VIEW ? vLoop : loop); dispatchEvent(new Event('resize')); return; }
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
   G.code = code; $('#codeBig').textContent = code; $('#codeMini').textContent = 'Sala ' + code;
   const url = BASE() + '#sala-' + code;
@@ -749,7 +788,8 @@ function elapsed() { return G.stage === 0 ? 0 : (G.finalT || (performance.now() 
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function flashMsg(t, c) { const f = $('#flash'); f.textContent = t; f.style.color = c || '#e6e2d6'; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 function broadcast() {
-  safeEmit('state', { stage: G.stage, room: cur, time: fmt(elapsed()), aim: G.aim ? G.aim.label + (G.far ? ' (chegue mais perto)' : '') : '', found: Object.keys(G.found).length, lamp: G.lamp, panel: G.panel ? G.panel.title : '', bad: G.bad });
+  const st = { stage: G.stage, room: cur, time: fmt(elapsed()), aim: G.aim ? G.aim.label + (G.far ? ' (chegue mais perto)' : '') : '', found: Object.keys(G.found).length, lamp: G.lamp, panel: G.panel ? G.panel.title : '', bad: G.bad };
+  safeEmit('state', st); if (soloView) soloView(st);
 }
 function toggleLamp(on) {
   G.lamp = typeof on === 'boolean' ? on : !G.lamp;
@@ -811,7 +851,7 @@ function bindPC() {
   addEventListener('keyup', e => { V.keys[e.key.toLowerCase()] = false; });
 }
 let padDigits = '';
-function openPanel(p) { V.keys = {}; G.panel = p; G.bad = 0; padDigits = ''; $('#padDisp').textContent = ''; $('#padTitle').textContent = p.title; $('#pad').classList.remove('hidden'); flashMsg('Digite a senha no celular', '#fff2d2'); broadcast(); }
+function openPanel(p) { V.keys = {}; G.panel = p; G.bad = 0; padDigits = ''; $('#padDisp').textContent = ''; $('#padTitle').textContent = p.title; $('#pad').classList.remove('hidden'); flashMsg(G.solo ? 'Digite a senha no teclado abaixo' : 'Digite a senha no celular', '#fff2d2'); broadcast(); }
 function closePanel() { $('#pad').classList.add('hidden'); if (G.panel) { G.panel = null; broadcast(); } }
 function buildPad() {
   const keys = $('#padKeys');
@@ -1156,7 +1196,7 @@ function initViewer() {
   VG = { gl, cvs, n: idx.length, LO, LA, lp, pA, pB, uM: U('m'), uC: U('uC'), uR: U('uR'), uLamp: U('uLamp'), uB: U('uB'), uA: U('uA'), tD: gl.createTexture(), tL: gl.createTexture(), tD2: gl.createTexture(), tL2: gl.createTexture(), ready: false };
   gl.uniform1f(VG.uA, 1);
   [VG.tD, VG.tL, VG.tD2, VG.tL2].forEach(t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); });
-  const resize = () => { const s = Math.min(window.devicePixelRatio || 1, 1280 / Math.max(1, innerWidth)); cvs.width = Math.round(innerWidth * s); cvs.height = Math.round(innerHeight * s); gl.viewport(0, 0, cvs.width, cvs.height); };
+  const resize = () => { const s = Math.min(window.devicePixelRatio || 1, 1280 / Math.max(1, TW())); cvs.width = Math.round(TW() * s); cvs.height = Math.round(TH() * s); gl.viewport(0, 0, cvs.width, cvs.height); };
   addEventListener('resize', resize); resize();
   // marcadores dos pontos vizinhos (HTML leve por cima)
   const mk = document.createElement('div'); mk.id = 'marks'; mk.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden';
@@ -1336,7 +1376,7 @@ function vLoop(t) {
   const fov = (72 - VS.fade * 14) * D2R;
   // mira: ponto/cofre mais perto do centro da tela
   let best = null, bd = 1e9;
-  const w = innerWidth, h = innerHeight, fy = 1 / Math.tan(fov / 2), asp = w / h;
+  const w = TW(), h = TH(), fy = 1 / Math.tan(fov / 2), asp = w / h;
   VS.links.forEach(o => {
     // pontos no chão: basta olhar na direção (sem precisar mirar para baixo)
     let dy = (o.d.yaw - V.yaw) % (2 * Math.PI); if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI;
@@ -1407,7 +1447,7 @@ function startCtl(code) {
     r.on('state', d => d && typeof d === 'object' && view(d));
   });
 }
-function mountCtl(host, send, code) {
+function mountCtl(host, send, code, solo) {
   host.textContent = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const buzz = (ms = 25) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
@@ -1431,7 +1471,7 @@ function mountCtl(host, send, code) {
   const rotated = () => host.classList.contains('rot90');
   const toUI = (dx, dy) => rotated() ? { x: dy, y: -dx } : { x: dx, y: dy };
   function fitRotation() {
-    const on = host.classList.contains('gp-on') && innerHeight > innerWidth;
+    const on = !solo && host.classList.contains('gp-on') && innerHeight > innerWidth;
     host.classList.toggle('rot90', on);
     host.style.width = on ? innerHeight + 'px' : ''; host.style.height = on ? innerWidth + 'px' : '';
   }
@@ -1516,8 +1556,8 @@ function mountCtl(host, send, code) {
       });
       const close = el('button', '', 'Voltar ao controle'); close.onclick = () => { buzz(15); send({ t: 'padclose' }); };
       const side = el('div'); side.style.cssText = 'display:flex;flex-direction:column;gap:10px;justify-content:center;flex:0 0 38%';
-      const box = el('div'); box.style.cssText = 'display:flex;gap:12px;flex:1;min-height:0;flex-direction:' + (innerHeight > innerWidth ? 'column' : 'row');
-      if (innerHeight > innerWidth) side.style.flex = '0 0 auto';
+      const box = el('div'); const tall = !solo && innerHeight > innerWidth; box.style.cssText = 'display:flex;gap:12px;flex:1;min-height:0;flex-direction:' + (tall ? 'column' : 'row');
+      if (tall) side.style.flex = '0 0 auto';
       side.append(disp, kpMsg, close); box.append(side, keys); wrap.append(box); return;
     }
     msg.className = 'gp-msg'; msg.textContent = aimText(st); msgEl = msg;
