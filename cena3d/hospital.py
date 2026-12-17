@@ -1,4 +1,4 @@
-﻿# Escape 42 · ala cirúrgica anos 90 — cena 3D procedural para renders 360°
+# Escape 42 · ala cirúrgica anos 90 — cena 3D procedural para renders 360°
 # uso: blender -b -P hospital.py -- <saida> <largura> <amostras> [nós separados por vírgula] [--save arquivo.blend]
 import bpy, bmesh, math, os, sys, json
 from mathutils import Vector
@@ -30,19 +30,22 @@ OBST = {
           (-.98, -.42, -.93, -.37), (-3.2, -2.58, -2.2, 2.4), (-2.85, -2.35, 2.18, 3.32), (2.3, 3.2, -.4, .9), (2.8, 3.1, -1.4, -1.1), (2.22, 2.58, .72, 1.08)],
     'k': [(1.0, 3.0, 4.9, 5.6), (-6.75, -5.65, 4.74, 5.56), (5.9, 7.7, 5.0, 5.6)],
 }
+# pontos a cada 40 cm (o nome vem da posição em decímetros: s8_-16 = x 0,8 m, y -1,6 m)
+STEP = .4
+rng = lambda a, b: [round(a + STEP * i, 2) for i in range(int(round((b - a) / STEP)) + 1)]
 GRID = {
-    'p': ([-.8, 0, .8], [-6.4, -5.6, -4.8, -4.0]),
-    's': ([-2.4, -1.6, -.8, 0, .8, 1.6, 2.4], [-2.4, -1.6, -.8, 0, .8, 1.6, 2.4]),
-    'k': ([round(-7.2 + .8 * i, 1) for i in range(19)], [4.3]),
+    'p': (rng(-.8, .8), rng(-6.4, -4.0)),
+    's': (rng(-2.4, 2.4), rng(-2.4, 2.4)),
+    'k': (rng(-7.2, 7.2), [4.3]),
 }
 def free(r, x, y, pad=.3):
     return not any(a - pad < x < b + pad and c - pad < y < d + pad for (a, b, c, d) in OBST[r])
 NODES = {}
 for r, (xs, ys) in GRID.items():
-    i = 0
     for y in ys:
         for x in xs:
-            if free(r, x, y): NODES['%s%02d' % (r, i)] = (x, y); i += 1
+            if free(r, x, y): NODES['%s%d_%d' % (r, round(x * 10), round(y * 10))] = (x, y)
+DEPTH = '--depth' in argv
 EYE = 1.6
 
 # ---------------------------------------------------------------- materiais
@@ -575,6 +578,33 @@ with open(os.path.join(OUT, 'mapa.json'), 'w', encoding='utf-8') as f:
 print('NOS', len(NODES), ' '.join(NODES))
 
 if SAVE: bpy.ops.wm.save_as_mainfile(filepath=SAVE)
+if DEPTH:
+    # profundidade de cada foto: distância até a primeira superfície em cada direção, numa grade 129 x 65
+    # (mesma ordem dos vértices da esfera do jogo). O jogo molda a esfera com isto, então móveis e paredes
+    # ficam no lugar certo quando a câmera anda entre uma foto e outra. uint16 em centímetros.
+    import struct
+    dg = bpy.context.evaluated_depsgraph_get()
+    LO, LA = 128, 64
+    def dist(o, lat, lon):
+        d = Vector((math.cos(lat) * math.sin(lon), math.cos(lat) * math.cos(lon), math.sin(lat)))
+        hit, loc, *_ = sc.ray_cast(dg, o, d)
+        return (loc - o).length if hit else 30.0
+    for n, (x, y) in NODES.items():
+        if ONLY and n not in ONLY: continue
+        fp = os.path.join(OUT, n + '.bin')
+        if os.path.exists(fp): continue
+        o = Vector((x, y, EYE)); out = []
+        dl, dn = math.pi / LA * .5, math.pi * 2 / LO * .5
+        for j in range(LA + 1):
+            lat = math.pi / 2 - j / LA * math.pi
+            for i in range(LO + 1):
+                lon = i / LO * 2 * math.pi - math.pi
+                # o mais perto entre o centro e 4 vizinhos: bordas dos móveis ficam do lado do móvel
+                m = min(dist(o, lat + a, lon + b) for a, b in ((0, 0), (dl, 0), (-dl, 0), (0, dn), (0, -dn)))
+                out.append(max(10, min(6000, int(m * 100))))
+        with open(fp, 'wb') as f: f.write(struct.pack('<%dH' % len(out), *out))
+        print('DEPTH OK', n)
+    sys.exit(0)
 for n, (x, y) in NODES.items():
     if ONLY and n not in ONLY: continue
     if os.path.exists(os.path.join(OUT, n + '.png')): continue  # retoma de onde parou
