@@ -1448,7 +1448,7 @@ function vLoop(t) {
    Paredes, piso e forro: textura que se repete (nítida de perto) x mapa de luz. Móveis e portas: cor assada.
    Um shader só, sem luz em tempo real: leve até em TV antiga. Coordenadas do Blender: x leste, y norte, z para cima.
    ========================================================= */
-const FR = { x: 0, y: -5.6, vx: 0, vy: 0, room: 'p', bob: 0, bobA: 0, ready: false, busy: false, held: false, panelHeld: false, scale: 1, fpsN: 0, fpsT: 0, slow: 0 };
+const FR = { x: 0, y: -5.6, vx: 0, vy: 0, room: 'p', bob: 0, bobA: 0, ready: false, busy: false, held: false, panelHeld: false, scale: 1, fpsN: 0, fpsT: 0, slow: 0, cap30: Q.tv, lastDraw: 0, dts: 0 }; // TV: 30 quadros sempre iguais (ritmo irregular parecia tremedeira)
 let FG = null; // estado WebGL
 const F_TITLE = { p: 'Sala de preparo', s: 'Sala de cirurgia', k: 'Corredor' };
 const F_SPEED = 1.7, F_PR = .28;
@@ -1670,8 +1670,9 @@ function fAct() {
 let fClock = '', fObj = '', fSurge = 0, fLast = performance.now();
 function fLoop(t) {
   requestAnimationFrame(fLoop);
-  if (FR.cap30 && (FR.tick = !FR.tick)) return; // 30 quadros estáveis: pula um a cada dois
-  const dt = Math.min(.05, (t - fLast) / 1000); fLast = t;
+  if (FR.cap30) { if (t - FR.lastDraw < 28) return; FR.lastDraw = t - FR.lastDraw > 100 ? t : FR.lastDraw + 1000 / 30; } // 30 quadros com espaçamento igual
+  const raw = Math.min(.1, (t - fLast) / 1000); fLast = t;
+  FR.dts = FR.dts ? FR.dts + (raw - FR.dts) * .2 : raw; const dt = Math.min(.05, FR.dts); // tempo suavizado: passo do andar sempre do mesmo tamanho
   if (!FG || !FG.data) return;
   // desempenho: se a TV não aguenta, desenha em resolução menor (a imagem é esticada na tela)
   if (t - (FR.loadT || 0) < 2500) { FR.fpsN = 0; FR.fpsT = t; }
@@ -1742,7 +1743,7 @@ function fLoop(t) {
   const gl = FG.gl;
   gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (FR.ready) {
-    const bx = Math.cos(FR.bob * .5) * .012 * FR.bobA, bz = Math.abs(Math.sin(FR.bob)) * .025 * FR.bobA - .012 * FR.bobA;
+    const bx = 0, bz = 0; // sem balanço de cabeça: na TV ele parecia a imagem tremendo
     const ex = FR.x + bx * cy, ey = FR.y + bx * sy, ez = eye + bz;
     const M = fMat((70 - FG.fade * 10) * D2R, FG.cvs.width / FG.cvs.height, V.yaw, V.pitch, ex, ey, ez);
     gl.uniform3f(FG.uCam, ex, ey, ez); gl.uniform3f(FG.uDir, M.fw[0], M.fw[1], M.fw[2]);
