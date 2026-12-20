@@ -193,7 +193,7 @@ M = {
     'rail': flat('corrimao', (.55, .5, .42), .4, coat=.3),
     'redLed': flat('led', (1, .1, .05), .3, emit=(1, .1, .05), estr=6.),
     'sink': flat('pia', (.75, .75, .73), .2, 1.),
-    'mirror': flat('espelho', (.95, .95, .95), .02, 1.),
+    'mirror': flat('espelho', (.62, .66, .68), .35, 1.),  # reflexo nítido não dá para assar: espelho fosco, sem chuvisco
     'towel': flat('papel', (.9, .9, .86), .8),
 }
 for k, f in [('sign_cc', 'sign_cc.png'), ('sign_saida', 'sign_saida.png'), ('sign_preparo', 'sign_preparo.png'), ('sign_sala1', 'sign_sala1.png'),
@@ -473,12 +473,12 @@ plane_y('placa_sala1', 1.0, -3.205, 2.3, .6, .15, M['sign_sala1'], -1)
 # cocho de escovação (parede oeste)
 px = P['x0']
 box('cocho_corpo', px, px + .55, -6.3, -4.0, .55, .9, M['sink'], .02)
-box('cocho_frente', px + .5, px + .55, -6.3, -4.0, .1, .9, M['sink'], .01)
+box('cocho_frente', px + .5, px + .565, -6.31, -3.99, .1, .893, M['sink'], .01)  # sem faces coincidentes com o corpo (piscava na TV)
 for y in (-5.75, -5.15, -4.55):
     cyl('torneira', px + .08, y, .9, 1.25, .015, M['chrome'], 12)
     box('torneira_bico', px + .08, px + .3, y - .012, y + .012, 1.23, 1.25, M['chrome'], .004)
     box('saboneteira', px, px + .08, y + .18, y + .3, 1.35, 1.55, M['whiteP'], .01)
-    box('espelho', px, px + .006, y - .25, y + .25, 1.45, 1.95, M['mirror'])
+    box('espelho', px, px + .025, y - .25, y + .25, 1.45, 1.95, M['mirror'])  # 2,5 cm da parede (6 mm piscava na TV)
 box('papeleira', px, px + .1, -6.6, -6.35, 1.2, 1.5, M['whiteP'], .01)
 # parede leste: estante com caixas, banco
 plane_y('placa_preparo', 0, -2.995, 2.3, .6, .15, M['sign_preparo'], 1)

@@ -132,6 +132,21 @@ for k in list(groups):
     if k.startswith('shell_'): continue
     obj[k] = join(k.replace('props_', 'moveis_').replace('glass_', 'vidro_'), groups[k])
 
+# faces dos móveis encostadas na parede/piso (de costas para a sala) ficam no mesmo plano da parede:
+# ninguém as vê, e na TV (profundidade de 16 bits) elas "brigam" com a parede e piscam. Remove.
+def hidden_faces(ob, R):
+    bm = bmesh.new(); bm.from_mesh(ob.data); dead = []
+    for f in bm.faces:
+        c, n = f.calc_center_median(), f.normal
+        if (abs(c.x - R['x0']) < .004 and n.x < -.9) or (abs(c.x - R['x1']) < .004 and n.x > .9) or \
+           (abs(c.y - R['y0']) < .004 and n.y < -.9) or (abs(c.y - R['y1']) < .004 and n.y > .9) or \
+           (abs(c.z) < .004 and n.z < -.9):
+            dead.append(f)
+    bmesh.ops.delete(bm, geom=dead, context='FACES'); bm.to_mesh(ob.data); bm.free()
+    print('ESCONDIDAS', ob.name, len(dead))
+for r, R in ROOMS.items():
+    if 'props_' + r in obj: hidden_faces(obj['props_' + r], R)
+
 # ---------------------------------------------------------------- material lógico de cada face da casca (o jogo desenha com textura que se repete)
 def shell_mat(r, ob, f, c):
     m = ob.material_slots[f.material_index].material.name if ob.material_slots else ''
