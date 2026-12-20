@@ -44,3 +44,15 @@ fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({ cleanUrls: tru
   fs.readdirSync(src).forEach(f => fs.copyFileSync(path.join(src, f), path.join(dist, dir, f)));
 });
 console.log('ok:', n, 'scripts convertidos;', Math.round(fs.statSync(threeOut).size / 1024), 'KB de three.js');
+
+// ---------------------------------------------------------------- sala do detetive (/detetive): página própria, scripts em src/detetive/*.js
+{
+  const dir = path.join(root, 'src', 'detetive');
+  const js = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const code = babel.transformSync('{\n' + js + '\n}', opts).code;
+  if (/\basync\b|\bawait\b|=>|\bclass\s|`/.test(code.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, ''))) console.warn('aviso: sintaxe moderna restante em detetive');
+  let page = fs.readFileSync(path.join(root, 'src', 'detetive.html'), 'utf8');
+  page = page.replace('/*JOGO*/', () => code);
+  fs.writeFileSync(path.join(dist, 'detetive.html'), page);
+  console.log('ok: detetive.html', Math.round(page.length / 1024), 'KB');
+}

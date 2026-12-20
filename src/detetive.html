@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Escape 42 · Caso 0317</title>
+<meta name="description" content="Escape room de investigação em 3D: o escritório do detetive na TV, o celular como controle.">
+<style>
+/* fontes no próprio site (a TV não depende do Google) */
+@font-face{font-family:"Barlow Condensed";font-weight:400;src:url(cena-detetive/fontes/barlow400.ttf)}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(cena-detetive/fontes/barlow600.ttf)}
+@font-face{font-family:"Special Elite";src:url(cena-detetive/fontes/specialelite.ttf)}
+@font-face{font-family:"Caveat";src:url(cena-detetive/fontes/caveat.ttf)}
+@font-face{font-family:"VT323";src:url(cena-detetive/fontes/vt323.ttf)}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0d0c0a;color:#ece6d6;font:17px/1.45 "Barlow Condensed",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #4d473c;background:#1a1813;border-radius:6px;padding:12px 18px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid #f3dfa8;outline-offset:2px}
+button.main{background:#ece6d6;color:#0d0c0a;border-color:#ece6d6;font-weight:600}
+input{font:16px "Barlow Condensed",sans-serif;background:#12110d;color:#ece6d6;border:1px solid #4d473c;border-radius:6px;padding:10px 12px;min-height:44px}
+.hidden{display:none!important}
+#home{position:fixed;top:0;right:0;bottom:0;left:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#3a3226 0,#0d0c0a 70%);z-index:20}
+#home .box{max-width:600px;text-align:center}
+h1{font:600 48px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+#home p{color:#a9a08c;margin:0 0 24px}
+.row{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}.row>*{margin:6px}
+.choose button{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;min-width:230px;padding:16px 22px}
+.choose b{font:600 26px/1 "Barlow Condensed",sans-serif}
+.choose small{font-size:14px;opacity:.8;font-weight:400;margin-top:4px}
+.tag{font:15px "Special Elite",monospace;color:#c9a46a;letter-spacing:.12em;margin-bottom:10px}
+#tv{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;cursor:grab}
+#tv canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;pointer-events:none}
+#vig{top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.35) 100%)}
+#cross{left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1px solid rgba(255,244,214,.75)}
+#aim{left:50%;top:50%;margin-top:26px;-webkit-transform:translateX(-50%);transform:translateX(-50%);font:600 22px "Barlow Condensed";text-shadow:0 1px 4px #000;white-space:nowrap;padding:4px 14px;border-radius:4px;background:rgba(0,0,0,.5)}
+#aim:empty{display:none}
+#hudL{top:18px;left:22px;text-shadow:0 1px 3px #000}
+#hudL .t{font:600 26px/1 "Barlow Condensed"}
+#hudL .s{color:#d8cfb8;font-size:16px;max-width:52vw}
+#hudR{top:18px;right:24px;text-align:right;text-shadow:0 1px 3px #000}
+#clock{font:600 40px/1 "Barlow Condensed"}
+#flash{left:50%;top:20%;-webkit-transform:translateX(-50%);transform:translateX(-50%);font:600 32px "Barlow Condensed";text-shadow:0 2px 8px #000;opacity:0;text-align:center;max-width:86vw}
+#flash.on{-webkit-animation:fl 3s;animation:fl 3s}
+@-webkit-keyframes fl{10%,75%{opacity:1}100%{opacity:0}}
+@keyframes fl{10%,75%{opacity:1}100%{opacity:0}}
+#help{left:22px;bottom:18px;color:#cfc6ae;font-size:15px;text-shadow:0 1px 3px #000;max-width:60vw}
+#sub{left:50%;bottom:7%;-webkit-transform:translateX(-50%);transform:translateX(-50%);max-width:80vw;font:600 26px/1.3 "Barlow Condensed";text-align:center;background:rgba(0,0,0,.72);padding:8px 18px;border-radius:6px;z-index:9}
+#sub:empty{display:none}
+#sub b{color:#f3dfa8}
+.panel{position:absolute;top:0;right:0;bottom:0;left:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;background:rgba(8,7,6,.74);padding:20px;z-index:12}
+.panel .box{max-width:640px;text-align:center;background:rgba(22,20,16,.92);border:1px solid #3c362c;border-radius:10px;padding:28px}
+.panel p{color:#b3a990}
+#codeBig{font:600 64px/1 "Barlow Condensed";letter-spacing:.18em;color:#f3dfa8;margin:8px 0}
+#qr{display:inline-block;padding:8px;background:#ece6d6;border-radius:6px;margin:8px 0}
+#qr:empty{display:none}
+#players{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px 0;min-height:24px}
+#players span{background:#2a261e;padding:2px 10px;border-radius:12px;margin:3px}
+#fade{top:0;right:0;bottom:0;left:0;background:#000;opacity:0;-webkit-transition:opacity .45s;transition:opacity .45s}
+#fade.on{opacity:1}
+#fps{top:70px;right:24px;font:14px monospace;color:#9fc38a;text-shadow:0 1px 2px #000}
+
+/* ---------- telas de interação (desenhadas em 1280 x 720 e escaladas para a tela) ---------- */
+#ui{position:absolute;top:0;right:0;bottom:0;left:0;z-index:8;background:rgba(6,5,4,.82);cursor:default}
+#ui .stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px}
+.ui-foot{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#bdb39b;font-size:18px}
+.ui-foot b{color:#f3dfa8;font-weight:600}
+.ui-x{position:absolute;right:18px;top:14px;font-size:18px;padding:6px 16px;min-height:0;z-index:3}
+.foc{outline:4px solid #f3dfa8!important;outline-offset:3px}
+
+/* computador: monitor CRT bege com tela azul-petróleo de sistema dos anos 90 */
+.crt{position:absolute;left:190px;top:22px;width:900px;height:640px;background:#d8d0bb;border-radius:26px;box-shadow:inset 0 -10px 0 #bdb49c,0 20px 60px rgba(0,0,0,.6);padding:38px 50px 70px}
+.crt .brand{position:absolute;bottom:20px;left:56px;font:600 18px "Barlow Condensed";color:#6f6857;letter-spacing:.2em}
+.crt .pwr{position:absolute;bottom:22px;right:60px;width:16px;height:16px;border-radius:50%;background:#3d3;box-shadow:0 0 8px #3d3}
+.scr{position:relative;width:800px;height:532px;background:#0f6b6b;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 50px rgba(0,0,0,.55);font:22px/1.2 "VT323",monospace;color:#e8f0ea}
+.scr:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:-webkit-repeating-linear-gradient(top,rgba(0,0,0,.08) 0,rgba(0,0,0,.08) 1px,transparent 1px,transparent 3px);background:repeating-linear-gradient(180deg,rgba(0,0,0,.08) 0,rgba(0,0,0,.08) 1px,transparent 1px,transparent 3px);pointer-events:none}
+.win{position:absolute;background:#c3c3c3;border:2px solid;border-color:#fff #444 #444 #fff;color:#111;font:20px/1.2 "VT323",monospace}
+.win .tb{background:#000080;color:#fff;padding:3px 8px;font-size:21px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between}
+.win .bd{padding:12px 14px}
+.win input{font:24px "VT323",monospace;background:#fff;color:#000;border:2px solid;border-color:#444 #fff #fff #444;border-radius:0;padding:4px 8px;min-height:0;width:100%}
+.btn9{display:inline-block;background:#c3c3c3;border:2px solid;border-color:#fff #444 #444 #fff;padding:4px 16px;margin:4px;font:22px "VT323",monospace;color:#000;cursor:pointer}
+.icons{position:absolute;left:24px;top:24px;width:520px}
+.ico{display:inline-block;vertical-align:top;width:120px;text-align:center;margin:0 6px 22px;color:#fff;cursor:pointer;padding:4px;font-size:21px}
+.ico i{display:block;width:56px;height:46px;margin:0 auto 6px;border:2px solid #fff;background:#c3c3c3;position:relative}
+.ico i:after{content:"";position:absolute;left:8px;right:8px;top:8px;bottom:8px;background:#000080}
+.ico.mail i:after{background:#f2f2f2;border-top:12px solid #1d4f9c}
+.ico.fic i:after{background:#a03030}
+.ico.nota i:after{background:#f5eeb0}
+.ico.lixo i{width:40px;border-radius:0 0 8px 8px}.ico.lixo i:after{background:#777}
+.ico.sair i:after{background:#2a7a2a;border-radius:50%}
+.lst div{padding:4px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lst div.sel{background:#000080;color:#fff}
+.lst div.new{font-weight:bold}
+.mailtxt{white-space:pre-wrap;font-size:21px;line-height:1.25;max-height:330px;overflow:hidden}
+.ficha{white-space:pre-wrap;font-size:21px;line-height:1.25;background:#fff;border:2px solid;border-color:#444 #fff #fff #444;padding:8px;min-height:240px}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:34px;background:#c3c3c3;border-top:2px solid #fff;color:#000;font-size:20px;padding:4px 10px}
+.blink{-webkit-animation:bk 1s steps(2) infinite;animation:bk 1s steps(2) infinite}
+@-webkit-keyframes bk{50%{opacity:0}}@keyframes bk{50%{opacity:0}}
+
+/* telefone */
+.phone{position:absolute;left:120px;top:40px;width:560px;height:620px;background:linear-gradient(#2b2b2d,#18181a);border-radius:40px 40px 26px 26px;box-shadow:0 26px 60px rgba(0,0,0,.6);padding:30px}
+.phone .hs{height:90px;border-radius:45px;background:linear-gradient(#333,#1b1b1d);box-shadow:inset 0 -6px 0 #0e0e0f;margin-bottom:24px}
+.phone .lcd{background:#9db08a;color:#1d2a16;font:40px "VT323",monospace;padding:6px 16px;border-radius:6px;height:62px;letter-spacing:.12em;box-shadow:inset 0 3px 8px rgba(0,0,0,.4);margin-bottom:22px;white-space:nowrap;overflow:hidden}
+.phone .keys{width:420px;margin:0 auto}
+.pk{display:inline-block;width:120px;height:62px;margin:6px 8px;background:#dcd8cc;color:#111;border-radius:10px;text-align:center;font:600 34px/62px "Barlow Condensed";box-shadow:0 5px 0 #8f8a7d;cursor:pointer}
+.pk.on{background:#fff3c4;-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:0 2px 0 #8f8a7d}
+.callinfo{position:absolute;left:740px;top:60px;width:470px;color:#ece6d6}
+.callinfo h2{font:600 36px "Barlow Condensed";margin:0 0 8px}
+.callinfo .st{font-size:22px;color:#c9bfa6;min-height:34px}
+.callinfo .tr{font:26px/1.35 "Special Elite",monospace;color:#f4efe2;margin-top:18px;min-height:260px}
+.callinfo .ops{font-size:20px;color:#a9a08c;margin-top:10px}
+.callinfo .ops b{color:#f3dfa8}
+
+/* papel (pasta, agenda, jornal, lista, cartas) */
+.sheet{position:absolute;left:300px;top:18px;width:680px;height:640px;background:#f6f1e3;color:#222;box-shadow:0 20px 60px rgba(0,0,0,.6);padding:40px 48px;font:22px/1.42 "Special Elite",monospace;overflow:hidden}
+.sheet h3{font:600 32px "Barlow Condensed";margin:0 0 10px;letter-spacing:.04em}
+.sheet .hand{font:30px/1.15 "Caveat",cursive;color:#1d2a6e}
+.sheet .red{color:#a32222}
+.sheet .stamp{display:inline-block;border:4px solid #b32a2a;color:#b32a2a;font:600 30px "Barlow Condensed";padding:2px 14px;-webkit-transform:rotate(-6deg);transform:rotate(-6deg);letter-spacing:.1em}
+.sheet table{border-collapse:collapse;width:100%;font-size:21px}
+.sheet td{padding:3px 4px;border-bottom:1px dotted #aaa}
+.sheet td:last-child{text-align:right;white-space:nowrap}
+.sheet.agenda{background:#fbf8ee;font:22px/1.3 "Special Elite",monospace;background-image:-webkit-repeating-linear-gradient(top,transparent 0,transparent 38px,#cbd9e8 38px,#cbd9e8 40px);background-image:repeating-linear-gradient(180deg,transparent 0,transparent 38px,#cbd9e8 38px,#cbd9e8 40px);background-position:0 18px}
+.sheet.agenda .day{font:600 24px "Barlow Condensed";color:#8a2b2b;margin-top:6px}
+.sheet.jornal{background:#e9e4d4;font:19px/1.35 Georgia,serif}
+.sheet.jornal .mast{font:700 58px/1 Georgia,serif;text-align:center;border-bottom:3px double #222;padding-bottom:6px;letter-spacing:.02em}
+.sheet.jornal .hl{font:700 38px/1.1 Georgia,serif;margin:12px 0 8px}
+.sheet.lista{background:#f3d04a;font:21px/1.4 "Barlow Condensed"}
+.sheet.lista .pg{background:#fffdf3;padding:20px 26px;height:100%;}
+.pgnum{position:absolute;right:30px;bottom:16px;font:18px "Barlow Condensed";color:#777}
+.pgnav{position:absolute;top:320px;font-size:54px;color:#f3dfa8;cursor:pointer;padding:10px 20px}
+
+/* quadro */
+.board{position:absolute;left:40px;top:30px;width:1200px;height:600px;background-size:100% 100%;box-shadow:0 0 0 16px #5a3820,0 20px 60px rgba(0,0,0,.6)}
+.board .it{position:absolute;cursor:pointer}
+.zoom{position:absolute;left:120px;top:60px;width:1040px;height:560px;background:#161410;border:1px solid #3c362c;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.zoom .img{position:absolute;left:30px;top:30px;width:560px;height:500px;background-repeat:no-repeat;background-color:#000}
+.zoom .txt{position:absolute;left:620px;top:30px;right:30px;font:24px/1.4 "Special Elite",monospace;color:#f1ebdc}
+.zoom .txt h3{font:600 34px "Barlow Condensed";color:#f3dfa8;margin:0 0 12px}
+
+/* cadeado de segredo */
+.lock{position:absolute;left:340px;top:110px;width:600px;height:420px;background:linear-gradient(#9a9e98,#7d817b);border-radius:18px;box-shadow:inset 0 2px 0 #c9ccc6,0 20px 60px rgba(0,0,0,.6);padding:40px}
+.lock h3{font:600 30px "Barlow Condensed";color:#1c1c1c;margin:0 0 18px;text-align:center}
+.wheels{text-align:center}
+.wheel{display:inline-block;width:96px;height:180px;margin:0 8px;background:linear-gradient(#5d4a22,#e6cf8c 35%,#f7e7b5 50%,#e6cf8c 65%,#5d4a22);border-radius:12px;font:600 90px/180px "Barlow Condensed";color:#2a2010;text-align:center;box-shadow:inset 0 0 0 3px #3a2e14;position:relative;cursor:pointer}
+.wheel.sel{box-shadow:inset 0 0 0 3px #3a2e14,0 0 0 5px #f3dfa8}
+.wheel:before,.wheel:after{position:absolute;left:0;right:0;font-size:28px;line-height:28px;color:#6b5a2e}
+.wheel:before{content:"\25B2";top:6px}.wheel:after{content:"\25BC";bottom:6px}
+.lockmsg{text-align:center;margin-top:24px;font:600 26px "Barlow Condensed";color:#1c1c1c;min-height:34px}
+
+/* controle (celular) */
+#ctl{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto}
+.c-top{display:flex;justify-content:space-between;color:#a9a08c}
+.c-top b{color:#ece6d6;letter-spacing:.15em}
+.c-msg{font-size:19px}
+.act{font:600 26px "Barlow Condensed";padding:20px;background:#5b3a10;border-color:#b07a2e}
+.act:active{background:#7d5216}
+.disp2{font:600 44px "Barlow Condensed";letter-spacing:.4em;text-align:center;background:#0a0d09;color:#b6e39c;border-radius:6px;min-height:60px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{padding:10px 0;font-size:24px}
+.note-s{color:#a9a08c;font-size:14px}
+#ctl.gp-on{max-width:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;touch-action:none}
+#ctl.gp-on.rot90{position:fixed;inset:auto;top:0;left:0;margin:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+.gp{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:12px;min-height:0}
+.zone{position:relative;touch-action:none;border-radius:14px;background:radial-gradient(ellipse at center,#1b1912 0,transparent 70%);overflow:hidden}
+.zone .zl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;letter-spacing:.18em;color:#a9a08c;pointer-events:none}
+.ring{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border:2px solid #4d473c;border-radius:50%;background:radial-gradient(circle,#29251c,rgba(12,12,10,.6) 70%);pointer-events:none;opacity:.45;transition:opacity .12s}
+.ring.on{opacity:1;transition:none}
+.ring .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#ece6d6}
+.gp .mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;width:min(26vmax,200px)}
+.gp .mid button{padding:10px 6px;font-size:18px;min-height:48px}
+.gp .mid .act{font-size:24px;padding:16px 6px}
+.gp-msg{text-align:center;font-size:17px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uic{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.uic>div{display:flex;flex-direction:column;gap:10px;min-height:0}
+.uic>div.cb{flex:1}
+.uic .dpad{flex:1;grid-auto-rows:1fr;min-height:150px}
+@media (orientation:landscape){#ctl{max-width:none}.uic{flex-direction:row}.uic>div{flex:1}.uic>div.ca{justify-content:center}}
+.uic .ttl{font:600 22px "Barlow Condensed";color:#f3dfa8}
+.uic .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.uic .dpad button{font-size:26px;padding:12px 0}
+.uic .wide{display:flex;gap:8px}.uic .wide>*{flex:1}
+.uic .txtrow{display:flex;gap:8px}.uic .txtrow input{flex:1;font-size:20px;text-transform:uppercase}
+.uic .keys{flex:1;grid-auto-rows:1fr;min-height:0}
+.uic .keys button{font-size:30px;padding:0;min-height:0}
+body.solo #tv{bottom:42%;touch-action:none}
+body.solo #ctl{top:58%;max-width:none;margin:0;padding:6px 10px max(8px,env(safe-area-inset-bottom));gap:6px;overflow:auto;background:#0d0c0a;border-top:1px solid #2a261e}
+body.solo #ctl .c-top{display:none}
+body.solo #ctl .gp{gap:8px}
+body.solo #ctl .gp .mid{width:min(30vw,150px);gap:6px}
+body.solo #ctl .gp .mid button{min-height:40px;padding:6px 4px;font-size:15px}
+body.solo #ctl .gp .mid .act{font-size:20px;padding:10px 4px}
+body.solo #ctl .ring{width:96px;height:96px;margin:-48px 0 0 -48px}
+body.solo #ctl .ring .knob{width:42px;height:42px;margin:-21px 0 0 -21px}
+body.solo #help,body.solo #hudR .s{display:none}
+body.solo #hudL .t{font-size:20px}body.solo #hudL .s{font-size:12px}body.solo #hudL{top:10px;left:12px}body.solo #hudR{top:10px;right:12px}body.solo #clock{font-size:26px}
+body.solo #flash{font-size:20px;top:12%;width:90%}body.solo #aim{font-size:16px}body.solo #sub{font-size:16px;bottom:3%}
+body.solo .ui-foot{display:none}
+@media (orientation:landscape){body.solo #tv{bottom:0;right:38%}body.solo #ctl{top:0;left:62%}body.solo #ctl .gp{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}body.solo #ctl .gp .mid{grid-row:1;grid-column:1/3;flex-direction:row;width:auto}}
+</style>
+</head>
+<body>
+<section id="home">
+  <div class="box">
+    <div class="tag">POLÍCIA CIVIL · 42º D.P. · SÃO PAULO, 1994</div>
+    <h1>Escape 42 · Caso 0317</h1>
+    <p>Uma jornalista desapareceu e o caso está na sua mesa. Use o computador, o telefone, os documentos e o quadro de investigação para descobrir o que aconteceu. Escolha onde vai jogar.</p>
+    <div class="row choose"><button class="main" id="goTV"><b>TV ou notebook</b><small>O celular vira o controle pelo QR</small></button><button class="main" id="goSolo"><b>Só no celular</b><small>Jogo e controle na mesma tela</small></button></div>
+  </div>
+</section>
+
+<section id="tv" class="hidden">
+  <div class="ov" id="vig"></div>
+  <div class="ov" id="cross"></div>
+  <div class="ov" id="aim"></div>
+  <div class="ov" id="hudL"><div class="t" id="roomName">Escritório de Investigações</div><div class="s" id="obj">Ouça a secretária eletrônica.</div></div>
+  <div class="ov" id="hudR"><div id="clock">00:00</div><div class="s" id="codeMini" style="color:#a9a08c"></div></div>
+  <div class="ov" id="help">W/A/S/D andam · mouse ou setas olham · Enter ou clique agem · Esc volta · H dica</div>
+  <div class="ov" id="flash"></div>
+  <div class="ov hidden" id="fps"></div>
+  <div class="ov" id="sub"></div>
+  <div id="ui" class="hidden"><div class="stage" id="uiStage"></div></div>
+  <div class="panel" id="lobby">
+    <div class="box">
+      <div class="tag">CASO Nº 0317 · HELENA DUARTE</div>
+      <h1>Escritório do detetive</h1>
+      <p>Entrem pelo celular: escaneiem o QR com a câmera.<br>Celular deitado: o joystick esquerdo anda, o direito olha e o botão AGIR usa o que estiver na mira.</p>
+      <div id="codeBig">····</div>
+      <div id="qr"></div>
+      <div id="players"></div>
+      <p id="roomNote">Conectando a sala…</p>
+      <div class="row"><button class="main" id="start">Começar</button></div>
+    </div>
+  </div>
+  <div class="panel hidden" id="win">
+    <div class="box">
+      <div class="tag">CASO Nº 0317 · ENCERRADO</div>
+      <h1>Caso resolvido</h1>
+      <p>As provas de Helena estavam no seu próprio arquivo. O vereador Prado vai ter que se explicar. Tempo da investigação:</p>
+      <div id="winTime" style="font:600 64px/1 'Barlow Condensed';color:#f3dfa8"></div>
+      <p></p>
+      <button class="main" id="again">Jogar de novo</button>
+    </div>
+  </div>
+  <div class="ov" id="fade"></div>
+</section>
+
+<section id="ctl" class="hidden"></section>
+
+<script>
+/* polyfills mínimos para navegadores de TV antigos (Chromium 38+) */
+(function () {
+  var E = Element.prototype, def = function (o, k, f) { if (!o[k]) Object.defineProperty(o, k, { value: f, configurable: true, writable: true }); };
+  def(Object, 'assign', function (t) { for (var i = 1; i < arguments.length; i++) { var s = arguments[i]; if (s) for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) t[k] = s[k]; } return t; });
+  def(Object, 'values', function (o) { return Object.keys(o).map(function (k) { return o[k]; }); });
+  def(Array, 'from', function (a, f) { var r = [], n = a.length >>> 0; for (var i = 0; i < n; i++) r.push(f ? f(a[i], i) : a[i]); return r; });
+  def(Array.prototype, 'find', function (f) { for (var i = 0; i < this.length; i++) if (f(this[i], i, this)) return this[i]; });
+  def(Array.prototype, 'findIndex', function (f) { for (var i = 0; i < this.length; i++) if (f(this[i], i, this)) return i; return -1; });
+  def(Array.prototype, 'includes', function (v) { return this.indexOf(v) !== -1; });
+  def(Array.prototype, 'fill', function (v, s, e) { var n = this.length; s = s || 0; e = e === undefined ? n : e; for (var i = s < 0 ? n + s : s; i < (e < 0 ? n + e : e); i++) this[i] = v; return this; });
+  ['Float32Array', 'Uint8Array', 'Uint16Array', 'Uint32Array', 'Int32Array'].forEach(function (T) { if (window[T]) def(window[T].prototype, 'fill', Array.prototype.fill); });
+  def(String.prototype, 'startsWith', function (s, p) { return this.substr(p || 0, s.length) === s; });
+  def(String.prototype, 'includes', function (s) { return this.indexOf(s) !== -1; });
+  def(String.prototype, 'repeat', function (n) { var r = ''; for (var i = 0; i < n; i++) r += this; return r; });
+  def(String.prototype, 'padStart', function (n, c) { var s = String(this); c = c || ' '; while (s.length < n) s = c + s; return s.slice(-Math.max(n, String(this).length)); });
+  def(E, 'append', function () { for (var i = 0; i < arguments.length; i++) { var a = arguments[i]; this.appendChild(typeof a === 'string' ? document.createTextNode(a) : a); } });
+  def(E, 'remove', function () { if (this.parentNode) this.parentNode.removeChild(this); });
+  def(E, 'matches', E.webkitMatchesSelector || E.msMatchesSelector);
+  def(E, 'closest', function (s) { var e = this; while (e && e.nodeType === 1) { if (e.matches(s)) return e; e = e.parentNode; } return null; });
+  if (window.NodeList) def(NodeList.prototype, 'forEach', Array.prototype.forEach);
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+/*JOGO*/
+</script>
+</body>
+</html>
