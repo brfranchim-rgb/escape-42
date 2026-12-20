@@ -1464,7 +1464,8 @@ function initFree() {
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec3 p; attribute vec2 uv; attribute vec2 lm; uniform mat4 m; varying vec2 vUv; varying vec2 vLm; varying vec3 vP;' +
     'void main(){ vUv = uv; vLm = lm; vP = p; gl_Position = m * vec4(p, 1.0); }'));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D tA; uniform sampler2D tL; uniform float uMode; uniform float uEmit; uniform float uExp; uniform vec3 uCam; uniform vec3 uDir; uniform float uLamp; uniform float uFade; uniform sampler2D tT;' +
+  // precisão alta: em "mediump" (16 bits, comum em TV) a posição lida na textura erra vários pixels -> texturas tremendo e manchadas
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D tA; uniform sampler2D tL; uniform float uMode; uniform float uEmit; uniform float uExp; uniform vec3 uCam; uniform vec3 uDir; uniform float uLamp; uniform float uFade; uniform sampler2D tT;' +
     'varying vec2 vUv; varying vec2 vLm; varying vec3 vP;' +
     'vec3 con(vec3 x){ vec3 x2 = x * x; vec3 x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }' +
     'vec3 agx(vec3 c){ c = mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0113, 0.8956) * c;' + // sRGB -> Rec.2020 (AgX do three.js)
@@ -1475,7 +1476,7 @@ function initFree() {
     ' if (uMode > 1.5) { gl_FragColor = vec4(vec3(0.55, 0.62, 0.62) * (1.0 - uFade), 0.28); return; }' +
     ' vec3 L = texture2D(tL, vLm).rgb; L = L * L * sqrt(L) * 6.0;' + // (v ^ 2,5) x 6: desfaz a codificação do assar.py
     ' vec3 col = L;' +
-    ' if (uMode < 0.5) { vec3 a = texture2D(tA, vUv).rgb; a = a * a * (0.25 * a + 0.75); col = a * (L + uEmit); }' +
+    ' if (uMode < 0.5) { vec3 a = texture2D(tA, vUv, 0.35).rgb; a = a * a * (0.25 * a + 0.75); col = a * (L + uEmit); }' +
     ' vec3 d = vP - uCam; float dist = length(d); float s = smoothstep(0.84, 0.97, dot(d / dist, uDir)) * uLamp / (1.0 + dist * dist * 0.25);' +
     ' col *= uExp * (1.0 + s * 2.2);' +
     ' vec3 u = sqrt(col / (col + 1.0));' + // tabela pronta (fTone): bem mais barato que calcular o AgX em cada pixel
@@ -1507,13 +1508,14 @@ function fTex(name, repeat) {
   return FG.tex[name] = new Promise((res, rej) => {
     const im = new Image(); im.onerror = () => rej(name);
     im.onload = () => {
+      FR.loadT = performance.now(); // enviar textura trava a TV um instante: não conta para medir o desempenho
       const gl = FG.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); // UV do Blender: v = 0 embaixo
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
       // mapa de luz sem mipmap: reduzido, ele mistura as ilhas vizinhas e aparecem emendas pontilhadas nos cantos
       const mip = !/^luz_/.test(name); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const w = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
-      if (FG.aniso) gl.texParameterf(gl.TEXTURE_2D, FG.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(FG.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      if (FG.aniso) gl.texParameterf(gl.TEXTURE_2D, FG.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(FG.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       res(t);
     };
     im.src = 'cena-real/' + name;
@@ -1672,10 +1674,11 @@ function fLoop(t) {
   const dt = Math.min(.05, (t - fLast) / 1000); fLast = t;
   if (!FG || !FG.data) return;
   // desempenho: se a TV não aguenta, desenha em resolução menor (a imagem é esticada na tela)
+  if (t - (FR.loadT || 0) < 2500) { FR.fpsN = 0; FR.fpsT = t; }
   FR.fpsN++; if (t - FR.fpsT > 2000) { const fps = FR.fpsN * 1000 / (t - FR.fpsT); FR.fpsN = 0; FR.fpsT = t; $('#fps').textContent = Math.round(fps) + ' fps · ' + Math.round(FR.scale * 100) + '%';
     // 60 quadros; se não der, baixa um pouco a resolução; se ainda não der, trava em 30 estáveis (sem tremer)
-    if (!FR.cap30) { if (fps < 45) { if (FR.scale > .7) { FR.scale -= .15; FG.resize(); } else FR.cap30 = true; } else if (fps > 57 && FR.scale < 1) { FR.scale = Math.min(1, FR.scale + .1); FG.resize(); } }
-    else if (fps < 27 && FR.scale > .6) { FR.scale -= .1; FG.resize(); } else if (fps > 29 && FR.scale < 1) { FR.scale = Math.min(1, FR.scale + .05); FG.resize(); } }
+    if (!FR.cap30) { if (fps < 45) { if (FR.scale > .7) { FR.scale -= .15; FG.resize(); } else FR.cap30 = true; } } // só desce: subir e descer a resolução enquanto anda fazia a imagem 'pular'
+    else if (fps < 27 && FR.scale > .6) { FR.scale -= .1; FG.resize(); } }
   const K = V.keys, sp = 1.6 * dt;
   if (K.arrowleft) V.ty += sp; if (K.arrowright) V.ty -= sp;
   if (K.arrowup) V.tp = clampP(V.tp + sp); if (K.arrowdown) V.tp = clampP(V.tp - sp);
