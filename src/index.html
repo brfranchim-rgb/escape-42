@@ -1457,7 +1457,8 @@ function initFree() {
   const cvs = document.createElement('canvas'); cvs.style.cssText = 'display:block;width:100%;height:100%';
   tvEl.insertBefore(cvs, tvEl.firstChild);
   $('#help').textContent = 'W/A/S/D ou joystick para andar · setas ou mouse para olhar · Enter para agir · F lanterna · H dica';
-  const gl = cvs.getContext('webgl', { antialias: false, alpha: false, depth: true, stencil: false }) || cvs.getContext('experimental-webgl');
+  // antialias: suaviza as bordas serrilhadas (nas TVs, o chip gráfico faz isso quase de graça)
+  const gl = cvs.getContext('webgl', { antialias: true, alpha: false, depth: true, stencil: false }) || cvs.getContext('experimental-webgl', { antialias: true });
   if (!gl) { $('#roomNote').textContent = 'Este navegador não tem WebGL.'; return; }
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram();
@@ -1479,6 +1480,7 @@ function initFree() {
     ' col *= uExp * (1.0 + s * 2.2);' +
     ' vec3 u = sqrt(col / (col + 1.0));' + // tabela pronta (fTone): bem mais barato que calcular o AgX em cada pixel
     ' vec3 o = vec3(texture2D(tT, vec2(u.r, 0.5)).r, texture2D(tT, vec2(u.g, 0.5)).r, texture2D(tT, vec2(u.b, 0.5)).r);' +
+    ' o = clamp(mix(vec3(dot(o, vec3(0.3, 0.59, 0.11))), o, 1.3), 0.0, 1.0);' + // cores mais vivas
     ' gl_FragColor = vec4(o * (1.0 - uFade), 1.0); }'));
   gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog);
   const U = n => gl.getUniformLocation(prog, n);
@@ -1506,8 +1508,10 @@ function fTex(name, repeat) {
     const im = new Image(); im.onerror = () => rej(name);
     im.onload = () => {
       const gl = FG.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); // UV do Blender: v = 0 embaixo
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      // mapa de luz sem mipmap: reduzido, ele mistura as ilhas vizinhas e aparecem emendas pontilhadas nos cantos
+      const mip = !/^luz_/.test(name); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const w = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
       if (FG.aniso) gl.texParameterf(gl.TEXTURE_2D, FG.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(FG.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       res(t);
@@ -1566,7 +1570,7 @@ function fTone(gl) {
     const u = Math.min(i / (N - 1), .9999), q = u * u, x = q / (1 - q);
     let c = mul(B, mul(A, [x, x, x])).map(v => con(Math.max(0, Math.min(1, (lg(Math.max(v, 1e-4)) + 12.47393) / 16.5))));
     c = mul(C, c).map(v => Math.pow(Math.max(v, 0), 2.2)); c = mul(E, c).map(v => Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2));
-    let o = (c[0] + c[1] + c[2]) / 3; o = o + (o * o * (3 - 2 * o) - o) * .22;
+    let o = (c[0] + c[1] + c[2]) / 3; o = o + (o * o * (3 - 2 * o) - o) * .4; // mais contraste
     px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = Math.round(Math.max(0, Math.min(1, o)) * 255); px[i * 4 + 3] = 255;
   }
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -1597,9 +1601,12 @@ function fDraw(mat, room) {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lt);
     if (mode === 1) { gl.uniform1f(FG.uEmit, 0); gl.drawElements(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, 0); return; }
     draws.forEach(d => {
-      const M = D.mats[d[0]]; if (!M) return; const at = fGot('t', M.tex, true); if (!at) return;
+      const M = D.mats[d[0]]; if (!M) return; const decal = /^(sign_|keypad|paper)/.test(d[0]); const at = fGot('t', M.tex, !decal); if (!at) return;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, at); gl.uniform1f(FG.uEmit, M.emit || 0);
+      // placas coladas na parede: puxadas um pouco para a frente, para não "brigarem" com a parede (piscar)
+      if (decal) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); }
       gl.drawElements(gl.TRIANGLES, d[2], gl.UNSIGNED_SHORT, d[1] * 2);
+      if (decal) gl.disable(gl.POLYGON_OFFSET_FILL);
     });
   };
   if (R.casca) part(R.casca.mesh, R.casca.tex, R.casca.draws, 0);
@@ -1613,7 +1620,7 @@ function fDraw(mat, room) {
 }
 // projeção x vista (olho em x, y, z; yaw 0 = norte, positivo gira para a esquerda)
 function fMat(fovy, asp, yaw, pitch, x, y, z) {
-  const f = 1 / Math.tan(fovy / 2), nn = .05, ff = 60;
+  const f = 1 / Math.tan(fovy / 2), nn = .1, ff = 22; // faixa curta = profundidade precisa (TVs têm buffer de 16 bits)
   const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
   const fw = [-sy * cp, cy * cp, sp], rt = [cy, sy, 0], up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], e = [x, y, z];
@@ -1726,7 +1733,8 @@ function fLoop(t) {
   if ((best && best.label) !== (FR.aim && FR.aim.label) || label !== FR.aimLabel) { FR.aim = best ? { safe: best.safe, L: best.L, label } : null; FR.aimLabel = label; G.aim = best ? { label } : null; G.far = false; $('#aim').textContent = label ? label + ' · Enter / AGIR' : ''; broadcast(); }
   // luz falhando de vez em quando
   fSurge -= dt; if (fSurge < -rnd(7, 15)) { fSurge = .45; audio.buzz(); }
-  let b = 1; if (fSurge > 0) b = .55 + Math.random() * .6; else if (Math.random() < .008) b = .85;
+  // queda de energia: oscila suave (antes era aleatório a cada quadro e parecia defeito de imagem)
+  let b = 1; if (fSurge > 0) b = .78 + .22 * Math.cos(fSurge * 38) * Math.cos(fSurge * 11);
   // desenha
   const gl = FG.gl;
   gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1735,7 +1743,7 @@ function fLoop(t) {
     const ex = FR.x + bx * cy, ey = FR.y + bx * sy, ez = eye + bz;
     const M = fMat((70 - FG.fade * 10) * D2R, FG.cvs.width / FG.cvs.height, V.yaw, V.pitch, ex, ey, ez);
     gl.uniform3f(FG.uCam, ex, ey, ez); gl.uniform3f(FG.uDir, M.fw[0], M.fw[1], M.fw[2]);
-    gl.uniform1f(FG.uLamp, G.lamp ? (Math.random() < .01 ? .4 : 1) : 0);
+    gl.uniform1f(FG.uLamp, G.lamp ? 1 : 0);
     gl.uniform1f(FG.uExp, .47 * b * (G.lamp ? 1 : .8));
     gl.uniform1f(FG.uFade, FG.fade);
     fDraw(M.m, FR.room);
