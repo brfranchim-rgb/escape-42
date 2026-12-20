@@ -421,9 +421,13 @@ box('soro_bolsa', -.84, -.72, -.68, -.63, 1.7, 1.94, M['bag'], .02)
 
 # parede oeste: armários de vidro embutidos e bancada inox
 for i, y0 in enumerate((-2.2, -.6, 1.0)):
-    box('arm_corpo', -3.2, -2.85, y0, y0 + 1.4, 1.1, 2.3, M['whiteP'], .01)
-    box('arm_vidro', -2.856, -2.85, y0 + .05, y0 + 1.35, 1.15, 2.25, M['glass'])
-    for z in (1.45, 1.8, 2.05): box('arm_prat', -3.18, -2.87, y0 + .05, y0 + 1.35, z, z + .015, M['glass'])
+    # armário oco (fundo + laterais + topo + base) com vidro 1 cm à frente: antes era um bloco maciço com a
+    # face da frente no mesmo plano do vidro e as prateleiras dentro dele -> manchas piscando na TV
+    box('arm_fundo', -3.2, -3.18, y0, y0 + 1.4, 1.1, 2.3, M['whiteP'])
+    for ya, yb in ((y0, y0 + .02), (y0 + 1.38, y0 + 1.4)): box('arm_lado', -3.2, -2.87, ya, yb, 1.1, 2.3, M['whiteP'])
+    for za, zb in ((1.1, 1.12), (2.28, 2.3)): box('arm_tampa', -3.195, -2.87, y0 + .005, y0 + 1.395, za, zb, M['whiteP'])
+    box('arm_vidro', -2.862, -2.856, y0 + .03, y0 + 1.37, 1.13, 2.27, M['glass'])
+    for z in (1.45, 1.8, 2.05): box('arm_prat', -3.19, -2.88, y0 + .03, y0 + 1.37, z, z + .015, M['glass'])
     box('banc_corpo', -3.2, -2.6, y0, y0 + 1.4, .1, .85, M['steelB'], .005)
     box('banc_tampo', -3.2, -2.58, y0 - .01, y0 + 1.41, .85, .9, M['steel'], .004)
     for dz in (.2, .55): box('banc_puxador', -2.6, -2.58, y0 + .5, y0 + .9, dz + .15, dz + .17, M['chrome'])
