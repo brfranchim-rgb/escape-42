@@ -35,9 +35,12 @@ if (lite === html) console.warn('aviso: tag do three.js não encontrada para lev
 fs.writeFileSync(path.join(dist, 'leve.html'), lite);
 fs.writeFileSync(path.join(dist, 'realista.html'), lite); // fotos 360° reais (mesmo arquivo; o caminho decide)
 fs.copyFileSync(path.join(root, 'config.js'), path.join(dist, 'config.js'));
+// filme interativo (/filme): página própria, só vídeos
+const filmeSrc = path.join(root, 'src', 'filme.html');
+if (fs.existsSync(filmeSrc)) fs.writeFileSync(path.join(dist, 'filme.html'), fs.readFileSync(filmeSrc, 'utf8').replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => '<script>' + babel.transformSync(code, opts).code + '</script>'));
 fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({ cleanUrls: true }, null, 2) + '\n');
 // imagens 360°
-['pano', 'pano-real'].forEach(dir => {
+['pano', 'pano-real', 'cena-real', 'filme'].forEach(dir => {
   const src = path.join(root, dir);
   if (!fs.existsSync(src)) return;
   fs.mkdirSync(path.join(dist, dir), { recursive: true });
@@ -46,7 +49,7 @@ fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({ cleanUrls: tru
 console.log('ok:', n, 'scripts convertidos;', Math.round(fs.statSync(threeOut).size / 1024), 'KB de three.js');
 
 // ---------------------------------------------------------------- sala do detetive (/detetive): página própria, scripts em src/detetive/*.js
-{
+if (fs.existsSync(path.join(root, 'src', 'detetive'))) {
   const dir = path.join(root, 'src', 'detetive');
   const js = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   const code = babel.transformSync('{\n' + js + '\n}', opts).code;
