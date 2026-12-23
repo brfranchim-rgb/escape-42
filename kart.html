@@ -2522,9 +2522,9 @@ var VS = 'attribute vec3 aP;attribute vec4 aN,aC;attribute vec2 aU;uniform mat4 
   'vU=aU*(65535./65536.);vG=w.xz/400.+.5;vL=vec4(l+uO.w,clamp((length(e)-uF.x)*uF.y,0.,1.),contra,a);' +
   'gl_Position=uV*w;gl_Position.xy+=uO.xy*gl_Position.w;gl_Position.z+=uO.z*gl_Position.w;}';
 var FS = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
-  'uniform sampler2D uX,uL,uS;uniform vec4 uT;uniform float uA,uW;varying vec2 vU,vG;varying vec4 vL;' +
+  'uniform sampler2D uX,uL,uS;uniform vec4 uT;uniform float uA,uH;varying vec2 vU,vG;varying vec4 vL;' +
   'void main(){float i=floor(texture2D(uX,vU).r*255.+.5);if(i>200.)discard;float l=floor(clamp(vL.x,0.,3.));' +
-  'if(uW>=0.){if(i>=' + f1(ARTE.pal.length) + ')i+=2.*floor(vL.w);}else if(vL.w>.5&&texture2D(uS,vG).r<.5)l=min(l,1.);' +
+  'if(uH>.5){if(i>=' + f1(ARTE.pal.length) + ')i+=2.*floor(vL.w);}else if(vL.w>.5&&texture2D(uS,vG).r<.5)l=min(l,1.);' +
   'float y=l+4.*floor(vL.y*vL.y*5.99)+24.*step(.45,vL.z);vec3 c=texture2D(uL,vec2((i+.5)/64.,(y+.5)/64.)).rgb;gl_FragColor=vec4(mix(c,uT.rgb,uT.a),uA);}';
 var ID4 = mIdent();
 function glTex(unid, filtroMin, filtroMag) { var t = GL.createTexture(); GL.activeTexture(GL.TEXTURE0 + unid); GL.bindTexture(GL.TEXTURE_2D, t); GL.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_S, GL.CLAMP_TO_EDGE); GL.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_T, GL.CLAMP_TO_EDGE); GL.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, filtroMin); GL.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, filtroMag); return t; }
@@ -2564,13 +2564,15 @@ function glInicia(canvas) {
   ['aP', 'aN', 'aC', 'aU'].forEach(function (n, i) { GL.bindAttribLocation(p, i, n); GL.enableVertexAttribArray(i); }); GL.linkProgram(p);
   if (!GL.getProgramParameter(p, GL.LINK_STATUS)) throw new Error(GL.getProgramInfoLog(p));
   GL.useProgram(p);
-  ['uM', 'uV', 'uE', 'uF', 'uT', 'uW', 'uA', 'uR', 'uO', 'uB', 'uQ', 'uK', 'uX', 'uL', 'uS'].forEach(function (n) { U[n] = GL.getUniformLocation(p, n); });
+  ['uM', 'uV', 'uE', 'uF', 'uT', 'uW', 'uA', 'uR', 'uO', 'uB', 'uQ', 'uK', 'uH', 'uX', 'uL', 'uS'].forEach(function (n) { U[n] = GL.getUniformLocation(p, n); });
   GL.uniform1i(U.uX, 0); GL.uniform1i(U.uL, 1); GL.uniform1i(U.uS, 2); GL.uniform4f(U.uO, 0, 0, 0, 0); GL.uniform1f(U.uB, 0); glSol(); GL.blendFunc(GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA);
   glTex(1, GL.NEAREST, GL.NEAREST); glPaleta(); glTex(2, GL.LINEAR, GL.LINEAR);
   glTex(0, GL.NEAREST_MIPMAP_NEAREST, GL.NEAREST); glMips(ATLAS.d, 1024); ATLAS.d = null;
   GL.enable(GL.DEPTH_TEST); GL.depthFunc(GL.LEQUAL); GL.disable(GL.CULL_FACE); GL.enable(GL.SCISSOR_TEST);
   return true;
 }
+/* uW (tempo da água) é só do vértice e uH (é água?) só do pixel: TV sem highp no pixel recusa o mesmo uniform nos dois */
+function glAgua(t) { GL.uniform1f(U.uW, t); GL.uniform1f(U.uH, t >= 0 ? 1 : 0); }
 function glSol() { var l = Math.sqrt(1.0421); GL.uniform3f(U.uK, SOLX * .89 / l, .5 / l, SOLZ * .89 / l); }
 function glBuf(bytes, n) { var b = GL.createBuffer(); GL.bindBuffer(GL.ARRAY_BUFFER, b); GL.bufferData(GL.ARRAY_BUFFER, bytes, GL.STATIC_DRAW); return { b: b, n: n }; }
 function glMalha(m) { return glBuf(m.bytes(), m.quantos()); }
@@ -3093,7 +3095,7 @@ var TEC = [ // teclado para testar sem celular: vira esq/dir, arranca, derrapa
   { e: 74, d: 76, p: 73, r: 75, t: 'J L vira · I arranca · K derrapa' }, { e: 100, d: 102, p: 104, r: 101, t: 'Num 4 6 vira · 8 arranca · 5 derrapa' } ];
 var tecla = {}, Q = { mais: 0, k: 3, trinta: EH_TV, longe: EH_TV ? 160 : 210, ult: 0, dts: 0, ac: 0, fq: 0, ft: 0, fps: 0 }, MOD = null, MUNDO = null, parts = [], dyn = null;
 
-function jogoInicia() { document.body.className = 'jogo'; $('abre').style.display = 'block'; arteCarrega(jogoMonta); }
+function jogoInicia() { document.body.className = 'jogo'; $('abre').style.display = 'block'; $('b-abre').onclick = function () { J.quer = true; }; arteCarrega(function () { try { jogoMonta(); } catch (e) { $('abre').querySelector('p').textContent = 'O jogo não abriu nesta TV. Mande uma foto desta mensagem: ' + String(e && e.message || e).slice(0, 160); $('b-abre').style.display = $('c').style.display = 'none'; } }); } // clique antes de carregar fica guardado
 function jogoMonta() {
   artePagina();
   if (!glInicia($('c'))) { $('abre').querySelector('p').textContent = 'O navegador desta TV não tem gráficos 3D (WebGL). Tente o navegador de outro aparelho, como um computador ou TV box ligado nela.'; $('b-abre').style.display = 'none'; return; }
@@ -3110,7 +3112,7 @@ function jogoMonta() {
     if (c === 13 || c === 32) { e.preventDefault(); if (e.repeat) return; if (J.fase === 'lobby' || (J.fase === 'fim' && Date.now() - J.tFim > 1500)) comeca(); return; } if (c >= 37 && c <= 40) e.preventDefault();
     if (J.fase === 'lobby') for (var s = 0; s < 4; s++) if (TEC[s].p === c && !J.gente[s]) { J.gente[s] = { nome: JOG[s].nome, x: 0, b: 0 }; somToca('entra'); lobbyPinta(); } });
   document.addEventListener('keyup', function (e) { delete tecla[e.keyCode]; }); addEventListener('blur', function () { tecla = {}; });
-  requestAnimationFrame(quadro);
+  if (J.quer) lobby(); requestAnimationFrame(quadro);
 }
 function primeiro() { for (var s = 0; s < 4; s++) if (J.gente[s] && !J.gente[s].foi) return s; return -1; }
 function estadoCel(s) {
@@ -3235,7 +3237,7 @@ function vista(r, ex, ey, ez, tx, ty, tz, fov, t, eu) {
   var fx = -mV[2], fy = -mV[6], fz = -mV[10], rx = mV[0], ry = mV[4], rz = mV[8], th = Math.tan(fov / 2) * w / h, ih = Math.sqrt(1 + th * th), tv = Math.tan(fov / 2), iv = Math.sqrt(1 + tv * tv), ux = mV[1], uy = mV[5], uz = mV[9];
   var lim = longe; function ve(px, py, pz, R) { var a = px - ex, b = py - ey, c = pz - ez, f = a * fx + b * fy + c * fz; if (f < -R || f - R > lim) return false; return Math.abs(a * rx + b * ry + c * rz) - f * th < R * ih && Math.abs(a * ux + b * uy + c * uz) - f * tv < R * iv; }
   function blocos(m) { var B = m.blocos, de = -1, n = 0; for (var i = 0; i < B.length; i++) { var b = B[i]; if (ve(b.x, b.y, b.z, b.r)) { if (de >= 0 && de + n === b.de) n += b.n; else { if (n) glDesenha(m, null, de, n); de = b.de; n = b.n; } } } if (n) glDesenha(m, null, de, n); }
-  GL.uniform1f(U.uW, -1); GL.uniform3f(U.uR, rx, ry, rz);
+  glAgua(-1); GL.uniform3f(U.uR, rx, ry, rz);
   /* karts primeiro (estão na frente e poupam trabalho), depois o mundo, o mar e o céu */
   /* os pilotos têm luz própria, sempre do alto à esquerda de quem olha, como num sprite: assim eles saltam do fundo */
   GL.uniform3f(U.uK, -rx * .5 - fx * .6, .62, -rz * .5 - fz * .6);
@@ -3251,7 +3253,7 @@ function vista(r, ex, ey, ez, tx, ty, tz, fov, t, eu) {
   for (i = 0; i < PISTA.pilhas.length; i++) { o = PISTA.pilhas[i]; if (o.some > 0 || !ve(o.x, o.y + 1, o.z, 1) || Math.abs(o.x - ex) + Math.abs(o.z - ez) > 130) continue; mPose(mA, o.x, o.y + .55 + Math.floor(Math.sin(t * 3 + i) * 2 + .5) * .07, o.z, 0, 0, 0, 1); glDesenha(MOD.coco, mA); }
   GL.uniform1f(U.uB, 0);
   if (dyn.n) { dyn.o = dyn.o || { b: dyn.b, n: 0 }; glDesenha(dyn.o, null, 0, dyn.n); }
-  blocos(MUNDO.m); lim = Math.min(longe, J.vis.length > 2 ? 75 : 110); blocos(MUNDO.det); GL.uniform1f(U.uB, 1); blocos(MUNDO.bi[Math.floor(t * 4) % 2]); lim = longe; blocos(MUNDO.fig); GL.uniform1f(U.uB, 0); glDesenha(MUNDO.fio); GL.uniform1f(U.uW, t % 1000); blocos(MUNDO.mar[Math.floor(t * 2.5) % 2]); GL.uniform1f(U.uW, -1);
+  blocos(MUNDO.m); lim = Math.min(longe, J.vis.length > 2 ? 75 : 110); blocos(MUNDO.det); GL.uniform1f(U.uB, 1); blocos(MUNDO.bi[Math.floor(t * 4) % 2]); lim = longe; blocos(MUNDO.fig); GL.uniform1f(U.uB, 0); glDesenha(MUNDO.fio); glAgua(t % 1000); blocos(MUNDO.mar[Math.floor(t * 2.5) % 2]); glAgua(-1);
   mPose(mA, ex, ey * .6, ez, 0, 0, 0, 1.6); GL.uniform2f(U.uF, 1e5, 1e-6); glDesenha(MUNDO.ceu, mA); GL.uniform2f(U.uF, longe * .5, 1 / (longe * .5));
   /* sombra do kart e onda da explosão: únicas peças transparentes do jogo */
   GL.depthMask(false); GL.enable(GL.BLEND); GL.enable(GL.POLYGON_OFFSET_FILL); GL.polygonOffset(-2, -6);
