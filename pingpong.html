@@ -2404,10 +2404,10 @@ function qbase(u, n) { u = vnorm(u); n = vnorm(vsoma(n, u, -vdot(u, n))); var x 
 
 /* --- raquetes. vel: devolve mais rápido; efe: pega mais efeito; con: perdoa mais --- */
 var ESTILOS = [
-  { id: 'classica', nome: 'Clássica', txt: 'Equilibrada', vel: 1, efe: 1, con: 1 },
-  { id: 'ataque', nome: 'Carbono', txt: 'Mais força', vel: 1.12, efe: 1, con: .88 },
-  { id: 'efeito', nome: 'Giro', txt: 'Mais efeito', vel: .97, efe: 1.3, con: .95 },
-  { id: 'caneta', nome: 'Caneta', txt: 'Mais controle', vel: .93, efe: 1.05, con: 1.2 }
+  { id: 'classica', nome: 'Clássica', txt: 'Equilibrada', vel: 1, efe: 1, con: 1, peso: 172 },
+  { id: 'ataque', nome: 'Carbono', txt: 'Mais força', vel: 1.12, efe: 1, con: .88, peso: 186 },
+  { id: 'efeito', nome: 'Giro', txt: 'Mais efeito', vel: .97, efe: 1.3, con: .95, peso: 178 },
+  { id: 'caneta', nome: 'Caneta', txt: 'Mais controle', vel: .93, efe: 1.05, con: 1.2, peso: 158 }
 ];
 var CORES = [['Vermelha', '#d3202a'], ['Preta', '#1d1d20'], ['Azul', '#1f63d6'], ['Verde', '#159a55'], ['Rosa', '#f0468c'], ['Roxa', '#7a35c9'], ['Laranja', '#f47a1c'], ['Amarela', '#f2c417']];
 var CABOS = [['Natural', '#d9a566'], ['Vermelho', '#c42a2a'], ['Azul', '#2462bd'], ['Verde', '#1f8a52'], ['Preto', '#26262a'], ['Dourado', '#d8a21d']];
@@ -2482,18 +2482,20 @@ function miraSaque(p, az, s, w, alvoY) {
 var NIVEIS = [
   { nome: 'Leve', txt: 'Para começar', tempo: .72, perto: .30, face: .35, az: .6, el: .9, ganho: 1.05, smax: 9.5, lado: .74, segue: 2.6 },
   { nome: 'Médio', txt: 'Mais técnica', tempo: .84, perto: .20, face: .62, az: .85, el: .86, ganho: 1.12, smax: 13, lado: .84, segue: 2.2 },
-  { nome: 'Real', txt: 'Sem ajuda', tempo: 1, perto: .10, face: .92, az: .95, el: .64, ganho: 1.15, smax: 18, lado: 9, segue: 1.8 }
+  { nome: 'Real', txt: 'Sem ajuda', tempo: 1, perto: .10, face: .92, az: .95, el: .72, ganho: 1.15, smax: 18, lado: 9, segue: 1.8 }
 ];
 /* Batida. b: bola (vista de quem bate), n: normal da borracha virada para a frente, vr: velocidade da raquete, N: nível, R: estilo, erro: 0 (no meio) a 1 (na beirada).
    Devolve { v, w, s, efeito, forca } */
 function golpe(b, n, vr, N, R, erro, saque) {
+  /* peso: um toque leve sai curto e um golpe de braço inteiro sai pesado; raquete mais pesada empurra mais e perde menos no choque; fora do meio da borracha a bola sai morta */
+  var bruto = vtam(vr), mr = R.peso * .00045, corpo = mr / (mr + .0027) / .9663 * Math.pow(R.peso / 172, .3), braco = limita(.8 + bruto * .045, .8, 1.12), meio = 1 - .24 * erro * erro, escova = vr[2]; vr = vvez(vr, corpo * braco * meio);
   var sr = vtam(vr), dir = sr > .3 ? vvez(vr, 1 / sr) : [0, 1, 0], c = { p: b.p.slice(), v: b.v.slice(), w: b.w.slice() }, m, s, az, el, azC, lim, alvo, o, k, V, e, sac, w; if (dir[1] < 0) dir = [dir[0], -dir[1], dir[2]];
   m = vnorm(vsoma(vvez(n, N.face), [dir[0] * .8, dir[1] + .6, dir[2] * .25], 1 - N.face)); if (m[1] < .15) m = vnorm([m[0], .15, m[2]]);
   if (saque) c.v = [0, -.5, 0];
   vr = vvez(vr, N.ganho * R.vel); e = limita(.86 - .018 * Math.max(0, -vdot(vsoma(c.v, vr, -1), m)), .5, .86) * (sr > .8 ? 1 : .72); choque(c, m, vr, e, 1.1 * R.efe, .35 * R.efe);
   /* só as partes do efeito que importam: para cima ou para baixo e de lado */
   w = vvez(c.w, sr > .8 ? 1 : .5); s = vtam(c.v); if (c.v[1] < .4) c.v[1] = .4; az = Math.atan2(c.v[0], c.v[1]); el = Math.asin(limita(c.v[2] / (vtam(c.v) || 1), -1, 1));
-  s = limita(s, saque ? 2.6 : 3.4, N.smax * (saque ? .75 : 1)); azC = Math.atan2(-b.p[0], .75 - b.p[1]);
+  /* escovar a bola: raquete subindo dá topspin, descendo dá corte. A inclinação ajudada pelo nível apagava isso */ if (!saque) w[0] = limita(w[0] - limita(escova, -5, 5) * 26 * R.efe * (1 - N.face * .5), -F.maxW, F.maxW); s = limita(s, saque ? 2.6 : 3.2, N.smax * (saque ? .75 : 1)); azC = Math.atan2(-b.p[0], .75 - b.p[1]);
   az = azC * (1 - N.az) + az * N.az; alvo = saque ? mistura(.55, 1.12, limita((s - 3) / 5, 0, 1)) : mistura(.62, 1.14, limita((s - 3.5) / 6, 0, 1));
   lim = function (x) { return Math.atan2(x - b.p[0], alvo - b.p[1]); }; az = limita(az, lim(-MX * N.lado / .7625 * 1), lim(MX * N.lado / .7625 * 1)); az = limita(az, -.75, .75);
   k = (1 - N.el) * erro / R.con; az += (Math.random() - .5) * .28 * k;
@@ -2510,29 +2512,42 @@ var CASAY = -MY - .27, CASAZ = .13; // onde a raquete descansa, atrás da mesa, 
 /* troca de lado: cada um enxerga a mesa do seu lado, com a rede na frente */
 function vira(a, i) { return i ? [-a[0], -a[1], a[2]] : a.slice(); }
 function viraBola(b, i) { return { p: vira(b.p, i), v: vira(b.v, i), w: vira(b.w, i) }; }
-function maoNova(i) { return { i: i, q: qbase([.75, .35, .5], [0, 1, .1]), p: [0, 0, 0], v: [0, 0, 0], h: [], corpo: [0, 0, 0], ofs: [0, 0, 0], c: [0, CASAY, CASAZ], qr: null, cola: [0, 0, 0], colaT: 0, prev: null, tp: 0, sobe: 0, viva: 0, ult: -9, bateu: -9 }; }
+function maoNova(i) { return { i: i, q: qbase([.75, .35, .5], [0, 1, .1]), p: [0, 0, 0], v: [0, 0, 0], h: [], corpo: [0, 0, 0], ofs: [0, 0, 0], c: [0, CASAY, CASAZ], qr: null, cola: [0, 0, 0], colaT: 0, prev: null, tp: 0, sobe: 0, viva: 0, ult: -9, bateu: -9, w: null, jn: -1, jt: -9, jf: 0, ima: 0, imaV: [0, 0, 0], sq: 0, r: [0, 0, 0], rv: [0, 0, 0], g: [0, 0, 0], gv: [0, 0, 0] }; }
 function partidaNova(jog, op) {
-  return { jog: jog, op: op, N: NIVEIS[op.nivel], pts: [0, 0], sets: [0, 0], hist: [], prim: 0, serv: 0, fase: 'espera', t: 0, T: 0, bola: bolaNova(), M: [maoNova(0), maoNova(1)], ult: -1, qs: 0, rali: 0, maior: 0, tent: 0, ev: function () {}, rob: [0, 0], fim: null, resto: 0, num: { golpes: [0, 0], forte: [0, 0], aces: [0, 0] } };
+  return { jog: jog, op: op, N: NIVEIS[op.nivel], pts: [0, 0], sets: [0, 0], hist: [], prim: 0, serv: 0, fase: 'espera', t: 0, T: 0, bola: bolaNova(), M: [maoNova(0), maoNova(1)], ult: -1, qs: 0, rali: 0, maior: 0, tent: 0, ev: function () {}, rob: [0, 0], fim: null, resto: 0, freio: 0, volta: 0, pousa: 0, num: { golpes: [0, 0], forte: [0, 0], aces: [0, 0] } };
 }
 function precisa(G) { return Math.ceil(G.op.sets / 2); }
 function servidor(G) { var n = G.pts[0] + G.pts[1], a = G.op.pts; return (G.prim + (G.pts[0] >= a - 1 && G.pts[1] >= a - 1 ? n : Math.floor(n / 2))) % 2; }
 function eRobo(G, i) { return G.jog[i].robo || G.rob[i]; }
 /* --- movimento que chega do celular, já com a frente apontada para a TV --- */
-function mexe(G, i, q, p, v, pv) {
+/* o que vem depois dos 14 primeiros números do pacote: giro previsto (rad/s x 50), quantos impulsos já houve e a força do último */
+function extraDe(m) { return m.length > 18 ? { w: [m[14] / 50, m[15] / 50, m[16] / 50], jn: m[17], jf: m[18] / 100 } : null; }
+var ADIANTA = .05; // quanto a raquete anda na frente do último aviso: rede mais o quadro da TV
+function mexe(G, i, q, p, v, pv, x) {
   var M = G.M[i]; M.q = q; M.p = p; M.v = v; M.viva = G.T; if (!pv || vtam(v) > vtam(pv)) pv = v; M.h.push({ t: G.T, v: pv, s: vtam(pv), c: vtam(v), n: qgira(q, [0, 0, 1]) }); while (M.h.length && G.T - M.h[0].t > .3) M.h.shift();
+  if (x) { M.w = x.w; if (x.jn !== M.jn) { if (M.jn >= 0) M.jt = G.T; M.jn = x.jn; } M.jf = x.jf; return; }
   if (pv[2] > .85 && pv[2] > Math.abs(pv[1]) * .8 && G.fase === 'mao' && G.serv === i && G.t > .5) joga(G, pv[2]);
 }
-function joga(G, vz) { G.fase = 'ar'; G.t = 0; G.bola.v = [0, 0, limita(1.35 + vz * .62, 2.05, 3.5)]; G.bola.w = [0, 0, 0]; G.ev('sobe', { i: G.serv, v: vz }); }
+function joga(G, vz) { G.fase = 'ar'; G.t = 0; G.pousa = 0; G.bola.v = [0, 0, limita(2.05 + vz * .42, 2.45, 3.25)]; G.bola.w = [0, 0, 0]; G.ev('sobe', { i: G.serv, v: vz }); }
+/* o golpe já está no auge? Não espera a mão frear: quando ela para de ganhar velocidade, já bateu */
+function noAuge(M, h) { var n = M.h.length, a, b; if (!n) return false; a = M.h[n - 1]; if (a.c < h.s * .85) return true; if (n < 3 || a.c < 2) return false; b = M.h[n - 2]; return a.t > b.t && (a.c - b.c) / (a.t - b.t) < a.c * 5; }
 function melhorBalanco(M, T, jan) { var b = null, k, h; for (k = 0; k < M.h.length; k++) { h = M.h[k]; if (T - h.t <= jan && h.v[1] > .1 * h.s && (!b || h.s > b.s)) b = h; } return b; }
 /* --- a cada quadro: onde está a raquete --- */
 function maoAnda(G, M, dt) {
-  var u = qgira(M.q, [0, 1, 0]), o = [.3 * u[0] + M.p[0], .26 * (u[1] - .55) * .7 + M.p[1] * .8, .27 * u[2] + M.p[2]], i = M.i, vem = G.fase === 'rali' && G.ult === 1 - i, sq = (G.fase === 'mao' || G.fase === 'ar') && G.serv === i, a = vtam(M.v), k, alvo = [0, 0, 0], passo = G.N.segue * dt * (sq ? 1.4 : 1), d, l;
+  var qa = M.q, wl, e, b, qu; if (M.w && !eRobo(G, M.i)) { wl = vtam(M.w); if (wl > .05) qa = qmul(qeixo(M.w[0] / wl, M.w[1] / wl, M.w[2] / wl, Math.min(wl * (ADIANTA + Math.min(.04, G.T - M.viva)), .55)), M.q); }
+  var u = qgira(qa, [0, 1, 0]), o = [.3 * u[0] + M.p[0], .26 * (u[1] - .55) * .7 + M.p[1] * .8, .27 * u[2] + M.p[2]], i = M.i, vem = G.fase === 'rali' && G.ult === 1 - i, sq = (G.fase === 'mao' || G.fase === 'ar') && G.serv === i, a = vtam(M.v), k, alvo = [0, 0, 0], passo = G.N.segue * dt * (sq ? 1.4 : 1), d, l;
   k = 1 - Math.exp(-dt / (a > 1.3 ? .9 : .22)); for (d = 0; d < 3; d++) M.ofs[d] += (o[d] - M.ofs[d]) * k; // só a pose calma é compensada: o golpe aparece inteiro
   if (vem) { if (G.T - M.tp > .07) { M.tp = G.T; M.prev = chegada(G, i); } } else M.prev = null;
   if (M.prev) alvo = [M.prev[0] - M.ofs[0], limita(M.prev[2] - CASAZ - M.ofs[2], -.25, .5), limita(M.prev[1] - CASAY - M.ofs[1], -.1, .75)]; else if (sq && G.fase === 'ar') { d = vira(G.bola.p, i); alvo = [d[0] - M.ofs[0], 0, 0]; } else if (sq) alvo = [.12 - M.ofs[0], .02 - M.ofs[2], 0]; else alvo = [-M.ofs[0] * .8, -M.ofs[2] * .6, 0];
   d = vsoma(alvo, M.corpo, -1); l = vtam(d); k = Math.min(1, dt * 9, l > 0 ? passo / l : 1); M.corpo[0] += d[0] * k; M.corpo[1] += d[1] * k; M.corpo[2] += d[2] * k;
   M.c = [limita(M.corpo[0] + o[0], -1.35, 1.35), limita(CASAY + M.corpo[2] + o[1], -2.15, -.72), limita(CASAZ + M.corpo[1] + o[2], -.3, .85)];
-  M.qr = M.qr ? qmeio(M.qr, M.q, 1 - Math.exp(-dt / .022)) : M.q; M.colaT = Math.max(0, M.colaT - dt);
+  /* sacando, a mão sobe pouco na tela: quem sobe é a bola */
+  M.sq += ((sq ? 1 : 0) - M.sq) * (1 - Math.exp(-dt / (sq ? .05 : .14))); M.c[2] = mistura(M.c[2], CASAZ + limita(M.c[2] - CASAZ, -.3, .3) * .2, M.sq);
+  /* tranco da batida: a raquete recua, torce e volta, como uma mola amortecida */
+  for (d = 0; d < 3; d++) { M.rv[d] += (-1300 * M.r[d] - 44 * M.rv[d]) * dt; M.r[d] += M.rv[d] * dt; M.gv[d] += (-1300 * M.g[d] - 44 * M.gv[d]) * dt; M.g[d] += M.gv[d] * dt; }
+  /* com o golpe no ar e a bola ao alcance, a raquete já vai buscando a bola, em vez de pular nela na hora */
+  b = vira(G.bola.p, i); d = vsoma(b, M.c, -1); e = !eRobo(G, i) && M.h.length && M.h[M.h.length - 1].c > 1.5 && G.T - M.bateu > .25 && (vem && G.qs && Math.abs(d[1]) < .5 && Math.abs(d[0]) + Math.abs(d[2]) < (.085 + G.N.perto) * 1.6 || G.fase === 'ar' && G.serv === i && G.t > .2) ? .85 : 0; M.ima += (e - M.ima) * (1 - Math.exp(-dt / (e ? .035 : .09))); M.imaV = vvez(d, M.ima);
+  M.qr = M.qr ? qmeio(M.qr, qa, 1 - Math.exp(-dt / (M.w ? mistura(.034, .007, limita(vtam(M.w) / 2, 0, 1)) : .022))) : qa; M.colaT = Math.max(0, M.colaT - dt);
 }
 /* onde a bola vai chegar na raquete: [x, y, z, daqui a quanto tempo] ou null */
 function chegada(G, i) {
@@ -2547,20 +2562,23 @@ function tentaBater(G) {
   if (eRobo(G, i)) return roboBate(G, i, b); if (!sq && !G.qs) return;
   dx = b.p[0] - M.c[0]; dy = b.p[1] - M.c[1]; dz = b.p[2] - M.c[2]; d = Math.sqrt(dx * dx + dz * dz * .7); raio = (.085 + N.perto) * R.con; h = melhorBalanco(M, G.T, .13); agora = M.h.length ? M.h[M.h.length - 1].c : 0;
   if (sq) { // no saque a bola fica na altura da mão: vale o golpe para a frente depois que ela saiu
-    if (G.t < .24) return; h = melhorBalanco(M, G.T, Math.min(.13, G.t - .2)); if (h && h.s > 1.05 && h.v[1] > .25 * h.s && dz < .62 && dz > -.45 && (agora < h.s * .85 || dz < .02)) bate = true;
-    if (!bate) { if (b.v[2] < 0 && b.p[2] < M.c[2] + .03 && G.t > .3 && dz > -.35 && (!h || h.s < 1.05)) { if (G.t > .45) { G.fase = 'mao'; G.t = 0; G.ev('pega', { i: i }); } } return; } erro = limita(Math.abs(dz) / .5, 0, 1);
+    if (G.t < .2) return; h = golpeSaque(M, G.T, Math.min(.15, G.t - .12)); if (h && dz < .7 && dz > -.4 && (noAuge(M, h) || dz < -.1)) bate = true;
+    if (!bate) return; h = { s: h.s, n: h.n, v: [h.v[0] * .5, Math.max(h.v[1], h.s * .75), h.v[2] * .4] }; erro = limita(Math.abs(dz) / .7, 0, 1) * .6;
   } else {
-    if (dy > .5 || dy < -.42) return; // fora do alcance do braço
+    if (dy > .5 || dy < -.5) return; // fora do alcance do braço
     if (d > raio) return; erro = limita(d / raio, 0, 1);
-    if (h && h.s > 1.25 && G.T - M.bateu > .25) bate = agora < h.s * .85 || dy < .12; else if (dy <= .02 && dy > -.1 && agora < 1.25) { bate = true; h = null; } // raquete parada: bloqueio
+    if (h && h.s > 1.25 && G.T - M.bateu > .25) bate = noAuge(M, h) || dy < .02; else if (dy <= -.05 && dy > -.25 && agora < 1.25) { bate = true; h = null; } // raquete parada: bloqueio
     if (!bate) return;
   }
   nor = h ? h.n : qgira(M.q, [0, 0, 1]); if (h ? vdot(nor, h.v) < 0 : nor[1] < 0) nor = vvez(nor, -1); if (nor[1] < 0) nor = [nor[0], -nor[1], nor[2]];
   if (!h && nor[1] < .25 && N.face > .5) return; // de quina, a bola passa
   solta(G, i, golpe(b, nor, h ? h.v : [0, .15, 0], N, R, erro, sq), b);
 }
+/* no saque vale bater para qualquer lado, menos a mão voltando do impulso */
+function golpeSaque(M, T, jan) { var b = null, k, h; for (k = 0; k < M.h.length; k++) { h = M.h[k]; if (T - h.t <= jan && h.s > (h.v[1] > .3 * h.s ? 1.3 : 2.1) && h.v[2] < .75 * h.s && (!b || h.s > b.s)) b = h; } return b; }
 function solta(G, i, g, b) {
-  var M = G.M[i]; G.bola.v = vira(g.v, i); G.bola.w = vira(g.w, i); M.cola = vsoma(b.p, M.c, -1); M.colaT = .16; M.bateu = G.T; G.fase = 'rali'; G.saq = G.ult < 0; G.ult = i; G.qs = 0; G.fitou = 0; G.rali++; G.num.golpes[i]++; G.num.forte[i] = Math.max(G.num.forte[i], g.s * 3.6); G.ev('golpe', { i: i, v: g.s, efeito: g.efeito, saque: G.saq }); G.M[1 - i].tp = 0; roboPlano(G, 1 - i);
+  var M = G.M[i], dv = vsoma(g.v, b.v, -1), leve = 172 / ESTILOS[G.jog[i].r.e].peso, toque = vsoma(b.p, M.c, -1); /* a raquete sente a bola: recua contra ela e torce se pegou fora do meio */
+  M.rv = vvez(dv, -Math.min(.11, 2.2 / (vtam(dv) || 1)) * leve); toque = vcruz([limita(toque[0], -.07, .07), 0, limita(toque[2], -.07, .07)], dv); M.gv = vvez(toque, -Math.min(12, 14 / (vtam(toque) || 1)) * leve); if (g.s > 5) G.freio = .035 * limita((g.s - 5) / 6, .2, 1); G.bola.v = vira(g.v, i); G.bola.w = vira(g.w, i); M.cola = vsoma(b.p, M.c, -1); M.colaT = .16; M.bateu = G.T; G.fase = 'rali'; G.saq = G.ult < 0; G.ult = i; G.qs = 0; G.fitou = 0; G.rali++; G.num.golpes[i]++; G.num.forte[i] = Math.max(G.num.forte[i], g.s * 3.6); G.ev('golpe', { i: i, v: g.s, efeito: g.efeito, saque: G.saq }); G.M[1 - i].tp = 0; roboPlano(G, 1 - i);
 }
 /* --- regras --- */
 function quicou(G, l) {
@@ -2573,14 +2591,19 @@ function ponto(G, i, motivo) {
   var a, b, n = G.op.pts; if (G.fase === 'pausa') return; G.pts[i]++; if (motivo === 'ace') G.num.aces[i]++; G.maior = Math.max(G.maior, G.rali); a = G.pts[i]; b = G.pts[1 - i]; G.fase = 'pausa'; G.t = 0; G.espera = 1.7; G.ev('ponto', { i: i, m: motivo, rali: G.rali });
   if (a >= n && a - b >= 2) { G.sets[i]++; G.hist.push(G.pts.slice()); G.espera = 3; if (G.sets[i] >= precisa(G)) { G.fim = { g: i }; G.ev('fim', { i: i }); } else { G.novoSet = 1; G.ev('set', { i: i }); } }
 }
-function novoPonto(G) { if (G.novoSet) { G.novoSet = 0; G.pts = [0, 0]; G.prim = 1 - G.prim; } G.serv = servidor(G); G.fase = 'mao'; G.t = 0; G.ult = -1; G.qs = 0; G.sq1 = 0; G.saq = false; G.fitou = 0; G.redou = 0; G.rali = 0; G.bola.v = [0, 0, 0]; G.bola.w = [0, 0, 0]; G.M[0].prev = G.M[1].prev = null; G.ev('saca', { i: G.serv }); }
+function novoPonto(G) { if (G.novoSet) { G.novoSet = 0; G.pts = [0, 0]; G.prim = 1 - G.prim; } G.serv = servidor(G); G.fase = 'mao'; G.t = 0; G.ult = -1; G.qs = 0; G.sq1 = 0; G.saq = false; G.fitou = 0; G.redou = 0; G.rali = 0; G.bola.v = [0, 0, 0]; G.bola.w = [0, 0, 0]; G.volta = 0; G.M[0].prev = G.M[1].prev = null; G.ev('saca', { i: G.serv }); }
 /* --- anda --- */
+/* onde a bola descansa: em cima da raquete, deitada ou em pé, sem entrar nela */
+function descanso(M) { var n = Math.abs(qgira(M.qr || M.q, [0, 0, 1])[2]); return vsoma(M.c, [0, 0, .034 + .08 * (1 - n)]); }
+function pegou(G) { G.fase = 'mao'; G.t = 0; G.volta = 1; G.vp = G.bola.p.slice(); G.ev('pega', { i: G.serv }); }
 function partidaAnda(G, dt) {
   var i, M, b = G.bola, c, h; G.T += dt; G.t += dt; for (i = 0; i < 2; i++) { if (eRobo(G, i)) roboMexe(G, i, dt); maoAnda(G, G.M[i], dt); }
   if (G.fim && G.fase === 'pausa' && G.t > G.espera) { G.fase = 'fim'; G.ev('acabou', {}); return; } if (G.fase === 'fim' || G.fase === 'espera') return;
   if (G.fase === 'pausa' && G.t > G.espera) { novoPonto(G); }
-  if (G.fase === 'mao') { M = G.M[G.serv]; c = vsoma(M.c, [0, 0, .035]); b.p = vira(c, G.serv); b.v = [0, 0, 0]; if (eRobo(G, G.serv) && G.t > 1.1) joga(G, 1.7); return; }
-  h = dt * G.N.tempo * (1 + Math.min(.45, Math.max(0, G.rali - 6) * .015)) + G.resto; while (h >= PASSO) { h -= PASSO; passoBola(b, PASSO, evBola); if ((G.fase === 'ar' || G.fase === 'rali')) tentaBater(G); if (G.fase === 'rali' && (b.p[2] < -.45 || Math.abs(b.p[1]) > 4 || Math.abs(b.p[0]) > 3)) saiu(G); if (G.fase === 'ar' && b.p[2] < -.3) { G.fase = 'mao'; G.t = 0; G.ev('pega', { i: G.serv }); break; } } G.resto = h;
+  if (G.fase === 'mao') { M = G.M[G.serv]; b.p = vira(descanso(M), G.serv); b.v = [0, 0, 0]; if (G.volta > 0) { G.volta = Math.max(0, G.volta - dt / .22); h = G.volta * G.volta; b.p = vsoma(vvez(b.p, 1 - h), G.vp, h); } if (eRobo(G, G.serv)) { if (G.t > 1.1) joga(G, 1.7); } else if (M.jn >= 0 && G.T - M.jt < .3 && G.t > .3) { M.jt = -9; joga(G, M.jf); } return; }
+  if (G.freio > 0) { h = Math.min(dt, G.freio); G.freio -= h; dt -= h * .75; } // um tranco curtinho no tempo: golpe forte pesa
+  if (G.fase === 'ar' && !eRobo(G, G.serv)) { M = G.M[G.serv]; if (G.t < .16) b.v[2] = Math.max(b.v[2], limita(2.05 + M.jf * .42, 2.45, 3.25) - F.g * G.t); if (b.v[2] < 0) { c = descanso(M); h = M.h.length ? M.h[M.h.length - 1].c : 0; if (h < 1 && b.p[2] < c[2]) { b.p = vira(c, G.serv); b.v = [0, 0, 0]; G.pousa += dt; tentaBater(G); if (G.fase === 'ar') { if (G.pousa > .3) pegou(G); return; } } else if (b.p[2] < c[2] - .3) { pegou(G); return; } } }
+  h = dt * G.N.tempo * (1 + Math.min(.45, Math.max(0, G.rali - 6) * .015)) + G.resto; while (h >= PASSO) { h -= PASSO; passoBola(b, PASSO, evBola); if ((G.fase === 'ar' || G.fase === 'rali')) tentaBater(G); if (G.fase === 'rali' && (b.p[2] < -.45 || Math.abs(b.p[1]) > 4 || Math.abs(b.p[0]) > 3)) saiu(G); if (G.fase === 'ar' && b.p[2] < -.3) { pegou(G); break; } } G.resto = h;
   function evBola(n, k, l) { if (n === 'mesa') quicou(G, l); else if (n === 'fita') G.fitou = 1; else if (n === 'rede') G.redou = 1; else if (n === 'chao' || n === 'quina') saiu(G); G.ev('som', { n: n, k: k, x: b.p[0], y: b.p[1], z: b.p[2] }); }
 }
 /* --- robô --- */
@@ -2821,30 +2844,41 @@ function imgsAbre(L, ok) { var f = L.length; if (!f) return ok(); L.forEach(func
 /* ===== CELULAR: vira a raquete. Aqui os sensores viram posição, giro e velocidade; a TV decide o que acontece com a bola ===== */
 /* Eixos do jogo: x para a direita, y para a TV, z para cima. No celular, a ponta de cima é a ponta da raquete e a tela é a borracha da frente */
 function sensorNovo(manda) {
-  var S = { q: qbase([0, .5, .8], [0, -.8, .5]), qr: null, psi: 0, v: [0, 0, 0], p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pv: null, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: false, calmo: 0 }, g0 = Math.PI / 180;
+  var S = { q: qbase([0, .5, .8], [0, -.8, .5]), qr: null, psi: 0, v: [0, 0, 0], p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pv: null, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: false, calmo: 0, prev: [0, 0, 0], wa: [0, 0, 0], sobe: 0, arma: 0, jn: 0, jf: 0, jt: -9e9, mt: 0 }, g0 = Math.PI / 180;
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   /* para onde o celular aponta no chão: vale com ele deitado (ponta) ou em pé (costas) */
   function rumo(q) { var u = qgira(q, [0, 1, 0]), n = qgira(q, [0, 0, -1]), x = u[0] + n[0], y = u[1] + n[1]; return x * x + y * y < .02 ? null : Math.atan2(-x, y); }
-  S.zera = function () { if (S.qr) { var r = rumo(S.qr); if (r !== null) S.psi = r; } S.p = [0, 0, 0]; S.vl = [0, 0, 0]; };
+  S.zera = function () { if (S.qr) { var r = rumo(S.qr); if (r !== null) S.psi = r; } S.p = [0, 0, 0]; S.vl = [0, 0, 0]; S.w = [0, 0, 0]; S.arma = 0; S.jt = performance.now(); };
   S.gira = function (e) {
     if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - S.tq) / 1000, q, d, s, w, u, r, k; S.tem = true; S.qr = crua(e); q = qmul(qeixo(0, 0, 1, -S.psi), S.qr); if (dt < .004) return;
-    if (dt < .2) { d = qmul(q, qconj(S.q)); s = d[3] < 0 ? -2 : 2; w = [d[0] * s / dt, d[1] * s / dt, d[2] * s / dt]; k = 1 - Math.exp(-dt / .018); S.w = [mistura(S.w[0], w[0], k), mistura(S.w[1], w[1], k), mistura(S.w[2], w[2], k)]; }
+    if (dt < .2) { d = qmul(q, qconj(S.q)); s = d[3] < 0 ? -2 : 2; w = [d[0] * s / dt, d[1] * s / dt, d[2] * s / dt]; k = 1 - Math.exp(-dt / .01); S.w = [mistura(S.w[0], w[0], k), mistura(S.w[1], w[1], k), mistura(S.w[2], w[2], k)]; }
     S.q = q; S.tq = t; u = qgira(q, [0, 1, 0]);
     /* quem vai sacar aponta para a TV: aproveita para corrigir o desvio lento do sensor */
-    if (S.centra && vtam(S.w) < .5 && Math.abs(u[2]) < .65) { S.calmo += dt; r = rumo(S.qr); if (S.calmo > .4 && r !== null) { d = r - S.psi; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .9) S.psi += d * Math.min(1, dt * 1.5); } } else S.calmo = 0;
-    S.v = vsoma(vcruz(S.w, vvez(u, .4)), S.vl, .9); junta();
+    if (S.centra && vtam(S.w) < .5 && Math.abs(u[2]) < .65) { S.calmo += dt; r = rumo(S.qr); if (S.calmo > .4 && r !== null) { d = r - S.psi; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .5) S.psi += d * Math.min(1, dt * 1.5); } } else S.calmo = 0;
+    adianta(dt); S.v = vsoma(vcruz(S.w, vvez(u, .4)), S.vl, .9); impulso(t, dt); junta();
   };
+  /* para onde a mão vai nos próximos instantes: o giro de agora mais metade do quanto ele está mudando. É o que a TV usa para tirar o atraso */
+  function adianta(dt) {
+    if (dt > .2) { S.prev = [0, 0, 0]; S.wa = S.w.slice(); return; } var a = vvez(vsoma(S.w, S.wa, -1), 1 / dt), k = 1 - Math.exp(-dt / .01), l, p; S.wa = S.w.slice(); S.ac = S.ac ? [mistura(S.ac[0], a[0], k), mistura(S.ac[1], a[1], k), mistura(S.ac[2], a[2], k)] : a; p = vsoma(S.w, S.ac, .05); l = vtam(S.w);
+    if (vdot(p, S.w) <= 0) p = [0, 0, 0]; else if (vtam(p) > l * 1.2) p = vvez(p, l * 1.2 / vtam(p)); k = limita((l - .5) / 2, 0, 1); S.prev = vvez(p, k * k * (3 - 2 * k)); // mão quase parada: não adianta nada, para não tremer
+  }
+  /* jogar a bola: soma o empurrão para cima da mão com o da munheca. Vale em qualquer jeito de segurar. Conta quantos já houve, e o número vai em todo pacote: se um se perde, o próximo avisa */
+  function impulso(t, dt) {
+    var u = qgira(S.q, [0, 1, 0]), n = qgira(S.q, [0, 0, 1]), r = Math.max(vcruz(S.w, u)[2], Math.abs(u[2]) > .6 ? vtam(vcruz(S.w, u)) * .7 : 0, 0) * .2, f = Math.max(0, S.sobe) + r, w = vtam(S.w);
+    if (S.arma < .1) S.arma = f < .3 && w < 3 && t - S.jt > 450 ? S.arma + dt : 0; else if (f > .46) { S.arma = 0; S.jn = (S.jn + 1) % 1000; S.jf = f; S.jt = t; S.ja = 1; return; }
+    if (t - S.jt < 130) S.jf = Math.max(S.jf, f); // quanto mais forte, mais alto
+  }
   S.move = function (e) {
     var t = performance.now(), dt = Math.min(.05, (t - S.tm) / 1000), g = e.accelerationIncludingGravity, a = e.acceleration, up, c, k; S.tm = t; if (!g || g.x === null || !S.tem) return; up = qgira(qconj(S.q), [0, 0, 1]); c = vdot([g.x, g.y, g.z], up);
     /* iPhone e Android contam a gravidade com sinal trocado: descobre sozinho */
     if (Math.abs(Math.abs(c) - 9.8) < 1.5) S.sinal = limita(S.sinal + (c > 0 ? 1 : -1), -20, 20); if (Math.abs(S.sinal) < 5) return; k = S.sinal > 0 ? 1 : -1;
-    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(S.q, a); if (vtam(a) < .45) a = [0, 0, 0];
+    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(S.q, a); S.sobe = limita((S.sobe + (Math.abs(a[2]) < .5 ? 0 : a[2]) * dt) * Math.exp(-dt / .3), -.12, 3); if (vtam(a) < .45) a = [0, 0, 0];
     S.vl = vvez(vsoma(S.vl, a, dt), Math.exp(-dt / .24)); S.p = vvez(vsoma(S.p, S.vl, dt), Math.exp(-dt / .4)); k = vtam(S.p); if (k > .5) S.p = vvez(S.p, .5 / k);
   };
   function junta() { if (!S.pv || vtam(S.v) > vtam(S.pv)) S.pv = S.v.slice(); envia(); }
-  function envia() { var k = function (v, e) { return Math.round(v * e); }, m = [++S.n].concat(S.q.map(function (x) { return k(x, 1000); }), S.p.map(function (x) { return k(x, 1000); }), S.v.map(function (x) { return k(x, 100); }), S.pv.map(function (x) { return k(x, 100); })); if (manda(m, vtam(S.pv) > 2.2 && vtam(S.v) < vtam(S.pv) * .85)) S.pv = null; }
+  function envia() { var k = function (v, e) { return Math.round(v * e); }, m = [++S.n].concat(S.q.map(function (x) { return k(x, 1000); }), S.p.map(function (x) { return k(x, 1000); }), S.v.map(function (x) { return k(x, 100); }), S.pv.map(function (x) { return k(x, 100); }), S.prev.map(function (x) { return k(x, 50); }), [S.jn, k(S.jf, 100)]); if (manda(m, S.ja || vtam(S.pv) > 2.2 && vtam(S.v) < vtam(S.pv) * .85)) { S.pv = null; S.ja = 0; } }
   /* sem sensor: o dedo leva a raquete, e arrastar rápido bate */
-  S.toque = function (x, y, fim) { var t = performance.now(), dt = (t - S.tq) / 1000, P = [x * .55, y * .12, y * .35], k; S.tem = true; if (fim) { S.v = [0, 0, 0]; S.td = null; junta(); return; } if (S.td && dt > .004) { k = .45; S.v = [mistura(S.v[0], (P[0] - S.td[0]) / dt * .8, k), mistura(S.v[1], Math.max(0, y - S.ty) / dt * 1.5 - Math.max(0, S.ty - y) / dt * .5, k), mistura(S.v[2], (P[2] - S.td[2]) / dt * .8, k)]; } if (S.centra) S.v = [0, 0, Math.max(0, S.v[1]) * .8]; /* no saque, arrastar para cima joga a bola */ S.td = P; S.ty = y; S.p = P; S.tq = t; S.q = qbase([.8, .2 + limita(S.v[1] * .1, 0, .6), .5], [limita(S.v[0] * .12, -.5, .5), 1, 0]); junta(); };
+  S.toque = function (x, y, fim) { var t = performance.now(), dt = (t - S.tq) / 1000, P = [x * .55, y * .12, y * .35], k; S.tem = true; if (fim) { S.v = [0, 0, 0]; S.td = null; junta(); return; } if (S.td && dt > .004) { k = .45; S.v = [mistura(S.v[0], (P[0] - S.td[0]) / dt * .8, k), mistura(S.v[1], Math.max(0, y - S.ty) / dt * 1.5 - Math.max(0, S.ty - y) / dt * .5, k), mistura(S.v[2], (P[2] - S.td[2]) / dt * .8, k)]; } if (S.centra) { S.v = [0, 0, Math.max(0, S.v[1]) * .8]; if (S.v[2] > .85 && t - S.jt > 600) { S.jn = (S.jn + 1) % 1000; S.jf = S.v[2]; S.jt = t; S.ja = 1; } } /* no saque, arrastar para cima joga a bola */ S.td = P; S.ty = y; S.p = P; S.tq = t; S.q = qbase([.8, .2 + limita(S.v[1] * .1, 0, .6), .5], [limita(S.v[0] * .12, -.5, .5), 1, 0]); junta(); };
   S.liga = function (ok) { // no iPhone precisa ser chamado dentro de um toque
     var D = window.DeviceOrientationEvent, M = window.DeviceMotionEvent, L = []; function ouve() { addEventListener('deviceorientation', S.gira); addEventListener('devicemotion', S.move); setTimeout(function () { ok(S.tem); }, 900); }
     try { if (D && D.requestPermission) L.push(D.requestPermission()); if (M && M.requestPermission) L.push(M.requestPermission()); } catch (e) {} if (L.length) Promise.all(L).then(ouve, ouve); else ouve();
@@ -2893,7 +2927,7 @@ function controleInicia(cod) {
   function jogo() {
     var eu = s, o = 1 - s, t, c = $('c-mao'), f; if (!minha) { minha = 1; f = raqueteFoto(R.e, R.f, R.c); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }
     por($('c-placar'), '<b>' + E.pt[eu] + '</b><span>' + esc(E.g[eu][0]) + '<br>' + (E.o.sets > 1 ? 'Sets ' + E.st[eu] + ' a ' + E.st[o] : '&nbsp;') + '<br>' + esc(E.g[o] ? E.g[o][0] : 'Robô') + '</span><b class="ou">' + E.pt[o] + '</b>');
-    if (E.f === 'pausa') t = 'Jogo pausado'; else if (E.sv === s && E.fa === 'mao') t = S.dedo ? 'Seu saque. Arraste para cima para subir a bola' : 'Seu saque. Aponte para a TV e dê um impulso para cima'; else if (E.sv === s && E.fa === 'ar') t = 'Agora bata para a frente!'; else if (E.fa === 'mao') t = 'Prepare-se para receber'; else t = S.dedo ? 'Arraste rápido para bater' : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.sv === s && (E.fa === 'mao' || E.fa === 'ar') ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
+    if (E.f === 'pausa') t = 'Jogo pausado'; else if (E.sv === s && E.fa === 'mao') t = S.dedo ? 'Seu saque. Arraste para cima para subir a bola' : 'Seu saque. Aponte para a TV e dê um impulso para cima'; else if (E.sv === s && E.fa === 'ar') t = 'Agora bata!'; else if (E.fa === 'mao') t = 'Prepare-se para receber'; else t = S.dedo ? 'Arraste rápido para bater' : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.sv === s && (E.fa === 'mao' || E.fa === 'ar') ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
   }
   function fim() { var g = E.fim === s; por($('c-fimt'), '<h2>' + (g ? 'Você venceu!' : 'Fim de jogo') + '</h2><p>' + E.hi.map(function (h) { return h[s] + ' a ' + h[1 - s]; }).join(', ') + '</p>' + (E.h ? '<button class="vai" data-a="denovo" data-x="0">Revanche</button><button data-a="sala" data-x="0">Trocar raquete ou nível</button>' : '<p>' + esc(E.g[1 - s] ? E.g[1 - s][0] : '') + ' escolhe se tem revanche.</p>')); }
   /* --- sem sensor --- */
@@ -2928,8 +2962,8 @@ function pedido(s, a, x) {
 }
 /* pacote do celular: [número, giro x4 /1000, deslocamento x3 mm, velocidade x3 cm/s, maior velocidade x3 cm/s] */
 function movimento(s, m) {
-  var i, g = J.gente[s], q, p, v, w; if (!g || !Array.isArray(m) || m.length !== 14) return; for (i = 0; i < 14; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return; if (m[0] <= J.seq[s] && J.seq[s] - m[0] < 500) return; J.seq[s] = m[0];
-  q = qnorm([m[1], m[2], m[3], m[4]]); p = [m[5] / 1000, m[6] / 1000, m[7] / 1000]; v = teto([m[8] / 100, m[9] / 100, m[10] / 100]); w = teto([m[11] / 100, m[12] / 100, m[13] / 100]); g.q = q; g.p = p; g.v = v; g.mexeu = J.t; if (J.G && J.fase === 'joga' && !J.pausa) mexe(J.G, s, q, p, v, w);
+  var i, g = J.gente[s], q, p, v, w; if (!g || !Array.isArray(m) || m.length !== 14 && m.length !== 19) return; for (i = 0; i < m.length; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return; if (m[0] <= J.seq[s] && J.seq[s] - m[0] < 500) return; J.seq[s] = m[0];
+  q = qnorm([m[1], m[2], m[3], m[4]]); p = [m[5] / 1000, m[6] / 1000, m[7] / 1000]; v = teto([m[8] / 100, m[9] / 100, m[10] / 100]); w = teto([m[11] / 100, m[12] / 100, m[13] / 100]); g.q = q; g.p = p; g.v = v; g.mexeu = J.t; if (J.G && J.fase === 'joga' && !J.pausa) mexe(J.G, s, q, p, v, w, extraDe(m));
   function teto(a) { var l = vtam(a); return l > 14 ? vvez(a, 14 / l) : a; }
 }
 function estadoCel(s) {
@@ -2955,13 +2989,13 @@ function aviso(h, s, k) { $('av').innerHTML = '<div class="' + (k || '') + '">' 
 function avisoPausa() { if (J.pausa) aviso('Pausa<small>' + esc(nomeDe(J.quemP)) + ' parou o jogo. Segure o botão do celular para continuar.</small>', 1e9); else { $('av').className = ''; J.avT = 0; } }
 function evento(n, d) {
   var G = J.G, i = d.i, x = 0; if (n === 'som') { if (d.n === 'mesa') { J.marcas.push({ p: [d.x, d.y], t: 0 }); if (J.marcas.length > 6) J.marcas.shift(); } somToca(d.n, d.k, J.duas ? d.x * .5 : d.x * .6); return; }
-  if (n === 'golpe') { J.hb[i] = [J.hb[i][0] + 1, Math.round(d.v)]; somToca('raquete', limita(d.v / 12, .15, 1), G.bola.p[0] * .5); J.brilho = limita((d.v - 4) / 5, .15, 1); J.rastro = []; if (d.saque) dicas(''); J.cont = G.rali; if (G.rali >= 10 && G.rali % 5 === 0) por($('rali'), 'Rali de ' + G.rali); }
+  if (n === 'golpe') { J.hb[i] = [J.hb[i][0] + 1, Math.round(d.v)]; if (J.gente[i]) J.sala.estado(i, true); /* o celular vibra já */ somToca('raquete', limita(d.v / 12, .15, 1), G.bola.p[0] * .5); J.brilho = limita((d.v - 4) / 5, .15, 1); J.rastro = []; if (d.saque) dicas(''); J.cont = G.rali; if (G.rali >= 10 && G.rali % 5 === 0) por($('rali'), 'Rali de ' + G.rali); }
   else if (n === 'saca') { placar(); J.rastro = []; J.brilho = 0; por($('rali'), ''); dicas('mao'); somToca('saca'); } else if (n === 'sobe') dicas('ar'); else if (n === 'pega') dicas('mao'); else if (n === 'repete') { aviso('Tocou na rede<small>O saque volta</small>', 1.2); }
   else if (n === 'ponto') { placar(); dicas(''); somToca('ponto'); aviso('Ponto de <b>' + esc(nomeDe(i)) + '</b><small>' + MOTIVO[d.m] + (d.rali > 3 ? ', ' + d.rali + ' golpes' : '') + '</small>', 1.5, 'p' + i); }
   else if (n === 'set') { placar(); somToca('set'); aviso('Set de <b>' + esc(nomeDe(i)) + '</b><small>' + G.hist[G.hist.length - 1].join(' a ') + '</small>', 2.8, 'p' + i); } else if (n === 'fim') { placar(); somToca('set'); aviso('<b>' + esc(nomeDe(i)) + '</b> venceu!', 2.8, 'p' + i); } else if (n === 'acabou') fimMostra();
 }
 /* o que cada um faz agora, embaixo da própria metade */
-function dicas(q) { var G = J.G, i, t; for (i = 0; i < 2; i++) { t = ''; if (G.serv === i && J.gente[i] && !G.jog[i].robo) t = q === 'mao' ? 'Seu saque: impulso para cima' : q === 'ar' ? 'Bata!' : ''; por($('d' + i), t); $('d' + i).style.display = t ? 'block' : 'none'; } }
+function dicas(q) { var G = J.G, i, t; for (i = 0; i < 2; i++) { t = ''; if (G.serv === i && J.gente[i] && !G.jog[i].robo) t = q === 'mao' ? 'Seu saque: impulso para cima' : q === 'ar' ? 'Agora bata!' : ''; por($('d' + i), t); $('d' + i).style.display = t ? 'block' : 'none'; } }
 function placar() {
   var G = J.G, i, s, k; if (!G) return; for (i = 0; i < 2; i++) { s = ''; for (k = 0; k < precisa(G); k++) s += '<i class="' + (k < G.sets[i] ? 'ok' : '') + '"></i>'; por($('p' + i), '<b>' + esc(nomeDe(i)) + '</b><span>' + (G.op.sets > 1 ? s : '') + '</span>'); $('p' + i).className = 'pj' + (servidor(G) === i && !G.fim ? ' sv' : ''); por($('n' + i), String(G.pts[i])); }
 }
@@ -2984,8 +3018,8 @@ function mede(t) { Q.n = (Q.n || 0) + 1; if (!Q.m0) Q.m0 = t; if (t - Q.m0 < 150
 function vista(i, x, duas) { var c = J.cam[i], o = duas ? [c * .56, -3.3, 1.3] : [c * .3, -3.32, 1.02], a = duas ? [c * .44, -.3, -.2] : [c * .16, .1, -.02]; return { x: x, y: 0, w: duas ? .5 : 1, h: 1, olho: vira(o, i), alvo: vira(a, i), fov: duas ? .84 : .66 }; }
 function qlado(q, i) { return i ? qmul([0, 0, 1, 0], q) : q; }
 function cenaMontar(dt) {
-  var G = J.G, S = { raq: [], bola: null, marcas: [] }, i, M, c, k, w, l, b; if (J.fase === 'joga' && G) {
-    for (i = 0; i < 2; i++) { M = G.M[i]; k = M.colaT / .16; c = vsoma(M.c, M.cola, k * k * .85); J.cam[i] += (limita(M.c[0], -.9, .9) - J.cam[i]) * Math.min(1, dt * 5); S.raq.push({ r: G.jog[i].r, q: qlado(M.qr || M.q, i), c: vira(c, i) }); }
+  var G = J.G, S = { raq: [], bola: null, marcas: [] }, i, M, c, k, w, l, b, q; if (J.fase === 'joga' && G) {
+    for (i = 0; i < 2; i++) { M = G.M[i]; k = M.colaT / .16; c = vsoma(vsoma(M.c, M.colaT > 0 ? M.cola : M.imaV, M.colaT > 0 ? k * k * .85 : 1), M.r); w = vtam(M.g); q = M.qr || M.q; if (w > .001) q = qmul(qeixo(M.g[0] / w, M.g[1] / w, M.g[2] / w, w), q); J.cam[i] += (limita(M.c[0], -.9, .9) - J.cam[i]) * Math.min(1, dt * 5); S.raq.push({ r: G.jog[i].r, q: qlado(q, i), c: vira(c, i) }); }
     b = G.bola; w = b.w; l = vtam(w); if (dt && l > .01) J.girob = qnorm(qmul(qeixo(w[0] / l, w[1] / l, w[2] / l, Math.min(l * dt * .22, .9)), J.girob)); /* giro mostrado mais devagar, senão vira borrão */
     if (dt) { J.rastro.unshift(b.p.slice()); if (J.rastro.length > 9) J.rastro.pop(); } S.bola = { p: b.p.slice(), q: J.girob, rastro: J.rastro, brilho: G.fase === 'rali' ? J.brilho : 0 };
     J.marcas = J.marcas.filter(function (m) { m.t += dt; return m.t < .45; }); S.marcas = J.marcas.map(function (m) { return { p: m.p, r: .03 + m.t * .16, a: .55 * (1 - m.t / .45), cor: [1, 1, 1] }; }); S.V = J.duas ? [vista(0, 0, 1), vista(1, .5, 1)] : [vista(J.gente[0] ? 0 : 1, 0, 0)]; return S;
