@@ -2454,20 +2454,21 @@ var ARTE = {"v":"my8evbce","lut":[{"id":"dneide","n":"Dona Neide","q":"Síndica 
 
 /* ===== GOLPES: a tabela de todos os golpes e os 29 especiais. Tempo em passos de 1/60 s, medidas em unidades da arena.
    s = armar, a = valendo, r = recolher, d = dano, al = alcance, y = [de, até] altura que atinge, h = quanto a vítima fica sentindo,
-   b = quanto quem defendeu fica preso, kb = empurrão, vy = joga para cima, der = derruba, tp = meio | cima (defende em pé) | baixo (defende agachado) ===== */
+   b = quanto quem defendeu fica preso, kb = empurrão, vy = joga para cima, der = derruba, pa = passos em que tudo trava no impacto, re = reação de quem leva, av = avanço do corpo,
+   tp = meio | cima (defende em pé) | baixo (defende agachado) ===== */
 var B = { E: 1, D: 2, C: 4, X: 8, sf: 16, sF: 32, cf: 64, cF: 128, def: 256, aga: 512, esp: 1024, pro: 2048, ini: 4096, sel: 8192, rC: 16384, rX: 32768, rL: 65536 };
 var GOLPES = {
-  sf: { s: 4, a: 3, r: 8, d: 4, al: 112, y: [195, 285], h: 13, b: 9, kb: 5, tp: 'meio', pa: 4, f: 1 },
-  sF: { s: 8, a: 4, r: 16, d: 8, al: 150, y: [170, 262], h: 19, b: 13, kb: 9, tp: 'meio', pa: 8, f: 2 },
-  cf: { s: 6, a: 3, r: 11, d: 5, al: 126, y: [80, 190], h: 14, b: 10, kb: 6, tp: 'meio', pa: 4, f: 1 },
-  cF: { s: 11, a: 4, r: 19, d: 10, al: 158, y: [195, 340], h: 22, b: 15, kb: 12, tp: 'meio', pa: 9, f: 2 },
-  asf: { s: 5, a: 3, r: 9, d: 3, al: 112, y: [90, 170], h: 12, b: 9, kb: 4, tp: 'meio', pa: 4, f: 1, bx: 1 },
-  gancho: { s: 8, a: 5, r: 24, d: 12, al: 98, y: [120, 370], h: 24, b: 14, kb: 4, vy: 16, der: 1, tp: 'meio', pa: 10, f: 2 },
-  acf: { s: 5, a: 3, r: 10, d: 4, al: 128, y: [0, 60], h: 12, b: 9, kb: 4, tp: 'baixo', pa: 4, f: 1, bx: 1 },
-  rasteira: { s: 9, a: 4, r: 22, d: 7, al: 164, y: [0, 55], h: 20, b: 12, kb: 4, vy: 7, der: 1, tp: 'baixo', pa: 7, f: 2, bx: 1 },
-  vsoco: { s: 5, a: 9, r: 8, d: 6, al: 104, y: [10, 170], h: 16, b: 11, kb: 5, tp: 'cima', pa: 5, f: 1, ar: 1 },
-  vchute: { s: 7, a: 9, r: 10, d: 8, al: 122, y: [-30, 130], h: 19, b: 13, kb: 7, tp: 'cima', pa: 7, f: 2, ar: 1 },
-  agarra: { s: 6, a: 3, r: 22, d: 12.5, al: 78, y: [60, 250], f: 3, aga: 1 }
+  sf: { s: 4, a: 3, r: 8, d: 4, al: 134, y: [195, 285], h: 14, b: 10, kb: 5, tp: 'meio', pa: 6, f: 1, re: 'alta1', av: 1.6 },
+  sF: { s: 9, a: 4, r: 17, d: 8, al: 170, y: [170, 262], h: 20, b: 14, kb: 9, tp: 'meio', pa: 10, f: 2, re: 'alta2', av: 3.4 },
+  cf: { s: 6, a: 3, r: 11, d: 5, al: 156, y: [80, 190], h: 16, b: 11, kb: 6, tp: 'meio', pa: 7, f: 1, re: 'meio', av: 1.6 },
+  cF: { s: 12, a: 4, r: 20, d: 10, al: 180, y: [195, 340], h: 23, b: 16, kb: 12, tp: 'meio', pa: 12, f: 2, re: 'alta2', av: 2.6 },
+  asf: { s: 5, a: 3, r: 9, d: 3, al: 130, y: [90, 170], h: 13, b: 9, kb: 4, tp: 'meio', pa: 6, f: 1, bx: 1, re: 'meio', av: 1 },
+  gancho: { s: 8, a: 5, r: 24, d: 12, al: 112, y: [120, 370], h: 24, b: 14, kb: 4, vy: 16, der: 1, tp: 'meio', pa: 13, f: 2, re: 'gancho', av: 3 },
+  acf: { s: 5, a: 3, r: 10, d: 4, al: 146, y: [0, 60], h: 13, b: 9, kb: 4, tp: 'baixo', pa: 6, f: 1, bx: 1, re: 'baixa' },
+  rasteira: { s: 10, a: 4, r: 22, d: 7, al: 176, y: [0, 55], h: 20, b: 12, kb: 4, vy: 7, der: 1, tp: 'baixo', pa: 9, f: 2, bx: 1, re: 'varre' },
+  vsoco: { s: 5, a: 9, r: 8, d: 6, al: 104, y: [10, 170], h: 17, b: 11, kb: 5, tp: 'cima', pa: 7, f: 1, ar: 1, re: 'alta1' },
+  vchute: { s: 7, a: 9, r: 10, d: 8, al: 122, y: [-30, 130], h: 20, b: 13, kb: 7, tp: 'cima', pa: 9, f: 2, ar: 1, re: 'alta2' },
+  agarra: { s: 6, a: 3, r: 22, d: 12.5, al: 100, y: [60, 250], f: 3, aga: 1 }
 };
 var PESOS = [{ v: 1.14, d: .98, hp: 97 }, { v: 1, d: 1, hp: 100 }, { v: .88, d: 1.03, hp: 104 }];
 
@@ -2528,7 +2529,7 @@ function lutaNova(o) {
 }
 function roundNovo(L) {
   L.round++; L.fase = 'intro'; L.t = 0; L.tempo = SEGUNDOS * 60; L.coisas = []; L.cam = LARG / 2; L.quem = -1; var n = [0, 0], m = LARG / 2;
-  L.f.forEach(function (f) { var k = n[f.lado]++; f.dir = f.lado ? -1 : 1; f.x = m - f.dir * (190 + k * 170); f.y = f.vx = f.vy = 0; f.hp = f.hpm; f.ko = 0; f.inv = 0; f.comb = 0; f.jug = 0; f.ef = { lento: 0, inverte: 0, juros: 0 }; f.buf = 0; f.bt = 0; f.aga = 99; f.some = false; f.abx = false; f.defe = false; f.anda = 0; f.mira = -1; muda(f, 'solto'); });
+  L.f.forEach(function (f) { var k = n[f.lado]++; f.dir = f.lado ? -1 : 1; f.x = m - f.dir * (190 + k * 170); f.y = f.vx = f.vy = 0; f.hp = f.hpm; f.ko = 0; f.inv = 0; f.comb = 0; f.jug = 0; f.ef = { lento: 0, inverte: 0, juros: 0 }; f.buf = 0; f.bt = 0; f.aga = 99; f.some = false; f.abx = false; f.defe = false; f.anda = 0; f.mira = -1; f.rea = 'alta1'; f.reb = 0; f.nd = 0; f.vy0 = 8; f.quica = 0; f.arg = 0; f.px = f.x; f.py = 0; f.pq = 0; f.g = null; muda(f, 'solto'); });
   L.ev.push({ k: 'round', n: L.round });
 }
 function muda(f, st, n) { f.st = st; f.t = 0; f.n = n || 0; if (st !== 'golpe') f.g = null; if (st !== 'especial') f.some = false; }
@@ -2542,13 +2543,13 @@ function acerta(L, at, v, g, px) {
   if (v.st === 'cai' && v.jug >= 3) return 0;
   var lado = v.x === px ? at.dir : v.x > px ? 1 : -1, y = v.y + (v.abx ? 120 : 190), d = g.d * at.p.d;
   if (!g.cru && v.y === 0 && v.defe && (v.st === 'solto' || v.st === 'defesa') && !(g.tp === 'baixo' && !v.abx) && !(g.tp === 'cima' && v.abx)) {
-    var ch = g.esp ? d * .2 : g.f === 2 ? d * .1 : 0; v.hp = Math.max(1, v.hp - ch); muda(v, 'defesa', g.b); v.vx = lado * g.kb * .8; recua(L, at, v, g.kb * .5); if (enche(v, 2)) L.ev.push({ k: 'cheia', i: v.i }); enche(at, g.esp ? 0 : 2); L.para = Math.max(L.para, 3); L.ev.push({ k: 'defende', i: v.i, x: v.x - lado * 30, y: y }); return 2;
+    var ch = g.esp ? d * .2 : g.f === 2 ? d * .1 : 0; v.hp = Math.min(v.hp, Math.max(1, v.hp - ch)); muda(v, 'defesa', g.b); v.vx = lado * g.kb * .8; recua(L, at, v, g.kb * .5); if (enche(v, 2)) L.ev.push({ k: 'cheia', i: v.i }); enche(at, g.esp ? 0 : 2); L.para = Math.max(L.para, 3); L.ev.push({ k: 'defende', i: v.i, de: at.i, esp: g.esp, x: v.x - lado * 30, y: y }); return 2;
   }
   var sentindo = v.st === 'dor' || v.st === 'cai' || v.st === 'preso' || v.st === 'puxado'; if (!sentindo) { v.comb = 0; v.jug = 0; } if (v.st === 'cai') v.jug++; if (v.st === 'sono' || v.st === 'tonto') d *= 1.2;
   d *= Math.max(.35, Math.pow(.87, v.comb)); v.comb++; at.est.combo = Math.max(at.est.combo, v.comb); at.est.dano += Math.min(d, v.hp); v.hp -= d; if (!g.esp && enche(at, d * 1.15)) L.ev.push({ k: 'cheia', i: at.i }); if (enche(v, d * .85)) L.ev.push({ k: 'cheia', i: v.i });
-  L.para = Math.max(L.para, L.dois ? Math.ceil(g.pa * .6) : g.pa); L.ev.push({ k: 'bate', f: g.f, i: v.i, de: at.i, x: v.x - lado * 20, y: y, c: v.comb, esp: g.esp }); v.dor = lado;
+  L.para = Math.max(L.para, L.dois ? Math.ceil(g.pa * .6) : g.pa); L.ev.push({ k: 'bate', f: g.f, i: v.i, de: at.i, x: v.x - lado * 20, y: y, c: v.comb, esp: g.esp }); v.dor = lado; v.dir = -lado; v.rea = g.re || (g.f === 2 && (g.pa || 0) > 4 ? 'alta2' : 'alta1'); v.reb = v.abx && v.y === 0 ? 1 : 0; v.nd = (v.nd || 0) + 1 & 7;
   if (v.hp <= 0) { v.hp = 0; v.ko = 1; v.ef.juros = 0; L.ev.push({ k: 'ko', i: v.i, x: v.x, y: y }); }
-  if (v.ko || g.der || v.y > 0) { v.vy = v.ko ? Math.max(11, g.vy || 0) : g.vy || 8; v.vx = lado * (g.kb * .55 + 1.5); if (v.y <= 0) v.y = 1; muda(v, 'cai'); }
+  if (v.ko || g.der || v.y > 0) { v.vy = v.ko ? Math.max(11, g.vy || 0) : g.vy || 8; v.vx = lado * (g.kb * .55 + 1.5); if (v.y <= 0) v.y = 1; v.vy0 = v.vy; v.quica = 0; muda(v, 'cai'); }
   else if (g.ef === 'tonto' || g.ef === 'sono' || g.ef === 'preso') { muda(v, g.ef, g.n); v.vx = lado * g.kb * .5; }
   else if (g.ef === 'puxa') { muda(v, 'puxado', g.n); v.quem = at.i; v.vx = 0; }
   else { muda(v, 'dor', g.h); v.vx = lado * g.kb; recua(L, at, v, g.kb * .6); }
@@ -2564,7 +2565,7 @@ var NIVEL = { sf: 1, asf: 1, cf: 2, acf: 2, sF: 3, cF: 4, rasteira: 4, gancho: 5
 function comeca(L, f, n) {
   f.bt = 0; if (n === 'esp') { f.barra = 0; f.boom = 0; f.vx = 0; muda(f, 'especial'); L.flash = { i: f.i, t: 44 }; L.ev.push({ k: 'especial', i: f.i }); return; }
   if (n === 'prov') { f.vx = 0; muda(f, 'prov', 46); L.ev.push({ k: 'prov', i: f.i }); return; }
-  muda(f, 'golpe'); f.g = n; f.hit = {}; f.pegou = 0; if (!GOLPES[n].ar) f.vx = 0; L.ev.push({ k: 'vento0', i: f.i, f: GOLPES[n].f });
+  muda(f, 'golpe'); f.g = n; if (GOLPES[n].ar) f.arg = 1; f.hit = {}; f.pegou = 0; if (!GOLPES[n].ar) f.vx = 0; L.ev.push({ k: 'vento0', i: f.i, f: GOLPES[n].f });
 }
 function tentaGolpe(L, f, seg) {
   if (!f.bt) return false; var n = qualGolpe(f, f.buf, seg); if (!n) { f.bt = 0; return false; }
@@ -2588,27 +2589,28 @@ function lutadorPasso(L, f, e) {
   if (f.st === 'solto') {
     if (chao) {
       if (Math.abs(alvo.x - f.x) > 12) f.dir = alvo.x > f.x ? 1 : -1; tras = f.dir > 0 ? B.E : B.D; f.abx = !!(b & B.X); f.defe = !!(b & (B.def | tras)); f.vx = 0; f.anda = 0;
-      if (tentaGolpe(L, f, b)) return; if ((p & B.C) || f.pq > 0) { f.pq = 0; f.vy = PULO; f.vx = (b & B.E ? -1 : b & B.D ? 1 : 0) * 7 * f.p.v; f.y = .01; f.defe = f.abx = false; muda(f, 'pulo'); L.ev.push({ k: 'pulo', i: f.i }); return; }
+      if (tentaGolpe(L, f, b)) return; if ((p & B.C) || f.pq > 0) { f.pq = 0; f.arg = 0; f.defe = f.abx = false; muda(f, 'armapulo'); return; }
       if (!f.abx && !(b & B.def)) { if (b & B.D && !(b & B.E)) f.anda = 1; else if (b & B.E && !(b & B.D)) f.anda = -1; f.vx = f.anda * (f.anda === f.dir ? 5.2 : 4.1) * vel; }
     }
-  } else if (f.st === 'pulo') { f.defe = f.abx = false; if (!tentaGolpe(L, f, b) && f.t > 3) f.vx += ((b & B.D ? 1 : 0) - (b & B.E ? 1 : 0)) * .12; }
+  } else if (f.st === 'armapulo') { f.defe = f.abx = false; f.vx = 0; if (f.t >= 3) { f.vy = PULO; f.vx = (b & B.E ? -1 : b & B.D ? 1 : 0) * 7 * f.p.v; f.y = .01; muda(f, 'pulo'); L.ev.push({ k: 'pulo', i: f.i }); } }
+  else if (f.st === 'pulo') { f.defe = f.abx = false; if ((f.arg || !tentaGolpe(L, f, b)) && f.t > 3) f.vx += ((b & B.D ? 1 : 0) - (b & B.E ? 1 : 0)) * .12; }
   else if (f.st === 'golpe') {
-    g = GOLPES[f.g]; f.defe = false; f.abx = !!g.bx; if (f.t > g.s && f.t <= g.s + g.a) golpeAcerta(L, f, g); if (f.st !== 'golpe') return; if (!g.ar) f.vx = f.t < g.s + g.a && g.f === 2 && f.g !== 'rasteira' ? f.dir * 1.6 : f.vx * .8; if (tentaGolpe(L, f, b)) return;
+    g = GOLPES[f.g]; f.defe = false; f.abx = !!g.bx; if (f.t > g.s && f.t <= g.s + g.a) golpeAcerta(L, f, g); if (f.st !== 'golpe') return; if (!g.ar) f.vx = g.av && f.t > g.s * .4 && f.t <= g.s + 1 && !f.pegou ? f.dir * g.av : f.vx * .8; if (tentaGolpe(L, f, b)) return;
     if (f.t >= g.s + g.a + g.r) { if (chao) muda(f, 'solto'); else { f.st = 'pulo'; f.t = 20; f.bt = 0; f.g = null; } }
   } else if (f.st === 'especial') { f.abx = f.defe = false; f.vx *= f.y > 0 ? 1 : .8; if (ESPECIAIS[f.id].faz(L, f, f.t)) { f.some = false; f.y = 0; muda(f, 'solto'); } }
   else if (f.st === 'defesa') { f.vx *= .82; f.defe = true; if (f.t >= f.n) muda(f, 'solto'); }
   else if (f.st === 'dor') { f.abx = f.defe = false; f.vx *= .84; if (f.t >= f.n) { f.comb = 0; muda(f, 'solto'); } }
   else if (f.st === 'tonto' || f.st === 'sono' || f.st === 'preso') { f.abx = f.defe = false; f.vx *= .8; if (f.t >= f.n) { f.comb = 0; f.inv = 10; muda(f, 'solto'); } }
   else if (f.st === 'puxado') { v = L.f[f.quem]; f.defe = f.abx = false; k = v.x + v.dir * 95; f.x += limita(k - f.x, -16, 16); if (f.t >= f.n) { f.st = 'dor'; f.jug = 0; f.comb = 1; acerta(L, v, f, gp(20, 28, 14, { vy: 14, der: 1, pa: 11 }), v.x); L.ev.push({ k: 'boom', x: f.x, y: 190 }); } else if (v.ko || v.st !== 'especial') muda(f, 'solto'); }
-  else if (f.st === 'segura') { v = L.f[f.quem]; if (f.t === 24 && v.st === 'preso2') { muda(v, 'dor', 1); v.x = f.x + f.dir * 70; v.comb = 0; k = { d: GOLPES.agarra.d, h: 20, b: 0, kb: 13, vy: 13, der: 1, tp: 'nada', pa: 9, f: 2 }; v.defe = false; acerta(L, f, v, k, f.x); } if (f.t > 40) muda(f, 'solto'); }
-  else if (f.st === 'preso2') { v = L.f[f.quem]; f.defe = f.abx = false; if (v.st !== 'segura') { muda(f, 'solto'); } else { f.x = v.x + v.dir * (v.t < 12 ? 84 : 84 - (v.t - 12) * 5); f.dir = -v.dir; } }
+  else if (f.st === 'segura') { v = L.f[f.quem]; if (f.t === 17 && v.st === 'preso2') L.ev.push({ k: 'joelho', i: v.i, x: (f.x + v.x) / 2, y: 165 }); if (f.t === 24 && v.st === 'preso2') { muda(v, 'dor', 1); v.x = f.x + f.dir * 70; v.comb = 0; k = { d: GOLPES.agarra.d, h: 20, b: 0, kb: 13, vy: 13, der: 1, tp: 'nada', pa: 9, f: 2 }; v.defe = false; acerta(L, f, v, k, f.x); } if (f.t > 40) muda(f, 'solto'); }
+  else if (f.st === 'preso2') { v = L.f[f.quem]; f.defe = f.abx = false; if (v.st !== 'segura') { muda(f, 'solto'); } else { f.x = v.x + v.dir * (v.t < 12 ? 84 : Math.max(64, 84 - (v.t - 12) * 4)); f.dir = -v.dir; } }
   else if (f.st === 'prov') { f.defe = f.abx = false; f.vx = 0; if (f.t >= f.n) { if (enche(f, 12)) L.ev.push({ k: 'cheia', i: f.i }); muda(f, 'solto'); } }
   else if (f.st === 'chao') { f.vx *= .8; if (f.ko) return; if (f.t > 26) muda(f, 'levanta', 16); }
   else if (f.st === 'levanta') { f.vx = 0; f.comb = f.jug = 0; if (f.t >= f.n) { f.inv = 12; muda(f, 'solto'); } }
 }
 function andaTudo(L) { // move, segura na arena e não deixa um corpo entrar no outro
   var vivos = [], x0 = 1e9, x1 = -1e9; L.f.forEach(function (f) {
-    f.xa = f.x; if (f.st !== 'especial' || f.y === 0) f.x += f.vx; if (f.y > 0 && f.st !== 'especial') { f.vy -= GRAV; f.y += f.vy; if (f.y <= 0) { f.y = 0; L.ev.push({ k: 'pisa', x: f.x, f: f.st === 'cai' ? 2 : 1 }); if (f.st === 'cai') { if (!f.quica && f.vy < -12) { f.quica = 1; f.vy = 6; f.y = 1; } else { f.quica = 0; f.vy = 0; muda(f, 'chao'); } } else { f.vy = f.vx = 0; if (f.st === 'pulo' || f.st === 'golpe') muda(f, 'solto'); } } }
+    f.xa = f.x; f.px = f.x; f.py = f.y; if (f.st !== 'especial' || f.y === 0) f.x += f.vx; if (f.y > 0 && f.st !== 'especial') { f.vy -= GRAV; f.y += f.vy; if (f.y <= 0) { f.y = 0; L.ev.push({ k: 'pisa', x: f.x, f: f.st === 'cai' ? 2 : 1 }); if (f.st === 'cai') { if (!f.quica && f.vy < -12) { f.quica = 1; f.vy = 6; f.y = 1; } else { f.quica = 0; f.vy = 0; muda(f, 'chao'); } } else { f.vy = f.vx = 0; if (f.st === 'pulo' || f.st === 'golpe') muda(f, 'solto'); } } }
     f.x = limita(f.x, 60, LARG - 60); if (!f.ko) vivos.push(f);
   });
   vivos.forEach(function (a, i) { vivos.slice(i + 1).forEach(function (b) { if (a.lado === b.lado) { if (a.y === 0 && b.y === 0 && a.st !== 'especial' && b.st !== 'especial' && Math.abs(b.x - a.x) < 88) { var q = b.x > a.x || b.x === a.x && a.dir > 0 ? 1.6 : -1.6; a.x = limita(a.x - q, 60, LARG - 60); b.x = limita(b.x + q, 60, LARG - 60); } return; } if ( a.st === 'preso2' || b.st === 'preso2' || a.st === 'chao' || b.st === 'chao' || Math.abs(a.y - b.y) > 170 || a.some || b.some) return; var d = b.x - a.x, m = 74 - Math.abs(d); if (m > 0) { var s = d === 0 ? (a.dir > 0 ? 1 : -1) : d > 0 ? 1 : -1; a.x = limita(a.x - s * Math.min(m / 2, 9), 60, LARG - 60); b.x = limita(b.x + s * Math.min(m / 2, 9), 60, LARG - 60); } }); });
@@ -2629,15 +2631,15 @@ function coisasPasso(L) {
 function vidaTime(L, l) { var a = 0, m = 0; L.f.forEach(function (f) { if (f.lado === l) { a += f.hp; m += f.hpm; } }); return a / m; }
 function timeCaiu(L, l) { return L.f.every(function (f) { return f.lado !== l || f.ko; }); }
 function fechaRound(L, como) { // quem ganhou o round; -1 = ninguém
-  var a = vidaTime(L, 0), b = vidaTime(L, 1), q = como === 'ko' ? (timeCaiu(L, 0) ? timeCaiu(L, 1) ? -1 : 1 : 0) : Math.abs(a - b) < .004 ? -1 : a > b ? 0 : 1; L.quem = q; if (q >= 0) L.vit[q]++; L.hist.push({ q: q, a: a, b: b }); L.fase = 'fim'; L.t = 0; L.coisas = []; L.perf = q >= 0 && L.f.every(function (f) { return f.lado !== q || f.hp >= f.hpm; });
-  L.ev.push({ k: 'fimround', como: como, q: q, perf: L.perf }); L.f.forEach(function (f) { if (!f.ko && (f.st === 'especial' || f.st === 'segura' || f.st === 'puxado' || f.st === 'preso2')) { f.y = 0; muda(f, 'solto'); } });
+  var a = vidaTime(L, 0), b = vidaTime(L, 1), q = como === 'ko' ? (timeCaiu(L, 0) ? timeCaiu(L, 1) ? -1 : 1 : 0) : Math.abs(a - b) < .004 ? -1 : a > b ? 0 : 1; L.quem = q; if (q >= 0) L.vit[q]++; L.hist.push({ q: q, a: a, b: b, ko: como === 'ko' }); L.fase = 'fim'; L.t = 0; L.coisas = []; L.perf = q >= 0 && L.f.every(function (f) { return f.lado !== q || f.hp >= f.hpm; });
+  L.ev.push({ k: 'fimround', como: como, q: q, perf: L.perf }); L.f.forEach(function (f) { if (!f.ko && (f.st === 'especial' || f.st === 'segura' || f.st === 'puxado' || f.st === 'preso2')) { if (f.y > 0) { f.vy = 0; f.vx *= .4; muda(f, 'pulo'); } else muda(f, 'solto'); /* especial no ar: desce caindo */ } });
 }
 function campeao(L) { if (L.vit[0] !== L.vit[1]) return L.vit[0] > L.vit[1] ? 0 : 1; var a = 0, b = 0; L.hist.forEach(function (h) { a += h.a; b += h.b; }); return Math.abs(a - b) < .01 ? -1 : a > b ? 0 : 1; }
 var NADA = { b: 0, p: 0 };
 function lutaPasso(L, ent) {
   if (L.fase === 'acabou') return; if (L.flash) { if (--L.flash.t <= 0) L.flash = null; guarda(L, ent); return; } if (L.para > 0) { L.para--; guarda(L, ent); return; } L.t++;
   if (L.fase === 'intro') { if (L.t === 62) L.ev.push({ k: 'lutem' }); if (L.t >= 84) { L.fase = 'luta'; L.t = 0; } return; }
-  var luta = L.fase === 'luta'; if (!luta && L.t < 40 && L.t % 2) return; // câmera lenta no nocaute
+  var luta = L.fase === 'luta'; // a câmera lenta do nocaute fica em 8-jogo.js
   L.f.forEach(function (f) { var e = NADA; if (luta) { if (f.ia) e = iaPensa(L, f); else if (ent[f.i]) e = { b: ent[f.i].b, p: ent[f.i].p | (f.gd || 0) }; } f.gd = 0; if (f.ko && f.st !== 'cai' && f.st !== 'chao') return; lutadorPasso(L, f, e); });
   andaTudo(L); if (luta) coisasPasso(L);
   if (luta) { if (timeCaiu(L, 0) || timeCaiu(L, 1)) fechaRound(L, 'ko'); else if (--L.tempo <= 0) { L.tempo = 0; fechaRound(L, 'tempo'); } else if (L.tempo <= 600 && L.tempo % 60 === 0) L.ev.push({ k: 'tique' }); }
@@ -2657,7 +2659,7 @@ function iaPensa(L, f) {
   if (per && per.id !== m.per) { m.per = per.id; m.reage = r() < N.def; m.pula = per.baixa && r() < .5; }
   if (per && m.reage && f.st !== 'golpe') { m.b = m.pula ? B.C : per.aga ? B.aga : B.def | (per.tp === 'baixo' ? B.X : 0); return { b: m.b, p: m.b & ~ant }; }
   // emendar golpe que pegou
-  if (f.st === 'golpe' && f.pegou && m.emenda !== f.g + f.hit) { m.emenda = f.g + f.hit; if (r() < N.comb) { i = f.barra >= 100 ? B.esp : f.g === 'sf' || f.g === 'asf' ? B.sF : f.g === 'cf' || f.g === 'acf' ? B.cF : f.g === 'sF' ? B.cF : 0; if (i) { m.b = i; return { b: i, p: i }; } } }
+  if (f.st === 'golpe' && f.pegou && m.emenda !== f.hit) { m.emenda = f.hit; if (r() < N.comb) { i = f.barra >= 100 ? B.esp : f.g === 'sf' || f.g === 'asf' ? B.sF : f.g === 'cf' || f.g === 'acf' ? B.cF : f.g === 'sF' ? B.cF : 0; if (i) { m.b = i; return { b: i, p: i }; } } }
   if (f.barra >= 100 && f.st === 'solto' && f.y === 0 && d < ESPECIAIS[f.id].al && a.st !== 'chao' && a.st !== 'levanta' && r() < N.esp) { m.b = B.esp; return { b: B.esp, p: B.esp }; }
   if (m.t > 0) { i = m.b & (B.E | B.D | B.X | B.def); m.b = i; return { b: i, p: 0 }; }
   m.t = Math.round(N.pensa * (.6 + r() * .9)); var b = 0, x = r();
@@ -2859,6 +2861,111 @@ function cenarioMonta(C, guia) {
   return o;
 }
 
+/* ===== ANIMA: os movimentos do lutador, quadro a quadro. Cada golpe é uma fila de poses com tempo: arma, gira o quadril, bate acelerando, passa um pouco do ponto e recolhe.
+   Medidas em metros para uma pessoa de 1,80. Eixos: [frente, esquerda do lutador, cima].
+   a = quadril à frente, y = quadril para cima, t = tronco para a frente, tl = tronco para a esquerda, q = giro do quadril, c = giro do peito (negativo = ombro esquerdo na frente),
+   h, hy = cabeça para a frente e para o lado, e, d = mãos a partir do ombro, ce, cd = cotovelo levantado, pe, pd = pés, ge, gd = pés inclinados (positivo = calcanhar no alto),
+   je, jd = joelho aberto para fora, ye, yd = pé virado, r = corpo deitando para trás, s = giro do corpo inteiro ===== */
+var CANAL = ['a', 'y', 't', 'tl', 'q', 'c', 'h', 'hy', 'e0', 'e1', 'e2', 'd0', 'd1', 'd2', 'pe0', 'pe1', 'pe2', 'pd0', 'pd1', 'pd2', 'ge', 'gd', 'ce', 'cd', 'je', 'jd', 'ye', 'yd', 'r', 's'], CN = {}, NCN = CANAL.length;
+CANAL.forEach(function (k, i) { CN[k] = i; });
+/* pose = lista de números. m só diz o que muda em relação à base */
+function pz(m, base) { var p = base ? base.slice() : [], i, k, v; if (!base) for (i = 0; i < NCN; i++) p[i] = 0; for (k in m) { v = m[k]; if (typeof v === 'number') p[CN[k]] = v; else for (i = 0; i < 3; i++) p[CN[k + i]] = v[i]; } return p; }
+var GRD = pz({ y: -.075, t: .13, q: -.62, c: -.82, h: .04, e: [.32, -.10, .05], d: [.25, .12, .05], pe: [.24, .10, 0], pd: [-.27, -.12, 0], gd: .16, ye: -.20, yd: -.75 });
+var AGA = pz({ y: -.40, t: .32, pe: [.30, .12, 0], pd: [-.26, -.14, 0], e: [.31, -.10, .07], d: [.25, .12, .05], gd: .55 }, GRD);
+var ARP = pz({ y: 0, t: .20, pe: [.20, .10, .34], pd: [-.10, -.10, .22], ge: .5, gd: .8 }, GRD);
+function G0(m) { return pz(m, GRD); } function A0(m) { return pz(m, AGA); } function R0(m) { return pz(m, ARP); }
+/* fila de poses: [tempo, pose, jeito de chegar nela]. i = acelera até bater, o = sai rápido e freia, sem letra = suave.
+   Nos golpes o tempo é: 0 a 1 armar até o contato, 1 a 2 valendo, 2 a 3 recolher */
+var FILA = {
+  sf: [[0, GRD], [.42, G0({ a: -.03, c: -.60, q: -.55, e: [.20, -.07, .02], d: [.24, .12, .06] }), 'o'], [1, G0({ a: .12, t: .18, q: -.80, c: -1.20, h: .08, e: [.68, -.18, .05], ce: .35, d: [.20, .10, .07], pe: [.36, .10, 0], gd: .35 }), 'i'], [1.7, G0({ a: .13, t: .19, q: -.82, c: -1.24, h: .08, e: [.69, -.18, .04], ce: .35, d: [.20, .10, .07], pe: [.36, .10, 0], gd: .35 })], [2.4, G0({ a: .05, c: -.92, e: [.34, -.11, .02], pe: [.30, .10, 0] })], [3, GRD]],
+  sF: [[0, GRD], [.36, G0({ a: -.09, y: -.12, t: .06, q: -.92, c: -1.28, d: [.06, -.06, -.01], cd: .35, e: [.36, -.12, .07], gd: .05 }), 'o'], [.62, G0({ a: .05, y: -.14, t: .14, q: -.12, c: -1.02, d: [.03, -.09, -.02], cd: .5, e: [.33, -.08, .07], pe: [.42, .10, .05], gd: .5, yd: -.35 })], [1, G0({ a: .31, y: -.15, t: .31, q: .30, c: .74, h: -.04, d: [.69, .17, .04], cd: .75, e: [.13, -.02, .06], pe: [.50, .10, 0], pd: [-.22, -.12, 0], gd: .85, yd: -.10 }), 'i'], [1.8, G0({ a: .35, y: -.16, t: .36, q: .38, c: .92, h: -.06, d: [.66, .24, -.02], cd: .75, e: [.12, .0, .06], pe: [.50, .10, 0], pd: [-.20, -.12, 0], gd: .95, yd: -.05 }), 'o'], [2.4, G0({ a: .22, y: -.12, t: .22, q: -.05, c: .10, d: [.36, .14, -.06], cd: .3, e: [.24, -.04, .06], pe: [.42, .10, 0], pd: [-.24, -.12, 0], gd: .5, yd: -.4 })], [3, GRD]],
+  cf: [[0, GRD], [.42, G0({ a: .02, y: -.04, t: .06, q: -.30, c: -.72, pd: [.06, -.11, .42], gd: .7, ge: .0 }), 'o'], [.70, G0({ a: .06, y: .0, t: -.04, q: -.05, c: -.50, pd: [.26, -.08, .70], gd: .1 })], [1, G0({ a: .20, y: .0, t: -.24, q: .22, c: -.28, h: .16, pd: [.98, -.03, .84], gd: -1.25, pe: [.12, .06, 0], ge: .25, ye: .25, d: [.08, -.08, -.10], e: [.27, -.05, .07] }), 'i'], [1.8, G0({ a: .23, y: .01, t: -.26, q: .28, c: -.24, h: .16, pd: [1.02, -.02, .84], gd: -1.2, pe: [.12, .06, 0], ge: .3, ye: .3, d: [.07, -.09, -.12], e: [.27, -.05, .07] })], [2.3, G0({ a: .10, y: -.02, t: -.04, q: -.15, c: -.55, pd: [.30, -.09, .58], gd: .1, pe: [.16, .08, 0] })], [3, GRD]],
+  cF: [[0, GRD], [.30, G0({ a: -.05, y: -.15, t: .16, q: -.95, c: -1.22, pd: [-.30, -.18, 0], gd: .6, e: [.34, -.06, .08], d: [.22, .10, .04] }), 'o'], [.56, G0({ a: .07, y: -.02, t: .02, tl: .14, q: -.20, c: -.75, pd: [-.10, -.40, .60], jd: .9, gd: .7, ye: .35, pe: [.22, .08, 0], d: [.10, -.10, -.10] })], [.80, G0({ a: .12, y: .02, t: -.18, tl: .30, q: .62, c: -.15, pd: [.36, -.58, 1.10], jd: 1.2, gd: .2, ye: .9, ge: .3, pe: [.18, .06, 0], d: [-.06, -.22, -.30], e: [.26, -.02, .06] })], [1, G0({ a: .17, y: .03, t: -.36, tl: .34, q: 1.05, c: .30, h: .28, pd: [.93, -.08, 1.42], jd: .8, gd: -.62, ye: 1.3, ge: .4, pe: [.14, .05, 0], d: [-.16, -.26, -.36], e: [.24, .02, .06] }), 'i'], [1.9, G0({ a: .17, y: .02, t: -.34, tl: .30, q: 1.38, c: .62, h: .26, pd: [.80, .30, 1.30], jd: .7, gd: -.5, ye: 1.5, ge: .4, pe: [.13, .05, 0], d: [-.14, -.28, -.36], e: [.22, .06, .04] }), 'o'], [2.4, G0({ a: .10, y: -.03, t: -.02, tl: .10, q: .55, c: .0, pd: [.26, .02, .52], jd: .3, gd: .4, ye: .7, pe: [.18, .08, 0], d: [.10, -.02, -.08] })], [2.75, G0({ a: .02, y: -.10, t: .14, q: -.25, c: -.60, pd: [-.10, -.10, .06], gd: .5, ye: .1 })], [3, GRD]],
+  asf: [[0, AGA], [.42, A0({ a: -.02, c: -.60, e: [.19, -.06, .02] }), 'o'], [1, A0({ a: .12, t: .38, q: -.8, c: -1.18, e: [.67, -.16, -.04], ce: .3, d: [.20, .10, .07], pe: [.36, .12, 0] }), 'i'], [1.7, A0({ a: .13, t: .39, q: -.8, c: -1.22, e: [.68, -.16, -.05], ce: .3, d: [.20, .10, .07], pe: [.36, .12, 0] })], [2.4, A0({ a: .05, c: -.92, e: [.33, -.10, .02] })], [3, AGA]],
+  acf: [[0, AGA], [.48, A0({ a: -.02, y: -.43, t: .24, q: -.35, pd: [.12, -.15, .16], gd: .3 }), 'o'], [1, A0({ a: -.04, y: -.46, t: .05, q: .10, c: -.35, h: .1, pd: [.95, -.05, .08], gd: -.75, pe: [.08, .11, 0], ge: .5, d: [-.02, -.18, -.22] }), 'i'], [1.7, A0({ a: -.03, y: -.46, t: .03, q: .14, c: -.32, h: .1, pd: [.97, -.04, .08], gd: -.7, pe: [.08, .11, 0], ge: .5, d: [-.04, -.18, -.24] })], [2.4, A0({ y: -.43, t: .22, q: -.3, pd: [.18, -.14, .12], pe: [.18, .12, 0] })], [3, AGA]],
+  gancho: [[0, AGA], [.45, A0({ a: -.02, y: -.47, t: .40, tl: -.12, q: -.98, c: -1.34, d: [.06, -.10, -.46], e: [.30, -.08, .08], gd: .2 }), 'o'], [.72, A0({ a: .08, y: -.32, t: .26, q: -.20, c: -.80, d: [.24, -.05, -.40], gd: .6, yd: -.35 })], [1, G0({ a: .20, y: -.05, t: .02, q: .28, c: .52, h: -.05, d: [.44, .12, .20], cd: .1, e: [.14, .0, .0], pe: [.32, .10, 0], pd: [-.12, -.12, 0], gd: .8, yd: -.1 }), 'i'], [1.5, G0({ a: .22, y: .05, t: -.18, q: .44, c: .84, h: -.28, d: [.24, .15, .56], cd: .2, e: [.12, .02, -.12], pe: [.30, .10, 0], pd: [-.06, -.12, 0], gd: 1.05, ge: .35, yd: .0 }), 'o'], [2.25, G0({ a: .18, y: .0, t: -.14, q: .36, c: .68, h: -.2, d: [.20, .14, .50], e: [.14, .02, -.10], pe: [.30, .10, 0], pd: [-.10, -.12, 0], gd: .8 })], [3, GRD]],
+  rasteira: [[0, AGA], [.36, A0({ a: -.04, y: -.50, t: .46, q: -1.10, c: -1.45, pd: [-.36, -.24, .02], gd: .6, e: [.26, -.04, .02], d: [.18, .14, -.10] }), 'o'], [.70, A0({ a: -.04, y: -.55, t: .26, tl: .16, q: .05, c: -.70, pd: [.16, -.74, .06], jd: .7, gd: .1, pe: [.10, .13, 0], ge: .7, ye: .4, e: [.24, .16, -.20], d: [-.06, -.30, -.44] })], [1, A0({ a: -.06, y: -.56, t: .06, tl: .20, q: .70, c: -.10, h: .1, pd: [.95, -.12, .05], jd: .3, gd: .0, pe: [.04, .13, 0], ge: .8, ye: .9, e: [.20, .24, -.10], d: [-.22, -.30, -.52] }), 'i'], [1.9, A0({ a: -.05, y: -.55, t: .08, tl: .16, q: 1.25, c: .35, pd: [.72, .42, .05], jd: .2, gd: .1, pe: [.04, .13, 0], ge: .8, ye: 1.3, e: [.16, .28, -.08], d: [-.20, -.30, -.48] }), 'o'], [2.5, A0({ y: -.48, t: .30, q: .10, c: -.3, pd: [.02, .10, .08], pe: [.16, .13, 0], ye: .5 })], [3, AGA]],
+  vsoco: [[0, ARP], [.5, R0({ t: -.06, q: -.8, c: -1.20, d: [-.08, -.12, .28], cd: .9, e: [.34, -.04, .06] }), 'o'], [1, R0({ a: .06, t: .56, q: -.1, c: .64, h: .1, d: [.50, .14, -.40], cd: .6, e: [.04, .10, -.06], pe: [.10, .10, .40], pd: [-.26, -.10, .34], gd: 1.1 }), 'i'], [2, R0({ a: .07, t: .62, q: .0, c: .76, h: .1, d: [.44, .18, -.46], cd: .5, e: [.02, .12, -.08], pe: [.10, .10, .38], pd: [-.28, -.10, .34], gd: 1.1 })], [3, ARP]],
+  vchute: [[0, ARP], [.5, R0({ t: .18, q: -.3, pd: [.16, -.12, .52], gd: .3, pe: [.14, .10, .40] }), 'o'], [1, R0({ a: .04, t: -.20, tl: .10, q: .30, c: -.25, h: .15, pd: [.88, -.05, .40], gd: -.10, pe: [-.08, .10, .50], ge: .9, d: [-.06, -.20, -.16], e: [.24, .0, .06] }), 'i'], [2, R0({ a: .05, t: -.22, tl: .10, q: .36, c: -.2, h: .15, pd: [.90, -.04, .38], gd: -.05, pe: [-.10, .10, .50], ge: .9, d: [-.08, -.20, -.18], e: [.24, .0, .06] })], [3, ARP]],
+  agarra: [[0, GRD], [.45, G0({ a: -.03, t: .08, q: -.35, c: -.35, e: [.26, .14, .02], d: [.24, -.16, .02], ce: .7, cd: .7 }), 'o'], [1, G0({ a: .20, y: -.12, t: .28, q: -.2, c: -.12, e: [.48, -.03, .02], d: [.50, .04, .02], ce: .5, cd: .5, pe: [.50, .10, 0], gd: .7 }), 'i'], [1.8, G0({ a: .22, y: -.12, t: .30, q: -.2, c: -.10, e: [.46, -.10, .0], d: [.48, .12, .0], ce: .5, cd: .5, pe: [.50, .10, 0], gd: .7 })], [2.35, G0({ a: .24, y: -.13, t: .40, q: -.3, c: -.2, e: [.34, -.14, -.12], d: [.36, .16, -.12], pe: [.50, .10, 0], gd: .6 })], [3, GRD]],
+  /* daqui para baixo o tempo é em passos */
+  segura: [[0, G0({ a: .26, y: -.10, t: .24, c: -.1, q: -.2, e: [.48, -.06, .03], d: [.48, .06, .03], pe: [.46, .1, 0], gd: .6 })], [9, G0({ a: .08, y: -.09, t: .02, c: -.1, q: -.35, e: [.36, -.05, .04], d: [.36, .05, .04], pe: [.34, .1, 0] })], [13, G0({ a: .06, y: -.02, t: .16, c: -.1, q: -.05, e: [.30, -.05, .0], d: [.30, .05, .0], pd: [-.02, -.10, .38], gd: .9 })], [17, G0({ a: .18, y: .03, t: -.14, c: .0, q: .25, e: [.26, -.05, -.06], d: [.26, .05, -.06], pe: [.24, .08, 0], ge: .5, pd: [.28, -.05, .60], gd: .7 }), 'i'], [21, G0({ a: .0, y: -.12, t: -.08, c: -.55, q: -.6, e: [.28, -.04, .06], d: [.24, .04, .04], pe: [.26, .1, 0] })], [25, G0({ a: .28, y: -.14, t: .44, c: .45, q: .15, e: [.50, -.04, -.10], d: [.58, .10, -.10], pe: [.50, .1, 0], gd: .8 }), 'i'], [31, G0({ a: .30, y: -.14, t: .50, c: .55, q: .2, e: [.42, -.02, -.24], d: [.52, .12, -.24], pe: [.50, .1, 0], gd: .8 })], [40, GRD]],
+  preso2: [[0, G0({ a: -.02, t: -.06, h: -.2, e: [.20, .14, -.04], d: [.20, -.14, -.04] })], [9, G0({ a: .06, y: .0, t: .10, h: -.25, e: [.22, .06, .02], d: [.22, -.06, .02], pe: [.10, .12, 0], pd: [-.24, -.12, 0], gd: .8, ge: .3 })], [16, G0({ a: .04, y: .0, t: .10, h: -.15, e: [.22, .06, .0], d: [.22, -.06, .0], pe: [.08, .12, 0], pd: [-.22, -.12, 0], gd: .8 })], [18, G0({ a: -.12, y: .02, t: .70, h: .35, e: [.24, .02, -.34], d: [.24, -.02, -.34], pe: [.06, .12, .06], pd: [-.20, -.12, .04], gd: .9, ge: .6 }), 'o'], [24, G0({ a: -.04, y: -.06, t: .46, h: .1, e: [.22, .08, -.24], d: [.22, -.08, -.24], pe: [.12, .12, 0] })]]
+};
+/* levar golpe: 0 a 1 = a pancada (3 passos), 1 a 2 = sentir e voltar para a guarda */
+var REA = {
+  alta1: [[0, G0({ t: .02, h: -.18, hy: -.1 })], [1, G0({ a: -.09, y: -.09, t: -.14, q: -.55, c: -.55, h: -.46, hy: -.35, e: [.26, .0, -.05], d: [.20, .04, -.08] }), 'o'], [1.4, G0({ a: -.09, y: -.10, t: -.10, c: -.62, h: -.28, hy: -.2, e: [.26, -.02, -.04], d: [.20, .06, -.06] })], [2, GRD]],
+  alta2: [[0, G0({ t: -.02, h: -.25, hy: .2, c: -.95 })], [1, G0({ a: -.16, y: -.10, t: -.34, tl: .20, q: -.95, c: -1.45, h: -.40, hy: .85, e: [.16, .24, -.12], d: [-.08, -.30, -.10], ce: .4, cd: .5, pe: [.12, .10, .05], ge: -.2, pd: [-.34, -.14, 0], gd: .1 }), 'o'], [1.3, G0({ a: -.26, y: -.13, t: -.22, tl: .14, q: -.9, c: -1.30, h: -.10, hy: .5, e: [.14, .22, -.26], d: [-.04, -.26, -.22], pe: [.06, .11, 0], pd: [-.50, -.15, 0], gd: .3 })], [1.65, G0({ a: -.16, y: -.12, t: .20, q: -.75, c: -1.0, h: .18, hy: .1, e: [.24, .02, -.10], d: [.12, .0, -.10], pe: [.14, .10, 0], pd: [-.42, -.13, 0] })], [2, GRD]],
+  meio: [[0, G0({ a: -.05, t: .30, h: .1 })], [1, G0({ a: -.20, y: -.10, t: .78, q: -.45, c: -.50, h: .30, e: [.20, -.08, -.40], d: [.22, .10, -.38], pe: [.16, .11, .03], pd: [-.38, -.14, 0], gd: .3 }), 'o'], [1.45, G0({ a: -.18, y: -.15, t: .66, q: -.5, c: -.55, h: .22, e: [.18, -.08, -.38], d: [.20, .12, -.36], pe: [.16, .11, 0], pd: [-.38, -.14, 0], gd: .3 })], [2, GRD]],
+  baixa: [[0, G0({ y: -.12, t: .20 })], [1, G0({ a: .04, y: -.24, t: .36, tl: -.10, q: -.4, c: -.5, h: .15, pe: [-.02, .16, .08], ge: .7, e: [.26, .04, -.20], d: [.16, -.10, -.14], gd: .5 }), 'o'], [1.4, G0({ a: .02, y: -.22, t: .30, q: -.5, c: -.6, h: .12, pe: [.04, .14, 0], ge: .3, e: [.26, .0, -.16], d: [.18, -.04, -.10], gd: .5 })], [2, GRD]]
+};
+var POSE = {
+  defA: G0({ a: -.06, y: -.12, t: .05, h: .24, c: -.55, e: [.23, -.12, .16], d: [.21, .12, .17] }), defB: A0({ t: .24, h: .26, c: -.55, e: [.23, -.12, .17], d: [.21, .12, .18] }),
+  arma0: G0({ y: -.24, t: .30, h: .1, gd: .5, e: [.10, .16, -.36], d: [.02, -.16, -.36] }), sobe: G0({ y: .02, t: .04, h: -.08, pe: [.10, .10, .16], pd: [-.16, -.10, .02], ge: .8, gd: 1.1, e: [.24, .06, .26], d: [.18, -.08, .24] }), topo: G0({ y: -.04, t: .26, pe: [.24, .10, .44], pd: [.0, -.10, .36], ge: .3, gd: .5 }), desce: G0({ y: 0, t: .12, h: .1, pe: [.20, .11, .10], pd: [-.14, -.11, .04], ge: .3, gd: .6, e: [.32, .06, .0], d: [.22, -.06, -.02] }), pousa: G0({ y: -.27, t: .36, h: .06, gd: .5, e: [.28, .02, -.12], d: [.20, -.02, -.12] }),
+  preso: G0({ t: -.10, h: -.25, y: -.02, q: -.2, c: -.2, e: [.08, .16, -.40], d: [.08, -.16, -.40], pe: [.12, .11, 0], pd: [-.12, -.11, 0] }), tonto: G0({ y: -.09, t: .14, h: .35, c: -.3, q: -.3, e: [.06, .08, -.48], d: [.06, -.08, -.48] }),
+  arma: G0({ y: -.20, t: .10, c: -.3, h: .15, e: [.14, .20, -.24], d: [.14, -.20, -.24], ce: .4, cd: .4 }), mira: G0({ a: .10, t: .14, c: .35, q: -.1, d: [.62, .06, .03], cd: .5, e: [.08, .12, -.30], pe: [.36, .10, 0], gd: .4 }),
+  joga0: G0({ a: -.11, y: -.10, t: -.12, tl: -.08, q: -.95, c: -1.35, d: [-.20, -.16, .26], cd: 1, e: [.42, -.06, .12], pe: [.28, .10, .06], ge: -.2 }), joga1: G0({ a: .24, y: -.13, t: .36, q: .25, c: .66, d: [.60, .16, .0], cd: .5, e: [.02, .12, -.20], pe: [.48, .10, 0], gd: .85, yd: -.1 }), joga2: G0({ a: .26, y: -.14, t: .44, q: .3, c: .80, d: [.36, .24, -.30], cd: .3, e: [.02, .12, -.16], pe: [.48, .10, 0], gd: .85, yd: -.1 }),
+  pulso0: G0({ y: -.22, t: .34, h: .15, q: -.3, c: -.3, e: [.18, -.08, -.18], d: [.18, .08, -.18], ce: .6, cd: .6 }), pulso1: G0({ y: -.04, t: -.16, h: -.22, q: -.2, c: -.2, e: [.16, .46, .12], d: [.16, -.46, .12], ce: .8, cd: .8, pe: [.26, .16, 0], pd: [-.24, -.16, 0] }),
+  bate0: G0({ a: -.12, y: -.04, t: -.22, q: -.8, c: -1.0, h: -.1, e: [-.02, .02, .44], d: [-.10, -.04, .44], pe: [.26, .10, .04] }), bate1: G0({ a: .26, y: -.18, t: .62, q: .0, c: .25, e: [.46, -.02, -.24], d: [.50, .06, -.26], pe: [.50, .10, 0], gd: .8 }),
+  corre: G0({ y: -.10, t: .56, h: -.30, q: -.15, c: -.55, e: [.26, -.14, -.12], d: [.12, .10, -.10], ye: 0, yd: 0 }), gira: G0({ y: -.10, t: .10, q: 0, c: 0, e: [.06, .56, .02], d: [.06, -.56, .02], ce: 1, cd: 1, pe: [.10, .14, 0], pd: [-.10, -.14, 0], ge: .4, gd: .4, ye: 0, yd: 0 }), bola: G0({ y: -.10, t: .70, h: .4, q: 0, c: 0, e: [.26, .0, -.30], d: [.26, .0, -.30], pe: [.22, .10, .50], pd: [.18, -.10, .48], ge: .4, gd: .4 }),
+  cai0: G0({ t: -.30, h: -.40, y: 0, c: -.5, q: -.4, e: [.22, .28, .16], d: [.16, -.32, .18], pe: [.30, .13, .14], pd: [.02, -.13, .06], ge: .4, gd: .6 }), cai1: G0({ t: .24, h: .20, y: 0, c: -.2, q: -.2, e: [.32, .28, .14], d: [.28, -.32, .16], pe: [.30, .14, .30], pd: [.16, -.14, .20], ge: .3, gd: .4 }), bate: G0({ t: -.10, h: -.25, y: 0, c: -.1, q: -.1, e: [.20, .40, .06], d: [.18, -.42, .06], pe: [.14, .16, .20], pd: [.10, -.16, .28], ge: .3, gd: .4 }),
+  chao: G0({ t: 0, h: .06, y: 0, c: -.1, q: -.1, e: [-.02, .40, -.32], d: [-.02, -.42, -.28], pe: [.03, .16, .02], pd: [.12, -.16, .18], ge: .5, gd: .3, ye: .3, yd: -.4 }),
+  lev1: G0({ t: .85, h: .2, y: 0, c: -.3, q: -.2, e: [-.10, .24, -.42], d: [.10, -.10, -.36], pe: [.22, .14, .30], pd: [.16, -.14, .22], ge: .1, gd: .1 }), lev2: A0({ a: -.02, y: -.46, t: .70, h: -.15, q: -.4, c: -.5, e: [.20, .06, -.44], d: [.24, -.04, -.42], gd: .8 }),
+  prov0: G0({ y: -.03, t: -.04, c: -.35, q: -.40, h: -.12, e: [.10, .12, -.42], d: [.46, .06, .06], cd: .1 }), prov1: G0({ y: -.02, t: -.10, c: -.05, q: -.1, h: -.14, e: [.14, .44, -.06], d: [.14, -.44, -.06], pe: [.12, .14, 0], pd: [-.12, -.14, 0] }), prov2: G0({ y: -.04, t: .10, c: -.6, q: -.5, h: .05, e: [.28, -.14, -.02], d: [.28, .06, -.02] }),
+  vence0: G0({ y: -.01, t: -.06, c: -.75, q: -.6, h: -.14, e: [.06, .12, -.42], d: [.08, -.08, .52], pe: [.10, .13, 0], pd: [-.10, -.13, 0], gd: 0 }), vence1: G0({ y: -.01, t: -.08, c: -.35, q: -.3, h: -.16, e: [.06, .22, .50], d: [.06, -.22, .50], pe: [.10, .14, 0], pd: [-.10, -.14, 0], gd: 0 }), vence2: G0({ y: -.01, t: -.04, c: -.55, q: -.45, h: -.05, e: [.12, -.10, -.44], d: [.12, .06, -.44], ce: 1, cd: 1, pe: [.10, .13, 0], pd: [-.10, -.13, 0], gd: 0 })
+};
+POSE.vence2[CN.e0] = -.02; POSE.vence2[CN.e1] = .0; POSE.vence2[CN.d0] = -.02; POSE.vence2[CN.d1] = .0; /* mãos na cintura */
+function mist(a, b, k) { var o = [], i; for (i = 0; i < NCN; i++) o[i] = a[i] + (b[i] - a[i]) * k; return o; }
+function suave(k) { return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k); }
+/* lê a fila no tempo p */
+function naFila(F, p) { var i, A, Z, k; if (p <= F[0][0]) return F[0][1]; for (i = 1; i < F.length; i++) if (p < F[i][0]) break; if (i === F.length) return F[i - 1][1]; A = F[i - 1]; Z = F[i]; k = (p - A[0]) / (Z[0] - A[0]); k = Z[2] === 'i' ? k * k * (.6 + .4 * k) : Z[2] === 'o' ? 1 - (1 - k) * (1 - k) : suave(k); return mist(A[1], Z[1], k); }
+/* tempo do golpe: 1 é o primeiro passo em que ele vale */
+function faseGolpe(g, t) { var s = g.s + 1, a = g.s + g.a; return t <= s ? t / s : t <= a ? 1 + (t - s) / Math.max(1, a - s) : 2 + (t - a) / g.r; }
+/* em que passo cada especial solta a coisa: o braço (ou o corpo) bate junto com ela */
+var SOLTA = { dneide: [8, 15, 22, 29, 36, 43, 50, 57], osvaldo: [12, 26, 40], jurema: [9, 17, 25, 33], padilha: [12], wanderley: [10], enzo: [10, 19, 28, 37, 46, 55], gerson: [6, 16, 26, 36, 46], sonia: [9, 23, 40], jandira: [10], tonhao: [16], marlene: [10], adamastor: [12], zuleidef: [14], sheyla: [10], praxedes: [10], rapha: [8, 20, 32], filo: [10], clovis: [14, 24, 34], astolfo: [26, 34, 42] };
+function arremessa(id, t, A, B, C) { var L = SOLTA[id] || [10], i, r, u = 0; for (i = 0; i < L.length; i++) { r = L[i]; if (t <= r) { var m = u + (r - u) * .55; return t < m ? mist(i ? C : GRD, A, suave((t - u) / (m - u))) : mist(A, B, Math.pow((t - m) / (r - m), 1.6)); } u = r; } t -= u; return t < 6 ? mist(B, C, suave(t / 6)) : mist(C, GRD, suave((t - 9) / 14)); }
+/* passo: o pé de apoio fica parado no chão enquanto o corpo anda, e o outro passa por cima. w = fração do ciclo */
+function passada(p, w, S, alto, forca) { var i, u, k, z, D = .62; for (i = 0; i < 2; i++) { u = w + i * .5; u -= Math.floor(u); if (u < D) { k = S * D * (.5 - u / D); z = 0; } else { u = (u - D) / (1 - D); k = S * D * (suave(u) - .5); z = Math.sin(u * Math.PI); } p[(i ? CN.pd0 : CN.pe0)] += k * forca; p[(i ? CN.pd2 : CN.pe2)] += z * alto * forca; p[i ? CN.gd : CN.ge] += z * .45 * forca; } p[CN.y] += Math.cos(w * 4 * Math.PI) * .010 * forca; return p; }
+/* devolve [nome do movimento, pose]. t = passo com fração, T = relógio do desenho, V = memória do desenho deste lutador */
+function movimento(f, t, T, V) {
+  var st = f.st, G, p, k, w, s, B, L = FICHA[f.id], mt = L ? L.mt : 1, j = (L ? L.i : 0) % 3;
+  if (st === 'golpe') { G = GOLPES[f.g]; p = faseGolpe(G, t); B = naFila(FILA[f.g], p); if (f.y <= 0 || G.ar) return ['g-' + f.g, B]; return ['g-' + f.g, B]; }
+  if (f.ko && st !== 'cai' && st !== 'chao') return ['ko', POSE.cai0];
+  if (st === 'solto') {
+    if (f.abx) return f.defe ? ['db', POSE.defB] : ['ag', AGA];
+    if (f.defe && !f.anda) return ['df', POSE.defA];
+    s = Math.sin(T * (.115 - mt * .018) + f.i * 2); w = Math.cos(T * (.115 - mt * .018) + f.i * 2); k = V.am || 0;
+    B = GRD.slice(); if (mt === 2) { B[CN.pe0] += .03; B[CN.pd0] -= .03; B[CN.t] += .03; } else if (mt === 0) { B[CN.y] += .02; }
+    B[CN.y] += s * .013 * (1 - k); B[CN.a] += w * .010 * (1 - k); B[CN.t] += s * .014; B[CN.e2] += w * .014; B[CN.d2] -= w * .010; B[CN.e0] += s * .010; B[CN.c] += w * .02;
+    if (k > .01) { B[CN.t] += (V.fr || 0) * .05 * k; B[CN.y] -= .02 * k; passada(B, V.fa || 0, .52, .075, k); }
+    if (V.pousa > 0) B = mist(B, POSE.pousa, suave(V.pousa / 6)); return ['so', B];
+  }
+  if (st === 'defesa') { p = suave(1 - (t - 1) / Math.max(4, f.n)); B = (f.abx ? POSE.defB : POSE.defA).slice(); B[CN.a] -= .10 * p; B[CN.t] -= .10 * p; B[CN.y] -= .04 * p; B[CN.e0] -= .05 * p; B[CN.d0] -= .05 * p; return [f.abx ? 'eb' : 'ed', B]; }
+  if (st === 'armapulo') return ['ap', mist(GRD, POSE.arma0, suave(t / 3))];
+  if (st === 'pulo') { k = f.vy; return ['pu', k > 6 ? mist(POSE.topo, POSE.sobe, suave((k - 6) / 8)) : k > -5 ? POSE.topo : mist(POSE.topo, POSE.desce, suave((-k - 5) / 9))]; }
+  if (st === 'segura') return ['se', naFila(FILA.segura, t)]; if (st === 'preso2') return ['p2', naFila(FILA.preso2, t)];
+  if (st === 'dor' || st === 'puxado') { p = t <= 3 ? t / 3 : 1 + Math.min(1, (t - 3) / Math.max(3, (st === 'puxado' ? 60 : f.n) - 3)); B = naFila(REA[f.rea] || REA.alta1, p); if (f.reb) { B = B.slice(); k = p > 1 ? 1 : p; B[CN.y] = Math.min(B[CN.y], -.34); B[CN.gd] = .5; } return ['do-' + f.rea + (f.nd || 0), B]; }
+  if (st === 'cai') { if (f.quica) return ['ca2', pz({ r: 1.42 + limita(f.vy, -6, 6) * .02 }, POSE.bate)]; k = limita((f.vy0 - f.vy) / (f.vy0 + 13), 0, 1); w = f.rea === 'varre' ? .25 + 1.2 * suave(k * 1.5) : f.rea === 'gancho' ? .12 + 1.36 * suave(k * 1.05) : .20 + 1.27 * suave(k * 1.15); return ['ca', pz({ r: w }, mist(POSE.cai0, POSE.cai1, f.rea === 'varre' ? .8 : suave(k * 1.3 - .2)))]; }
+  if (st === 'chao') return ['ch', pz({ r: 1.52 }, POSE.chao)];
+  if (st === 'levanta') { p = t / Math.max(1, f.n); k = p < .4 ? suave(p / .4) : 1; if (p < .4) return ['le', pz({ r: 1.52 - .55 * k }, mist(POSE.chao, POSE.lev1, k))]; if (p < .72) { k = suave((p - .4) / .32); return ['le', pz({ r: .97 * (1 - k) }, mist(POSE.lev1, POSE.lev2, k))]; } return ['le', mist(POSE.lev2, GRD, suave((p - .72) / .28))]; }
+  if (st === 'tonto' || st === 'sono' || st === 'preso') { B = (st === 'preso' ? POSE.preso : POSE.tonto).slice(); s = Math.sin(T * .1); w = Math.cos(T * .1); if (st !== 'preso') { B[CN.t] += s * .10; B[CN.tl] = w * .12; B[CN.a] += s * .04; B[CN.hy] = w * .3; if (st === 'sono') B[CN.h] += .2; } else { B[CN.c] += Math.sin(T * .45) * .22; B[CN.tl] = Math.sin(T * .45) * .06; } return [st, B]; }
+  if (st === 'prov') { B = POSE['prov' + j].slice(); if (!j) { B[CN.d2] += Math.sin(t * .5) * .07; B[CN.d0] -= Math.max(0, Math.sin(t * .5)) * .08; } else if (j === 1) { B[CN.h] -= Math.abs(Math.sin(t * .22)) * .08; B[CN.e2] += Math.sin(t * .35) * .04; B[CN.d2] += Math.sin(t * .35) * .04; } else { k = Math.abs(Math.sin(t * .28)); B[CN.y] += k * .05; B[CN.e0] -= k * .10; B[CN.d0] += k * .06; } return ['pr', B]; }
+  if (st === 'vence') { B = POSE['vence' + j].slice(); if (j < 2) { k = Math.abs(Math.sin(t * .11)); B[CN.y] -= .05 * (1 - k); B[CN.d2] -= .10 * (1 - k); if (j) B[CN.e2] -= .10 * (1 - k); } else B[CN.t] += Math.sin(t * .06) * .02; return ['ve', B]; }
+  if (st === 'especial') {
+    if (LFL && LFL.i === f.i) { B = POSE.arma.slice(); B[CN.y] -= .05 * suave((44 - LFL.t) / 12); B[CN.a] += Math.sin(T * 1.9) * .004; return ['es', B]; }
+    k = ESPECIAIS[f.id].po; if (f.id === 'pipoca') { if (f.y > 0) { B = POSE.bola.slice(); B[CN.s] = t * .30; return ['eg', B]; } return ['ef', mist(POSE.pousa, GRD, suave((t - (f.boom || 0) - 8) / 18))]; }
+    if (k === 'joga') return ['ej', arremessa(f.id, t, POSE.joga0, POSE.joga1, POSE.joga2)]; if (k === 'pulsa') return ['ep', arremessa(f.id, t, POSE.pulso0, POSE.pulso1, POSE.pulso1)];
+    if (k === 'gira') { w = limita((t - 4) / 6, 0, 1) * limita((62 - t) / 9, 0, 1); B = mist(GRD, POSE.gira, w); B[CN.s] = t < 5 ? 0 : (t - 5) * .52; return ['eg', B]; }
+    if (k === 'corre') { G = f.id === 'marlon' ? [14, 38] : [10, 44]; if (t <= G[0]) return ['ec', mist(GRD, G0({ a: -.10, y: -.24, t: .50, h: -.2, pe: [.30, .1, 0], pd: [-.36, -.12, 0], gd: .8, e: [.20, .0, -.14], d: [-.06, -.10, -.20] }), suave(t / G[0] * 1.4))]; if (t <= G[0] + G[1]) { B = POSE.corre.slice(); B[CN.pe0] = .04; B[CN.pd0] = -.04; passada(B, V.fa || 0, 1.05, .24, 1); return ['er', B]; } return ['ef', mist(POSE.bate1, GRD, suave((t - G[0] - G[1]) / 18))]; }
+    if (k === 'bate') return ['eb2', t < 9 ? mist(GRD, POSE.bate0, suave(t / 8)) : t < 15 ? mist(POSE.bate0, POSE.bate1, Math.pow((t - 9) / 6, 1.7)) : t < 28 ? POSE.bate1 : mist(POSE.bate1, GRD, suave((t - 28) / 18))];
+    B = POSE.mira.slice(); B[CN.d0] -= Math.max(0, Math.sin(t * .8)) * (f.id === 'zuleide' || f.id === 'evaristo' ? .03 : 0); return ['em', t < 8 ? mist(GRD, B, suave(t / 7)) : t > 44 && f.id !== 'evaristo' && f.id !== 'zuleide' ? mist(B, GRD, suave((t - 44) / 12)) : B];
+  }
+  return ['so', GRD];
+}
+/* onde o golpe tem que encostar no adversário: [membro, ossos, parte entre os dois, altura a mais, quanto o corpo dele tem de grossura] */
+var MIRA = { sf: ['e', 5, 5, 0, .0, .08], sF: ['d', 5, 5, 0, -.03, .08], cf: ['pd', 1, 3, .35, 0, .23], cF: ['pd', 5, 5, 0, .02, .09], asf: ['e', 1, 3, .5, 0, .17], acf: ['pd', 13, 14, .6, 0, .08], gancho: ['d', 5, 5, 0, -.03, .06], rasteira: ['pd', 13, 14, .85, 0, .07], vsoco: ['d', 5, 5, 0, .06, .13], vchute: ['pd', 3, 5, .4, 0, .15], agarra: ['ed', 3, 5, .3, 0, .13] };
+function pesoMira(p) { return p < .62 ? 0 : p < 1 ? suave((p - .62) / .38) : p < 1.9 ? 1 : p < 2.6 ? 1 - suave((p - 1.9) / .7) : 0; }
+
 /* ===== LUTADOR: escolhe a pose pela regra (3-luta.js) e transforma em ossos. Medidas em metros para uma pessoa de 1,80; os eixos são [frente, esquerda do lutador, cima] ===== */
 var FICHA = {}, PESO_DE = {}, UM = .0055; // metros por unidade da arena
 ARTE.lut.forEach(function (l, i) { l.i = i; FICHA[l.id] = l; PESO_DE[l.id] = l.mt; });
@@ -2879,47 +2986,6 @@ function preparaLutador(id, ok) {
 }
 /* solta da memória da TV quem não luta há mais tempo; fica = quem não pode sair */
 function limpaLutadores(fica) { var g = M3.g, i, F; for (i = 0; i < USO.length && USO.length > 8; i++) { F = FICHA[USO[i]]; if (fica.indexOf(USO[i]) >= 0 || !F.m) continue; g.deleteTexture(F.tx); g.deleteBuffer(F.m.v); g.deleteBuffer(F.m.i); F.m = F.tx = null; USO.splice(i--, 1); } }
-/* pose: a = quadril à frente, y = quadril para cima, t = tronco inclinado para a frente, q = giro do quadril, c = giro do peito (negativo = ombro esquerdo na frente), h = cabeça,
-   e, d = mão esquerda e direita a partir do ombro; pe, pd = pés no chão; ge, gd = pé esquerdo e direito inclinado; r = corpo caindo para trás; s = giro inteiro */
-var GRD = { a: 0, y: -.06, t: .10, q: -.62, c: -.80, h: 0, e: [.34, -.10, .05], d: [.30, .12, .02], pe: [.24, .10, 0], pd: [-.27, -.12, 0], ge: 0, gd: 0, r: 0, s: 0 };
-function ps(m) { var p = {}, k; for (k in GRD) p[k] = GRD[k]; for (k in m) p[k] = m[k]; return p; }
-function poe3(p, m) { var o = {}, k; for (k in p) o[k] = p[k]; for (k in m) o[k] = m[k]; return o; }
-var AG = ps({ y: -.40, t: .30, pe: [.30, .12, 0], pd: [-.26, -.14, 0], e: [.32, -.10, .06], d: [.28, .12, .02] }), AR = ps({ y: 0, t: .18, pe: [.18, .10, .30], pd: [-.12, -.10, .18], ge: .5, gd: .8 });
-var GO = { // cada golpe: armar e bater
-  sf: [ps({ a: -.02, c: -.40, e: [.24, -.06, .02] }), ps({ a: .10, t: .16, c: -.95, e: [.62, -.14, .02], d: [.24, .12, .02], pe: [.32, .10, 0] })],
-  sF: [ps({ a: -.10, t: .02, c: -.95, d: [.02, -.10, -.04], e: [.34, -.08, .06] }), ps({ a: .30, y: -.12, t: .26, q: .10, c: .55, d: [.66, .16, .02], e: [.16, .02, -.02], pe: [.50, .10, 0], pd: [-.24, -.12, .05], gd: .6 })],
-  cf: [ps({ a: .02, t: -.02, pd: [.12, -.10, .36], gd: .4 }), ps({ a: .10, t: -.16, q: .05, c: -.30, pd: [.88, -.06, .72], gd: -1.0, pe: [.10, .06, 0], d: [.10, -.10, -.10] })],
-  cF: [ps({ a: .02, t: .12, c: -.8, pd: [-.04, -.14, .30], gd: .8 }), ps({ a: .12, y: .0, t: -.48, q: .30, c: -.10, h: .3, pd: [.84, .02, 1.36], gd: -.7, pe: [.06, .04, 0], d: [-.10, -.24, -.18], e: [.30, .02, .02] })],
-  asf: [poe3(AG, { e: [.22, -.06, .02] }), poe3(AG, { a: .10, t: .36, c: -.95, e: [.62, -.12, -.06] })],
-  acf: [poe3(AG, { pd: [.10, -.12, .10] }), poe3(AG, { t: .06, y: -.44, pd: [.90, -.06, .06], gd: -.7, pe: [.06, .10, 0] })],
-  gancho: [poe3(AG, { y: -.42, c: -.9, d: [.10, -.02, -.30] }), ps({ a: .16, y: .02, t: -.12, q: .10, c: .55, h: -.2, d: [.34, .10, .52], e: [.18, .02, -.12], pd: [-.20, -.12, .04], gd: .7 })],
-  rasteira: [poe3(AG, { y: -.48, t: .40, pd: [-.30, -.20, .06] }), poe3(AG, { a: -.14, y: -.52, t: -.10, q: .30, c: -.2, pd: [.92, -.02, .03], gd: -.5, pe: [.02, .12, 0], e: [.30, .10, .0], d: [-.20, -.30, -.30] })],
-  vsoco: [poe3(AR, { d: [.05, -.06, .14] }), poe3(AR, { t: .42, c: .5, d: [.54, .14, -.36], e: [.10, .10, .06] })],
-  vchute: [poe3(AR, { pd: [.10, -.10, .42] }), poe3(AR, { t: -.05, q: .1, pd: [.78, -.04, .26], gd: -.3, pe: [-.02, .10, .42], ge: .6 })],
-  agarra: [ps({ c: -.2, e: [.36, -.02, .0], d: [.34, .02, .0] }), ps({ a: .22, t: .26, c: -.05, e: [.56, -.10, -.04], d: [.56, .10, -.04], pe: [.44, .10, 0] })]
-};
-var PO = {
-  anda: ps({}), defA: ps({ a: -.05, y: -.10, t: .02, h: .28, e: [.24, -.18, .16], d: [.24, .18, .18] }), defB: poe3(AG, { t: .22, h: .3, e: [.24, -.18, .16], d: [.24, .18, .18] }),
-  sobe: ps({ t: .06, y: 0, pe: [.16, .10, .22], pd: [-.16, -.10, .06], ge: .5, gd: .9, e: [.26, .10, .22], d: [.20, -.10, .18] }), dor: ps({ a: -.10, y: -.08, t: -.34, h: -.45, c: -.25, e: [.24, .14, -.22], d: [.05, -.26, -.24] }), dorB: poe3(AG, { a: -.08, t: .02, h: -.4, e: [.24, .14, -.16], d: [.05, -.26, -.16] }),
-  preso: ps({ t: -.20, h: -.35, y: 0, e: [.12, .30, .10], d: [.12, -.30, .10], pe: [.12, .12, .0], pd: [-.12, -.12, .0] }), preso2: ps({ t: -.35, h: -.5, y: 0, e: [.10, .36, .22], d: [.10, -.36, .22], pe: [.28, .14, .34], pd: [.02, -.14, .22], ge: .5, gd: .5 }),
-  cai: ps({ t: .30, h: .15, y: 0, c: -.2, q: -.2, e: [.34, .22, .10], d: [.30, -.26, .14], pe: [.34, .14, .34], pd: [.14, -.14, .22], ge: .3, gd: .4 }), chao: ps({ t: 0, h: 0, y: 0, c: -.1, q: -.1, e: [-.02, .42, -.30], d: [-.02, -.44, -.26], pe: [.03, .16, .02], pd: [.10, -.16, .14], ge: .3, gd: .4 }), levanta: poe3(AG, { y: -.46, t: .75, h: -.3, e: [.20, .10, -.50], d: [.24, -.06, -.46] }),
-  tonto: ps({ t: .08, h: .35, c: -.2, q: -.2, e: [.05, .10, -.50], d: [.05, -.10, -.50] }), arma: ps({ y: -.16, t: -.04, c: -.3, h: -.1, e: [.10, .22, -.18], d: [.10, -.22, -.18] }), mira: ps({ a: .10, t: .16, c: .35, q: -.1, d: [.60, .06, .02], e: [.06, .16, -.36], pe: [.36, .10, 0] }), joga0: ps({ a: -.10, t: -.18, c: -.95, d: [-.22, -.12, .30], e: [.40, -.02, .10] }), joga1: ps({ a: .18, t: .28, c: .45, d: [.58, .10, .0], e: [.0, .16, -.30], pe: [.42, .10, 0] }),
-  prov: ps({ y: -.02, t: -.06, c: -.15, q: -.25, h: -.12, e: [.06, .20, -.34], d: [.44, .04, .10] }), vence: ps({ y: -.01, t: -.04, c: -.95, q: -.85, h: -.1, e: [.02, .20, -.40], d: [.06, -.10, .50], pe: [.10, .13, 0], pd: [-.08, -.13, 0] }), soco: ps({ c: .1, t: .2, e: [.40, -.10, -.02], d: [.44, .10, -.02], pe: [.34, .10, 0] })
-};
-function poseDe(f, T) {
-  var st = f.st, t = f.t, s = Math.sin(T * .085 + f.i * 2), G, q, base = poe3(GRD, { y: GRD.y + s * .010, e: [.34, -.10, .05 + s * .012], d: [.30, .12, .02 - s * .010], t: .10 + s * .012 });
-  if (f.ko && st !== 'cai' && st !== 'chao') return PO.dor;
-  if (st === 'solto') { if (f.abx) return f.defe ? PO.defB : AG; if (f.anda) { var w = T * .17 * f.p.v * f.anda * f.dir, c = Math.sin(w), d = Math.cos(w); return poe3(base, { t: f.anda === f.dir ? .16 : .02, y: -.07 + Math.abs(c) * .02, pe: [.20 + d * .22, .10, Math.max(0, -c) * .13], pd: [-.20 - d * .22, -.12, Math.max(0, c) * .13], ge: Math.max(0, -c) * .4, gd: Math.max(0, c) * .4 }); } return f.defe ? PO.defA : base; }
-  if (st === 'defesa') return f.abx ? PO.defB : poe3(PO.defA, { a: -.12, t: -.08 });
-  if (st === 'pulo') return f.vy > 4 ? PO.sobe : AR;
-  if (st === 'golpe') { G = GOLPES[f.g]; q = t <= G.s * .6 ? 0 : t <= G.s + G.a + 3 ? 1 : 2; return q < 2 ? GO[f.g][q] : f.y > 0 ? AR : G.bx || f.abx ? AG : base; }
-  if (st === 'segura') return t < 14 ? PO.soco : t < 25 ? ps({ a: -.10, y: -.10, t: -.36, c: .2, e: [.24, -.06, .40], d: [.20, .06, .40] }) : ps({ a: .20, t: .46, c: .3, e: [.50, -.04, -.26], d: [.52, .06, -.24], pe: [.44, .1, 0] });
-  if (st === 'dor' || st === 'puxado') return t < 5 ? poe3(PO.dor, { t: -.44, a: -.14 }) : PO.dor; if (st === 'preso2') return t > 14 ? PO.preso2 : PO.preso; if (st === 'preso') return PO.preso;
-  if (st === 'cai') { q = limita((f.ko ? 14 : 12) - f.vy, 0, 24) / 24; return poe3(PO.cai, { r: .35 + q * 1.1 }); } if (st === 'chao') return poe3(PO.chao, { r: 1.52 }); if (st === 'levanta') return PO.levanta;
-  if (st === 'tonto' || st === 'sono') return poe3(PO.tonto, { t: .08 + Math.sin(T * .1) * .14, a: Math.sin(T * .1) * .05 }); if (st === 'prov') return poe3(PO.prov, { d: [.44, .04, .10 + Math.sin(t * .5) * .07] }); if (st === 'vence') return PO.vence;
-  if (st === 'especial') { if (LFL && LFL.i === f.i) return PO.arma; q = ESPECIAIS[f.id].po; if (q === 'joga') return t % 14 < 6 && t < 60 ? PO.joga0 : PO.joga1; return t < 7 ? PO.joga0 : PO.mira; }
-  return base;
-}
 var LFL = null;
 /* --- contas com matrizes 3x3 guardadas por linha --- */
 function mGira(a) { var c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; }
@@ -2933,19 +2999,50 @@ function transp(a) { return [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8
 function mTorce(d, a) { var c = Math.cos(a), s = Math.sin(a), t = 1 - c, x = d[0], y = d[1], z = d[2]; return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; }
 /* dois ossos até o alvo: devolve a junta e as duas rotações */
 function membro(O, a, b, S, T, polo, poloR) { var u = O[b] && O, r1 = sub(u[a + 1], u[a]), r2 = sub(u[a + 2], u[a + 1]), l1 = tam(r1), l2 = tam(r2), v = sub(T, S), D = Math.min(tam(v), (l1 + l2) * .996), x, y, n, J, F; D = Math.max(D, Math.abs(l1 - l2) + .03); v = uni(v); x = (l1 * l1 - l2 * l2 + D * D) / (2 * D); y = Math.sqrt(Math.max(0, l1 * l1 - x * x)); n = uni(som3(polo, v, -pro(polo, v))); J = som3(som3(S, v, x), n, y); F = som3(S, v, D); return { J: J, F: F, k: D / (l1 + l2), R1: mm(eixos(sub(J, S), polo), transp(eixos(r1, poloR))), R2: mm(eixos(sub(F, J), polo), transp(eixos(r2, poloR))), d2: uni(sub(F, J)) }; }
-function solta1(p) { return [p.a, p.y, p.t, p.q, p.c, p.h, p.e[0], p.e[1], p.e[2], p.d[0], p.d[1], p.d[2], p.pe[0], p.pe[1], p.pe[2], p.pd[0], p.pd[1], p.pd[2], p.ge, p.gd, p.r]; }
-/* calcula os 18 ossos em V.B (3 linhas por osso) */
-function ossos(F, f, V, T, dt, X, Y, Z) {
-  var m = F.m, O = m.o, P = solta1(poseDe(f, T)), c = V.p, i, k, e = m.alt / 1.8; if (!c) c = V.p = P.slice(); k = f.st === 'golpe' ? f.g === 'sf' || f.g === 'asf' ? .62 : .46 : f.st === 'dor' || f.st === 'defesa' ? .5 : f.st === 'segura' ? .34 : f.st === 'especial' ? .32 : f.st === 'chao' || f.st === 'cai' ? .24 : f.st === 'vence' ? .08 : .26; k = 1 - Math.pow(1 - k, dt); for (i = 0; i < 21; i++) c[i] += (P[i] - c[i]) * k;
-  var H = [], R = [], q = c[3], pc = c[4], t = c[2]; function pe(n, j) { return [c[j] * e, c[j + 1] * e, c[j + 2] * e + O[n][2]]; } var fe = pe(14, 12), fd = pe(17, 15);
-  R[0] = mm(mTomba(t * .12), mGira(q)); H[0] = [c[0] * e, 0, O[0][2] + c[1] * e]; // o quadril desce até os pés do chão alcançarem
-  [[12, fe], [15, fd]].forEach(function (p) { var h = som3(H[0], mv(R[0], sub(O[p[0]], O[0])), 1), L = (tam(sub(O[p[0] + 1], O[p[0]])) + tam(sub(O[p[0] + 2], O[p[0] + 1]))) * .985, dx = h[0] - p[1][0], dy = h[1] - p[1][1], mx; if (p[1][2] > O[p[0] + 2][2] + .03) return; mx = p[1][2] + Math.sqrt(Math.max(.02, L * L - dx * dx - dy * dy)); if (h[2] > mx) H[0][2] -= h[2] - mx; });
-  function segue(i, p, r) { H[i] = som3(H[p], mv(R[p], sub(O[i], O[p])), 1); R[i] = r; } segue(1, 0, mm(mTomba(t * .4), mGira(q + (pc - q) * .3))); segue(2, 1, mm(mTomba(t * .75), mGira(q + (pc - q) * .65))); segue(3, 2, mm(mTomba(t), mGira(pc))); segue(4, 3, mm(mTomba(t * .5 + c[5] * .4), mGira(pc * .5 - .15))); segue(5, 4, mm(mTomba(c[5] + t * .15), mGira(-.45)));
-  [[6, 6, 1], [9, 9, -1]].forEach(function (b) { var n = b[0], S = som3(H[3], mv(R[3], sub(O[n], O[3])), 1), A = membro(O, n, n + 2, S, som3(S, [c[b[1]], c[b[1] + 1], c[b[1] + 2]], e), [-.35, b[2] * .55, -1], [-1, 0, 0]), w = limita((A.k - .8) * 5, 0, 1) * -b[2] * 1.5; H[n] = S; R[n] = A.R1; H[n + 1] = A.J; R[n + 1] = mm(mTorce(A.d2, w * .5), A.R2); H[n + 2] = A.F; R[n + 2] = mm(mTorce(A.d2, w), A.R2); });
-  [[12, fe, 18, -.20], [15, fd, 19, -.75]].forEach(function (b) { var n = b[0], S = som3(H[0], mv(R[0], sub(O[n], O[0])), 1), ch = limita((b[1][2] - .3) * 2, 0, 1), A = membro(O, n, n + 2, S, b[1], [1, b[3] * .45 * (1 - ch * .5), .12], [1, 0, 0]); H[n] = S; R[n] = A.R1; H[n + 1] = A.J; R[n + 1] = A.R2; H[n + 2] = A.F; R[n + 2] = mm(mGira(b[3] * (1 - ch * .7)), mTomba(c[b[2]])); });
-  var r = c[20], G = mTomba(-r), a = Math.min(1, Math.abs(r) / 1.5), dx = a * .85 * e, dz = a * .12 * e, B = V.B || (V.B = new Float32Array(216)), h, M, d = f.dir; if (f.st === 'cai') dz += 0; V.pts = {};
-  for (i = 0; i < 18; i++) { M = r ? mm(G, R[i]) : R[i]; h = r ? mv(G, H[i]) : H[i]; h = sub(h, mv(M, O[i])); k = i * 12; B[k] = M[0] * d; B[k + 1] = M[1] * d; B[k + 2] = M[2] * d; B[k + 3] = X + (h[0] + dx) * d; B[k + 4] = M[3]; B[k + 5] = M[4]; B[k + 6] = M[5]; B[k + 7] = Y + h[1]; B[k + 8] = M[6]; B[k + 9] = M[7]; B[k + 10] = M[8]; B[k + 11] = Z + h[2] + dz; }
-  V.cab = (r ? mv(G, H[5]) : H[5])[2] + Z + .24 * e; return B;
+/* guarda a pose de agora e apaga aos poucos a diferença para a anterior: o golpe sai na hora certa e nada pula de lugar */
+function poseAgora(f, V, T, dt, t, par) {
+  var m = movimento(f, t, T, V), n = m[0], p = m[1], i, k, c = V.p, o = V.off, cruza; if (!c) { c = V.p = p.slice(); o = V.off = []; for (i = 0; i < NCN; i++) o[i] = 0; V.nome = n; V.ut = t; }
+  if (n !== V.nome || (n.charAt(0) === 'g' || n.charAt(0) === 'd') && t < V.ut - .5) { for (i = 0; i < NCN; i++) o[i] = c[i] - p[i]; k = o[CN.s]; o[CN.s] = k - Math.round(k / 6.2832) * 6.2832; V.nome = n; } V.ut = t;
+  cruza = n.charAt(0) === 'g' ? .60 : n.charAt(0) === 'd' || n === 'ca' ? .58 : n === 'ed' || n === 'eb' ? .55 : n === 'so' ? .80 : n === 've' || n === 'pr' || n === 'tonto' || n === 'sono' ? .88 : .72;
+  k = Math.pow(cruza, par ? dt * .45 : dt); for (i = 0; i < NCN; i++) { o[i] *= k; c[i] = p[i] + o[i]; } return c;
+}
+/* andar: o ciclo das pernas segue o quanto o corpo andou de verdade */
+function andaPernas(f, V, dt, X, e) {
+  var d = V.ox === undefined ? 0 : (X - V.ox) * f.dir; V.ox = X; if (Math.abs(d) > .4) d = 0; var S = f.st === 'especial' ? 1.05 : .52; V.fa = (V.fa || 0) + d / (S * e); V.fa -= Math.floor(V.fa); var am = f.st === 'solto' && f.anda ? 1 : 0; V.am = (V.am || 0) + (am - (V.am || 0)) * (1 - Math.pow(.72, dt)); if (d) V.fr = d > 0 ? 1 : -1;
+  if (V.noar && f.y <= 0 && (f.st === 'solto' || f.st === 'golpe')) V.pousa = 6; V.noar = f.y > 0; if (V.pousa > 0) V.pousa = Math.max(0, V.pousa - dt * .75);
+}
+function mRola(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }
+/* pé apoiado na ponta: levantar o calcanhar sobe o tornozelo em vez de enfiar os dedos no chão */
+function peNoChao(p, g, h, e) { if (g <= 0 || p[2] - h > .10) return p; var L = .15 * e, c = Math.cos(g), s = Math.sin(g), k = 1 - limita((p[2] - h) / .10, 0, 1); return [p[0] + (L - L * c + h * s - h * 0) * k, p[1], p[2] + (L * s + h * (c - 1)) * k]; }
+/* calcula os 18 ossos em V.B (3 linhas por osso). alvo = desenho do adversário, para o golpe encostar nele */
+function ossos(F, f, V, T, dt, X, Y, Z, t, par, alvo) {
+  var m = F.m, O = m.o, i, k, e = m.alt / 1.8; andaPernas(f, V, dt, X, e); var c = poseAgora(f, V, T, dt, t === undefined ? f.t : t, par), H = [], R = [], q = c[CN.q], pc = c[CN.c], tt = c[CN.t], tl = c[CN.tl], ge = c[CN.ge], gd = c[CN.gd];
+  function pe(n, j) { return [c[j] * e, c[j + 1] * e, c[j + 2] * e + O[n][2]]; } var fe = peNoChao(pe(14, CN.pe0), ge, O[14][2], e), fd = peNoChao(pe(17, CN.pd0), gd, O[17][2], e);
+  function gira3(a, b, g) { return mm(mRola(b), mm(mTomba(a), mGira(g))); }
+  R[0] = gira3(tt * .12, tl * .25, q); H[0] = [c[CN.a] * e, 0, O[0][2] + c[CN.y] * e]; // o quadril desce até os pés do chão alcançarem
+  function desce() { [[12, fe], [15, fd]].forEach(function (p) { var h = som3(H[0], mv(R[0], sub(O[p[0]], O[0])), 1), L = (tam(sub(O[p[0] + 1], O[p[0]])) + tam(sub(O[p[0] + 2], O[p[0] + 1]))) * .985, dx = h[0] - p[1][0], dy = h[1] - p[1][1], mx; if (p[1][2] > O[p[0] + 2][2] + .16 * e) return; mx = p[1][2] + Math.sqrt(Math.max(.02, L * L - dx * dx - dy * dy)); if (h[2] > mx) H[0][2] -= h[2] - mx; }); } desce();
+  function segue(i, p, r) { H[i] = som3(H[p], mv(R[p], sub(O[i], O[p])), 1); R[i] = r; }
+  function tronco() { segue(1, 0, gira3(tt * .4, tl * .5, q + (pc - q) * .3)); segue(2, 1, gira3(tt * .75, tl * .8, q + (pc - q) * .65)); segue(3, 2, gira3(tt, tl, pc)); segue(4, 3, gira3(tt * .5 + c[CN.h] * .4, tl * .6, pc * .5 - .15 + c[CN.hy] * .4)); segue(5, 4, gira3(c[CN.h] + tt * .15, tl * .3, -.40 + c[CN.hy])); } tronco();
+  function ombro(n) { return som3(H[3], mv(R[3], sub(O[n], O[3])), 1); }
+  var me = som3(ombro(6), [c[CN.e0], c[CN.e1], c[CN.e2]], e), md = som3(ombro(9), [c[CN.d0], c[CN.d1], c[CN.d2]], e), MR = null, w = 0, A, J, Q, D;
+  /* a mão ou o pé procura o corpo do adversário na hora do contato */
+  if (f.st === 'golpe' && f.y <= 0 || f.st === 'golpe' && GOLPES[f.g].ar) { MR = MIRA[f.g]; w = pesoMira(faseGolpe(GOLPES[f.g], t === undefined ? f.t : t)); } else if (f.st === 'segura' && f.t < 26) { MR = MIRA.agarra; w = 1; }
+  if (MR && w > 0 && alvo && alvo.J && (f.st === 'segura' || Math.abs(alvo.J[0][0] - X) < (GOLPES[f.g].al + CORPO + 12) * UM)) {
+    J = alvo.J; Q = V.mira; { D = som3([J[MR[1]][0] * (1 - MR[3]), J[MR[1]][1] * (1 - MR[3]), J[MR[1]][2] * (1 - MR[3])], J[MR[2]], MR[3]); D = [(D[0] - X) * f.dir - MR[5] * e, D[1] - Y, D[2] - Z + MR[4]]; Q = V.mira = par && Q ? som3(Q, sub(D, Q), .3) : D; }
+    var perna = MR[0] === 'pd', b0 = perna ? fd : MR[0] === 'd' ? md : me, base = perna ? som3(H[0], mv(R[0], sub(O[15], O[0])), 1) : ombro(MR[0] === 'd' ? 9 : 6), n0 = perna ? 15 : 9, al = (tam(sub(O[n0 + 1], O[n0])) + tam(sub(O[n0 + 2], O[n0 + 1]))) * .985 + (perna ? .05 : .07) * e, dz = limita(Q[2] - b0[2], -.45, .45), dy = limita(Q[1] - b0[1], -.30, .30), falta, ax;
+    if (Q[0] > -.25 && Q[0] < b0[0] + .55 * e) { Q = [Q[0], b0[1] + dy, b0[2] + dz]; ax = Math.sqrt(Math.max(.01, al * al - (Q[2] - base[2]) * (Q[2] - base[2]) - (Q[1] - base[1]) * (Q[1] - base[1]))); falta = Q[0] - base[0] - ax; if (falta < 0) falta = Math.min(0, falta + ax * (perna ? .10 : .07)); /* perto demais: o corpo entra menos, para o braço bater esticado */ falta = limita(falta, (perna ? -.26 : -.52) * e, .26 * e) * w;
+      if (Math.abs(falta) > .002) { H[0][0] += falta; fe = [fe[0] + falta * (perna ? 1 : .8), fe[1], fe[2]]; desce(); tronco(); }
+      Q = [Q[0] - (perna ? .05 : .07) * e, Q[1], Q[2]]; if (perna) fd = som3(fd, sub(Q, fd), w); else { if (MR[0] !== 'd') me = som3(me, sub(MR[0] === 'ed' ? [Q[0], Q[1] + .11, Q[2]] : Q, me), w); if (MR[0] !== 'e') md = som3(md, sub(MR[0] === 'ed' ? [Q[0], Q[1] - .11, Q[2]] : Q, md), w); } }
+  } else V.mira = null;
+  [[6, me, 1, c[CN.ce]], [9, md, -1, c[CN.cd]]].forEach(function (b) { var n = b[0], S = ombro(n), L = b[3], A = membro(O, n, n + 2, S, b[1], [-.35 + .15 * L, b[2] * (.55 + .75 * L), -1 + 1.0 * L], [-1, 0, 0]), w = limita((A.k - .8) * 5, 0, 1) * -b[2] * 1.5; H[n] = S; R[n] = A.R1; H[n + 1] = A.J; R[n + 1] = mm(mTorce(A.d2, w * .5), A.R2); H[n + 2] = A.F; R[n + 2] = mm(mTorce(A.d2, w), A.R2); });
+  [[12, fe, ge, c[CN.ye], c[CN.je], 1], [15, fd, gd, c[CN.yd], c[CN.jd], -1]].forEach(function (b) { var n = b[0], S = som3(H[0], mv(R[0], sub(O[n], O[0])), 1), ch = limita((b[1][2] - .3) * 2, 0, 1), ya = b[3] * (1 - ch * .7), A = membro(O, n, n + 2, S, b[1], [1 - .6 * b[4], ya * .45 + b[5] * b[4], .12 + .25 * b[4]], [1, 0, 0]); H[n] = S; R[n] = A.R1; H[n + 1] = A.J; R[n + 1] = A.R2; H[n + 2] = A.F; R[n + 2] = mm(mGira(ya), mTomba(b[2])); });
+  /* corpo que deita gira em volta do quadril, e no chão encosta sem afundar */
+  var r = c[CN.r], s = c[CN.s], G = mTomba(-r), a = suave(Math.abs(r) / 1.5), B = V.B || (V.B = new Float32Array(216)), h, M, d = f.dir, ph = [H[0][0], 0, H[0][2]], P = [], mn = 9, rz = 0, gr; if (s) G = mm(G, mGira(s)); gr = Math.abs(r) > .004 || Math.abs(s) > .004;
+  for (i = 0; i < 18; i++) { if (gr) { h = mv(G, sub(H[i], ph)); P[i] = [h[0] + ph[0] * (1 - a), h[1], h[2] + ph[2] - a * (ph[2] - .16 * e)]; R[i] = mm(G, R[i]); } else P[i] = H[i]; k = P[i][2] - (i === 5 ? -.02 : i < 4 ? .13 : i === 14 || i === 17 ? .06 : .05) * e; if (k < mn) mn = k; }
+  if (Math.abs(r) > .02) { rz = -mn; if (Z > 0) rz = Math.max(0, rz - Z); else if (rz < 0 && f.st !== 'chao' && f.st !== 'levanta') rz = 0; }
+  V.J = [];
+  for (i = 0; i < 18; i++) { M = R[i]; V.J[i] = [X + P[i][0] * d, Y + P[i][1], Z + P[i][2] + rz]; h = sub(P[i], mv(M, O[i])); k = i * 12; B[k] = M[0] * d; B[k + 1] = M[1] * d; B[k + 2] = M[2] * d; B[k + 3] = X + h[0] * d; B[k + 4] = M[3]; B[k + 5] = M[4]; B[k + 6] = M[5]; B[k + 7] = Y + h[1]; B[k + 8] = M[6]; B[k + 9] = M[7]; B[k + 10] = M[8]; B[k + 11] = Z + h[2] + rz; }
+  V.cab = V.J[5][2] + .24 * e; return B;
 }
 
 /* ===== PALCO: câmera, cenário, sombras, efeitos e a ordem de desenho. As contas da luta são em unidades da arena; aqui viram metros (UM) ===== */
@@ -2969,10 +3066,10 @@ function fx(o) { o.t = 0; if (PL.fx.length > 40) PL.fx.shift(); PL.fx.push(o); }
 /* transforma o que a regra contou em desenho e som */
 function palcoEventos(L, mudo) {
   L.ev.forEach(function (e) {
-    var s = '', f = L.f[e.i]; if (e.k === 'bate') { s = e.f === 2 || e.esp ? 'bate2' : 'bate1'; fx({ k: 'luz', x: e.x, y: e.y, d: e.f === 2 ? 11 : 8, g: e.f === 2 ? 1.25 : .8 }); fx({ k: 'suor', x: e.x, y: e.y, d: 20, n: e.f === 2 ? 9 : 5, dir: -L.f[e.i].dir }); PL.V[e.i].luz = 5; if (e.f === 2) PL.tremor = Math.max(PL.tremor, 6); }
-    else if (e.k === 'defende') { s = 'defende'; fx({ k: 'luz', x: e.x, y: e.y, d: 7, g: .5, c: [.55, .75, 1] }); } else if (e.k === 'ko') { s = 'ko'; PL.tremor = 13; } else if (e.k === 'pisa') { s = 'pisa' + e.f; fx({ k: 'po', x: e.x, y: 0, d: 26, n: e.f }); if (e.f === 2) PL.tremor = Math.max(PL.tremor, 5); }
+    var s = '', f = L.f[e.i], de = (e.k === 'bate' || e.k === 'defende') && !e.esp && L.f[e.de].st === 'golpe' ? { v: PL.V[e.de], n: { e: 8, d: 11, pd: 17, ed: 11 }[MIRA[L.f[e.de].g][0]] } : null; if (e.k === 'bate') { s = e.f === 2 || e.esp ? 'bate2' : 'bate1'; fx({ k: 'luz', x: e.x, y: e.y, d: e.f === 2 ? 11 : 8, g: e.f === 2 ? 1.25 : .8, de: de }); fx({ k: 'suor', x: e.x, y: e.y, d: 20, n: e.f === 2 ? 9 : 5, dir: -L.f[e.i].dir, de: de }); PL.V[e.i].luz = 5; if (e.f === 2) PL.tremor = Math.max(PL.tremor, 6); }
+    else if (e.k === 'defende') { s = 'defende'; fx({ k: 'luz', x: e.x, y: e.y, d: 7, g: .5, c: [.55, .75, 1], de: de }); } else if (e.k === 'ko') { s = 'ko'; PL.tremor = 13; } else if (e.k === 'pisa') { s = 'pisa' + e.f; fx({ k: 'po', x: e.x, y: 0, d: 26, n: e.f }); if (e.f === 2) PL.tremor = Math.max(PL.tremor, 5); }
     else if (e.k === 'vento0') s = 'vento' + e.f; else if (e.k === 'vento' || e.k === 'suga') s = 'vento'; else if (e.k === 'onda') { s = 'onda'; fx({ k: 'onda', x: e.x, y: e.y, d: 24 }); } else if (e.k === 'boom') { s = 'boom'; PL.tremor = 12; fx({ k: 'luz', x: e.x, y: e.y, d: 14, g: 2 }); fx({ k: 'onda', x: e.x, y: e.y, d: 22 }); }
-    else if (e.k === 'fumaca') { s = 'fumaca'; fx({ k: 'po', x: e.x, y: e.y, d: 26, n: 3 }); } else if (e.k === 'quebra') { s = 'quebra'; fx({ k: 'po', x: e.x, y: e.y, d: 18, n: 1 }); } else if (e.k === 'escapa') { s = 'escapa'; fx({ k: 'luz', x: e.x, y: e.y, d: 8, g: .6 }); } else if (e.k === 'juros' || e.k === 'tique' || e.k === 'cheia' || e.k === 'especial' || e.k === 'pulo' || e.k === 'agarra' || e.k === 'round' || e.k === 'lutem' || e.k === 'prov') s = e.k; void f;
+    else if (e.k === 'fumaca') { s = 'fumaca'; fx({ k: 'po', x: e.x, y: e.y, d: 26, n: 3 }); } else if (e.k === 'quebra') { s = 'quebra'; fx({ k: 'po', x: e.x, y: e.y, d: 18, n: 1 }); } else if (e.k === 'joelho') { s = 'bate1'; fx({ k: 'luz', x: e.x, y: e.y, d: 8, g: .8 }); fx({ k: 'suor', x: e.x, y: e.y, d: 18, n: 4, dir: -f.dir }); PL.V[e.i].luz = 4; PL.tremor = Math.max(PL.tremor, 3); } else if (e.k === 'escapa') { s = 'escapa'; fx({ k: 'luz', x: e.x, y: e.y, d: 8, g: .6 }); } else if (e.k === 'juros' || e.k === 'tique' || e.k === 'cheia' || e.k === 'especial' || e.k === 'pulo' || e.k === 'agarra' || e.k === 'round' || e.k === 'lutem' || e.k === 'prov') s = e.k; void f;
     if (s && !mudo) somToca(s);
   });
 }
@@ -2982,23 +3079,30 @@ function camera3(x, z, tx, ty) { var g = M3.g, d = CAMP.d * z; M3.olho = [x + tx
 function cenarioDes() { var g = M3.g, C = PL.C; if (!C) return; desFoto(C.m.fundo, C.t.fundo); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); if (C.m.meio) desFoto(C.m.meio, C.t.meio); if (C.m.perto) desFoto(C.m.perto, C.t.perto); }
 function palcoVazio() { if (!M3.g || !PL.C) return; camera3(0, 1, 0, 0); cenarioDes(); }
 function mx(x) { return (x - LARG / 2) * UM; }
-function palcoDesenha(L, dt) {
+/* rastro do punho ou do pé enquanto o golpe acelera */
+function rastro(f, V, Q, t, par) {
+  var n = f.st === 'golpe' && GOLPES[f.g].f === 2 ? MIRA[f.g][0] === 'pd' ? 17 : 11 : 0, p = n ? faseGolpe(GOLPES[f.g], t) : 9, R = V.ra || (V.ra = []), i, a, b, k, w, dx, dz, l, u = FXUV.mole, um = (u[0] + u[2]) / 2; if (n && p > .6 && p < 1.9) { if (!par) { a = V.J[n]; R.unshift([a[0], a[1], a[2]]); if (R.length > 7) R.pop(); } } else if (R.length && !par) R.length = Math.max(0, R.length - 3);
+  for (i = 0; i + 1 < R.length; i++) { a = R[i]; b = R[i + 1]; dx = a[0] - b[0]; dz = a[2] - b[2]; l = Math.sqrt(dx * dx + dz * dz); if (l < .012) continue; k = 1 - i / R.length; w = .075 * k; dx = dx / l * w; dz = dz / l * w; var v = .30 * k, v2 = .30 * (1 - (i + 1) / R.length), y = Math.min(a[1], b[1]) + .02; [[a[0] - dz, a[2] + dx, u[1], v], [a[0] + dz, a[2] - dx, u[3], v], [b[0] + dz, b[2] - dx, u[3], v2], [a[0] - dz, a[2] + dx, u[1], v], [b[0] + dz, b[2] - dx, u[3], v2], [b[0] - dz, b[2] + dx, u[1], v2]].forEach(function (q) { Q.push(q[0], y, q[1], um, q[2], q[3], q[3] * .95, q[3] * .85, q[3]); }); }
+}
+/* fr = fração entre o passo anterior e este (1 = este) */
+function palcoDesenha(L, dt, fr) {
   var g = M3.g, z = L.vista / 1280, T = PL.T += dt, tx = 0, ty = 0, S = [], F = [], i; if (!g) return; if (PL.tremor > .4) { tx = Math.sin(T * 2.3) * PL.tremor * .004; ty = Math.cos(T * 3.1) * PL.tremor * .003; PL.tremor *= Math.pow(.86, dt); } LFL = L.flash;
   camera3(mx(L.cam), z, tx, ty); var par = L.para > 0, nf = [0, 0];
-  L.f.forEach(function (f) { var F1 = FICHA[f.id], V = PL.V[f.i]; V.y = nf[f.lado]++ * .42; if (f.some || !F1.m) return; ossos(F1, f, V, T, par || L.flash && L.flash.i !== f.i ? 0 : dt, mx(f.x), V.y, Math.max(0, f.y) * UM); });
+  L.f.forEach(function (f) { var F1 = FICHA[f.id], V = PL.V[f.i]; V.y = nf[f.lado]++ * .42; if (f.some || !F1.m) return; var k = fr === undefined || par || L.flash ? 1 : fr, x = f.px === undefined ? f.x : f.px + (f.x - f.px) * k, y = f.py === undefined ? f.y : f.py + (f.y - f.py) * k, A = f.st === 'segura' || f.st === 'preso2' ? PL.V[f.quem] : PL.V[f.mira]; if (Math.abs(f.x - f.px) > 120) x = f.x; if (par && (f.st === 'dor' || f.st === 'cai' || f.st === 'defesa') && f.t < 2) x += (Math.floor(T) % 2 ? 1 : -1) * Math.min(L.para, 8) * (f.st === 'defesa' ? .35 : .8); V.xd = x; ossos(F1, f, V, T, L.flash && L.flash.i !== f.i ? 0 : dt, mx(x), V.y, Math.max(0, y) * UM, Math.max(0, f.t - 1 + k), par, A); });
   /* corpos primeiro: o que eles tapam do cenário não é pintado duas vezes */
-  g.enable(g.CULL_FACE); L.f.forEach(function (f) { var F1 = FICHA[f.id], V = PL.V[f.i], k = V.luz > 0 ? V.luz / 5 : 0, es = L.flash && L.flash.i !== f.i ? .42 : 1, pi = f.inv > 0 && Math.floor(T / 3) % 2 ? .16 : 0, q = f.st === 'tonto' || f.st === 'sono' ? .08 : 0; if (V.luz > 0) V.luz -= par ? 0 : dt; if (f.some || !F1.m) return; g.frontFace(f.dir > 0 ? g.CCW : g.CW); desCorpo(F1.m, F1.tx, V.B, [k * .5 + pi, k * .28 + pi, k * .16 + pi + q, es]); }); g.disable(g.CULL_FACE);
+  g.enable(g.CULL_FACE); L.f.forEach(function (f) { var F1 = FICHA[f.id], V = PL.V[f.i], k = V.luz > 0 ? V.luz / 5 : 0, es = L.flash && L.flash.i !== f.i ? .42 : 1, pi = f.inv > 0 && Math.floor(T / 3) % 2 ? .16 : 0, q = f.st === 'tonto' || f.st === 'sono' ? .08 : 0; if (V.luz > 0) V.luz -= dt; if (f.some || !F1.m) return; g.frontFace(f.dir > 0 ? g.CCW : g.CW); desCorpo(F1.m, F1.tx, V.B, [k * .26 + pi, k * .15 + pi, k * .09 + pi + q, es]); }); g.disable(g.CULL_FACE);
   cenarioDes(); if (L.flash) { quad(S, M3.olho[0], 1.2, 2, 14, 8, FXUV.cheio, .02, .02, .04, Math.min(1, (44 - L.flash.t) / 6, L.flash.t / 5) * .62); desSolto(S, M3.tx.fx); S = []; }
   /* sombras no chão: a do corpo, recortada pelo sol, e uma mancha embaixo dos pés */
-  L.f.forEach(function (f) { if (f.some) return; var k = Math.max(.25, 1 - f.y / 420), w = (f.st === 'chao' ? .85 : .42) * (1.3 - k * .3); noChao(S, mx(f.x), PL.V[f.i].y, w, w * .55, .55 * k); }); L.coisas.forEach(function (c) { noChao(S, mx(c.x) + (VOA[c.img] && VOA[c.img].pula || c.chuva ? 0 : c.y * UM * M3.luz.o[0] * (c.cai ? .25 : 1)), 0, c.w * UM * 1.4, c.w * UM * .7, .5 * limita(1.2 - c.y / 700, .15, 1)); }); desSolto(S, M3.tx.fx); S = [];
+  L.f.forEach(function (f) { if (f.some) return; var k = Math.max(.25, 1 - f.y / 420), w = (f.st === 'chao' ? .85 : .42) * (1.3 - k * .3); noChao(S, mx(PL.V[f.i].xd === undefined ? f.x : PL.V[f.i].xd), PL.V[f.i].y, w, w * .55, .55 * k); }); L.coisas.forEach(function (c) { noChao(S, mx(c.x) + (VOA[c.img] && VOA[c.img].pula || c.chuva ? 0 : c.y * UM * M3.luz.o[0] * (c.cai ? .25 : 1)), 0, c.w * UM * 1.4, c.w * UM * .7, .5 * limita(1.2 - c.y / 700, .15, 1)); }); desSolto(S, M3.tx.fx); S = [];
   if (M3.est) { g.enable(g.STENCIL_TEST); g.stencilFunc(g.EQUAL, 0, 255); g.stencilOp(g.KEEP, g.KEEP, g.INCR); L.f.forEach(function (f) { if (!f.some && FICHA[f.id].m) desSombra(FICHA[f.id].m, PL.V[f.i].B, M3.luz.o[2]); }); g.disable(g.STENCIL_TEST); }
+  L.f.forEach(function (f) { if (!f.some && PL.V[f.i].J) rastro(f, PL.V[f.i], S, f.t, par); }); desSolto(S, M3.tx.fx); S = [];
   g.disable(g.DEPTH_TEST); L.coisas.forEach(function (c) { coisaDes(c, T); });
-  PL.fx = PL.fx.filter(function (f) { f.t += dt; if (f.t >= f.d) return false; var x = mx(f.x), y = f.y * UM, k = f.t / f.d, a, r, c = f.c || [1, .82, .45];
+  PL.fx = PL.fx.filter(function (f) { if (f.de) { if (f.de.v.J) { var o = f.de.v.J[f.de.n]; f.x = o[0] / UM + LARG / 2; f.y = o[2] / UM; } f.de = null; } f.t += dt * (par ? .6 : 1); if (f.t >= f.d) return false; var x = mx(f.x), y = f.y * UM, k = f.t / f.d, a, r, c = f.c || [1, .82, .45];
     if (f.k === 'luz') { r = (.22 + k * .38) * f.g; a = 1 - k; quad(F, x, -.4, y, r, r, FXUV.luz, c[0], c[1], c[2], a, f.x); quad(F, x, -.4, y, r * .5, r * .5, FXUV.mole, 1, .97, .88, a); }
     else if (f.k === 'suor') for (i = 0; i < f.n; i++) { a = i * 2.4 + f.x; r = (.10 + (i % 4) * .05) * (1 + k * 2.4); quad(F, x + (Math.cos(a) * .7 + f.dir * .5) * r, -.35, y + Math.sin(a) * r + .1 * k - .55 * k * k, .016, .016, FXUV.mole, .92, .96, 1, .85 * (1 - k)); }
     else if (f.k === 'po') for (i = 0; i < 3 + f.n * 2; i++) { a = (i - (2 + f.n * 2) / 2) * .11 * (1 + k * 2); r = (.10 + k * .16) * (f.n > 1 ? 1.4 : 1); quad(F, x + a, -.25, y + .06 + k * .12, r, r * .8, FXUV.fumo, .62, .56, .50, .55 * (1 - k), i); }
     else if (f.k === 'onda') { r = .2 + k * 1.3; quad(F, x, -.3, y, r, r, FXUV.anel, 1, .9, .6, .8 * (1 - k)); } return true; }); desSolto(F, M3.tx.fx);
-  if (!L.flash) L.f.forEach(function (f) { var n = PL.nomes[f.i], Q = []; if (!n || f.ko || L.fase === 'fim' || !PL.V[f.i].cab) return; quad(Q, mx(f.x), -.3, Math.min(2.5, PL.V[f.i].cab + .13), .30 * z, .075 * z, [0, 0, 1, 1], 1, 1, 1, 1); desSolto(Q, seta(n[0], n[1])); });
+  if (!L.flash) L.f.forEach(function (f) { var n = PL.nomes[f.i], Q = []; if (!n || f.ko || L.fase === 'fim' || !PL.V[f.i].cab) return; quad(Q, mx(PL.V[f.i].xd === undefined ? f.x : PL.V[f.i].xd), -.3, Math.min(2.5, PL.V[f.i].cab + .13), .30 * z, .075 * z, [0, 0, 1, 1], 1, 1, 1, 1); desSolto(Q, seta(n[0], n[1])); });
   g.enable(g.DEPTH_TEST);
 }
 /* antes de cada luta: desenha a cena em 540 e 1080 linhas, espera a placa e escolhe quantas linhas cabem */
@@ -3122,7 +3226,7 @@ function jogoInicia() {
     aoMudar: function (ok, sem) { J.net = ok; J.sem = sem; qrMostra(); },
     lugar: function (id, nome) { var i, g; for (i = 0; i < 4; i++) { g = J.gente[i]; if (g && !g.tec && !J.sala.vivo(i) && g.nome.toLowerCase() === nome.toLowerCase()) return i; } for (i = 0; i < 4; i++) if (!J.gente[i]) return i; return -1; },
     entra: function (s, n) { J.ent[s].q = -1; J.ent[s].b = 0; n = n || 'Jogador ' + (s + 1); if (J.gente[s]) { J.gente[s].nome = n; } else { J.gente[s] = { nome: n, lado: ladoVago() }; J.fila.push(s); somToca('entra'); if (J.fase === 'abre') abreSala(); } if (J.fase === 'sala') salaPinta(); },
-    sai: function (s) { J.gente[s] = null; J.fila = J.fila.filter(function (x) { return x !== s; }); if (J.fase === 'sala') salaPinta(); },
+    sai: function (s) { J.gente[s] = null; J.fila = J.fila.filter(function (x) { return x !== s; }); if (J.fase === 'sala') salaPinta(); else if ((J.fase === 'esco' || J.fase === 'cena') && !gentes().length) abreSala(); },
     comando: comando, pedido: function () {}, estado: estadoCel });
   $('b-abre').onclick = abreSala; document.addEventListener('keydown', tecla); document.addEventListener('keyup', tecla); document.addEventListener('click', somLiga); demonstra(); J.ant = 0; requestAnimationFrame(quadro);
   if (window.VITRINE && VITRINE.sala) abreSala();
@@ -3170,7 +3274,7 @@ function qrMostra() {
 /* --- escolha dos lutadores: um cursor para cada um, como nos fliperamas --- */
 function escolha(volta) {
   var A = [], n = J.op.dois ? 2 : 1, lado, i, L, us = gentes(); J.fase = 'esco'; J.pau = false; J.L = null; BAT.on = false; if (!us.length) { abreSala(); return; } J.trava = Date.now() + 250; palcoVazio();
-  if (volta && J.A) { J.A.forEach(function (a) { a.ok = false; }); J.A.forEach(function (a) { a.dono = a.s >= 0 ? a.s : -1; }); J.A.forEach(function (a) { if (!J.gente[a.s]) a.s = -1; }); }
+  if (volta && J.A) { J.A.forEach(function (a) { a.ok = false; if (!J.gente[a.s]) a.s = -1; a.dono = a.s >= 0 ? a.s : -1; }); }
   else {
     if (n === 1) { L = J.fila.slice(0, 2); [0, 1].forEach(function (l) { A.push({ lado: l, s: L[l] === undefined ? -1 : L[l] }); }); }
     else for (lado = 0; lado < 2; lado++) { L = us.filter(function (s) { return J.gente[s].lado === lado; }); for (i = 0; i < n; i++) A.push({ lado: lado, s: L[i] === undefined ? -1 : L[i] }); }
@@ -3192,6 +3296,12 @@ function menuEscolha(s, dx, dy, ok, v) {
   if (v) { a = J.A.filter(function (q) { return q.dono === s && q.ok; }).pop(); if (a) { a.ok = false; J.A.forEach(function (q) { if (q.s < 0 && q !== a && !q.ok) q.dono = -1; }); somToca('nao'); donoCpu2(a); escolhaPinta(); } else if (!J.A.some(function (q) { return q.ok; })) abreSala(); return; }
   if (!a) return; if (dx || dy) { var c = a.cur % COL, l = Math.floor(a.cur / COL); c = (c + dx + COL) % COL; l = (l + dy + LIN) % LIN; a.cur = Math.min(NL, l * COL + c); if (dx > 0 && l * COL + c > NL) a.cur = l * COL; somToca('anda'); escolhaPinta(); return; }
   if (ok) { a.ok = true; a.id = a.cur < NL ? IDS[a.cur] : IDS[Math.floor(Math.random() * NL)]; if (a.s >= 0) J.ult[a.s] = a.cur; somToca('escolhe'); toque(a.dono, 1); preparaLutador(a.id); donoCpu(); escolhaPinta(); if (J.A.every(function (q) { return q.ok; })) { J.trava = Date.now() + 700; setTimeout(function () { if (J.fase === 'esco' && J.A.every(function (q) { return q.ok; })) cenas(); }, 650); } }
+}
+/* celular que saiu ou caiu não trava a escolha: a vaga vira do computador. Quem chega (ou volta) fica com uma vaga do computador ainda sem lutador */
+function cuidaVagas() {
+  var mudou = false; J.A.forEach(function (a) { if (a.s >= 0 && !vivoS(a.s) && (!a.ok || !J.gente[a.s])) { a.s = -1; a.dono = -1; mudou = true; } });
+  (J.op.dois ? gentes() : J.fila).forEach(function (s) { if (!vivoS(s) || J.A.some(function (a) { return a.s === s; })) return; var L = J.A.filter(function (a) { return a.s < 0 && !a.ok; }), v = L.filter(function (a) { return a.lado === J.gente[s].lado; })[0] || L[0]; if (!v) return; v.s = v.dono = s; if (J.op.dois) J.gente[s].lado = v.lado; v.cur = J.ult[s] === undefined ? v.cur % NL : J.ult[s]; mudou = true; });
+  if (mudou) { donoCpu(); escolhaPinta(); }
 }
 function donoCpu2(a) { if (a.s >= 0) J.A.forEach(function (q) { if (q.s < 0) { q.ok = false; q.dono = -1; } }); }
 function escolhaPinta() {
@@ -3244,11 +3354,11 @@ function estadoCel(s) {
 /* --- relógio: regra em 60 passos por segundo, desenho no que a TV aguentar --- */
 var NADA_E = { b: 0, p: 0 };
 function quadro(t) {
-  requestAnimationFrame(quadro); if (!J.ant) J.ant = t - 34; var d = t - J.ant; if (J.meia && d < 30) return; J.ant = t; if (window.PARA) return; if (d > 250) d = 250; batida(); if (!J.L || J.pau || J.fase !== 'luta' && J.fase !== 'abre') return;
-  J.acc = Math.min(6, (J.acc || 0) + d * .06); var n = Math.floor(J.acc), i, k, ent = [], L = J.L; J.acc -= n;
+  requestAnimationFrame(quadro); if (!J.ant) J.ant = t - 34; var d = t - J.ant; if (J.meia && d < 30) return; J.ant = t; if (window.PARA) return; if (d > 250) d = 250; batida(); if (J.fase === 'esco' && J.A) cuidaVagas(); if (!J.L || J.pau || J.fase !== 'luta' && J.fase !== 'abre') return;
+  var L = J.L, len = L.fase === 'fim' && L.t < 26 && L.hist.length && L.hist[L.hist.length - 1].ko ? .32 : 1; J.acc = Math.min(6, (J.acc || 0) + d * .06 * len); var n = Math.floor(J.acc), i, k, ent = []; J.acc -= n;
   for (k = 0; k < n; k++) { if (J.fase === 'luta') { for (i = 0; i < L.f.length; i++) { var a = J.lut[i], f = L.f[i]; if (a.s >= 0) { if (!vivoS(a.s)) { if (!f.ia) f.ia = { n: J.op.cpu, b: 0, t: 0 }; } else if (f.ia) f.ia = null; ent[i] = { b: J.ent[a.s].b, p: k ? 0 : J.ent[a.s].p }; } else ent[i] = NADA_E; } if (!k) J.ent.forEach(function (e) { e.p = 0; }); }
     lutaPasso(L, ent); if (L.ev.length) { palcoEventos(L, J.fase === 'abre'); if (J.fase === 'luta') lutaEventos(); L.ev = []; } if (J.fase === 'abre' && L.fase === 'acabou') { J.L = null; demonstra(); return; } if (J.fase === 'fim') return; }
-  palcoDesenha(L, d * .06); if (J.fase === 'luta') { hudPinta(); mede(d); }
+  palcoDesenha(L, d * .06 * len, len < 1 ? J.acc : 1); if (J.fase === 'luta') { hudPinta(); mede(d); }
 }
 /* engasgou: trava em 30 quadros; se nem isso segura, baixa as linhas do desenho */
 function mede(d) {
