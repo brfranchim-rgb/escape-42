@@ -2625,12 +2625,23 @@ function roboBate(G, i, b) {
 }
 
 /* ===== SOM: tudo feito em conta, sem arquivos. Sem música, sem torcida e sem fundo contínuo: só a bola, a mesa e a rede ===== */
-var SOM = { a: null, mudo: false, b: {} };
+var SOM = { a: null, mudo: false, b: {}, ok: false, falhou: 0 };
 function somLiga() {
   try {
     if (!SOM.a) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; var a = SOM.a = new AC(), c = a.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 6; c.attack.value = .001; c.release.value = .1; c.connect(a.destination); SOM.g = a.createGain(); SOM.g.gain.value = .8; SOM.g.connect(c); somPecas(); }
-    if (SOM.a.state === 'suspended' && SOM.a.resume) SOM.a.resume();
+    if (SOM.a.state !== 'running' && SOM.a.resume) { var p = SOM.a.resume(); if (p && p.then) p.then(null, function () {}); }
   } catch (e) { SOM.a = null; }
+}
+/* O navegador da TV só solta o som depois de um botão do controle, e às vezes o som para no meio. Este vigia religa sozinho quando dá; em qualquer botão ou toque tenta de novo, e se nem assim volta, faz um som novo.
+   Enquanto a TV está muda, SOM.ok é falso e os celulares tocam no lugar dela (8-jogo.js) */
+function somAnda() { return !!SOM.a && (!SOM.a.state || SOM.a.state === 'running'); }
+function somVigia(mudou) {
+  var ult = -1, ev = ['keydown', 'mousedown', 'click', 'touchend'], i;
+  function tenta() { try { var p = SOM.a && SOM.a.resume && SOM.a.resume(); if (p && p.then) p.then(ve, function () {}); } catch (e) {} }
+  function ve() { var a = SOM.a, ok = somAnda(); if (ok && a.currentTime === ult) ok = false; if (ok !== SOM.ok) { SOM.ok = ok; if (ok) SOM.falhou = 0; mudou(ok); } }
+  function gesto() { if (SOM.ok) return; if (SOM.a && SOM.falhou > 1) { try { SOM.a.close(); } catch (e) {} SOM.a = null; SOM.b = {}; SOM.falhou = 0; ult = -1; } SOM.falhou++; somLiga(); tenta(); setTimeout(function () { ult = -1; ve(); }, 250); }
+  for (i = 0; i < ev.length; i++) document.addEventListener(ev[i], gesto, true);
+  setInterval(function () { ve(); ult = SOM.a ? SOM.a.currentTime : -1; if (SOM.a && !somAnda()) tenta(); }, 1000);
 }
 /* batida: corpos que vibram [Hz, força, segundos], um estalo de ruído [força, segundos, Hz de corte] e os ecos curtos da sala */
 function somBatida(n, dur, M, R, eco) {
@@ -2646,8 +2657,8 @@ function somPecas() {
     somBatida('raquete' + i, .24, [[620 * k, 1, .011], [1040 * k, .55, .007], [305 * k, .7, .016], [2150 * k, .18, .003]], [1.4, .0022, 3600], .6); }
   somBatida('forte', .3, [[760, 1, .012], [1420, .7, .007], [260, 1, .024], [2900, .25, .003]], [2.4, .003, 6500], .8); somBatida('rede', .3, [[140, .8, .04], [260, .3, .03]], [2.2, .035, 900], .3); somBatida('chao', .24, [[880, 1, .008], [340, .6, .014], [1700, .3, .004]], [.9, .0015, 3500], .8); somBatida('quina', .2, [[2300, 1, .006], [900, .6, .01]], [1.2, .001, 8000], .7);
 }
-function somSolta(n, vol, x, vel) { var a = SOM.a, s, g, p; if (!a || SOM.mudo || !SOM.b[n]) return; s = a.createBufferSource(); g = a.createGain(); s.buffer = SOM.b[n]; s.playbackRate.value = (vel || 1) * (.98 + Math.random() * .04); g.gain.value = vol; s.connect(g); if (x && a.createStereoPanner) { p = a.createStereoPanner(); p.pan.value = limita(x, -.8, .8); g.connect(p); p.connect(SOM.g); } else g.connect(SOM.g); s.start(); }
-function somNota(f, dur, vol, em) { var a = SOM.a, o, g, t; if (!a || SOM.mudo) return; t = a.currentTime + (em || 0); o = a.createOscillator(); g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(SOM.g); o.start(t); o.stop(t + dur + .02); }
+function somSolta(n, vol, x, vel) { var a = SOM.a, s, g, p; if (!a || SOM.mudo || !SOM.b[n] || !somAnda()) return; /* parado, os sons se juntariam e sairiam todos de uma vez */ s = a.createBufferSource(); g = a.createGain(); s.buffer = SOM.b[n]; s.playbackRate.value = (vel || 1) * (.98 + Math.random() * .04); g.gain.value = vol; s.connect(g); if (x && a.createStereoPanner) { p = a.createStereoPanner(); p.pan.value = limita(x, -.8, .8); g.connect(p); p.connect(SOM.g); } else g.connect(SOM.g); s.start(); }
+function somNota(f, dur, vol, em) { var a = SOM.a, o, g, t; if (!a || SOM.mudo || !somAnda()) return; t = a.currentTime + (em || 0); o = a.createOscillator(); g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(SOM.g); o.start(t); o.stop(t + dur + .02); }
 function somToca(n, k, x) {
   if (!SOM.a || SOM.mudo) return; k = k === undefined ? 1 : k; var i = Math.floor(Math.random() * 4); try {
     if (n === 'mesa') somSolta('mesa' + i, limita(.18 + k * .16, .1, .9), x); else if (n === 'raquete') somSolta(k > .8 ? 'forte' : 'raquete' + i, limita(.3 + k * .7, .2, 1), x, .94 + k * .12); else if (n === 'rede' || n === 'fita') somSolta('rede', .6, x); else if (n === 'chao') { if (k > .5) somSolta('chao', limita(k * .12, .05, .5), x); } else if (n === 'quina') somSolta('quina', .7, x);
@@ -2887,7 +2898,7 @@ function sensorNovo(manda) {
   return S;
 }
 function controleInicia(cod) {
-  document.body.className = 'cel'; var nome = guardado('localStorage', 'pingpong-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, U = 10, aba = 0, tela = '', R = raqueteVale(JSON.parse(guardado('localStorage', 'pingpong-raquete') || 'null') || raqueteNova(0)), minha = 0, wk = null, gl = false, visto = 0, pronto = false, seg = null;
+  document.body.className = 'cel'; var nome = guardado('localStorage', 'pingpong-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', R = raqueteVale(JSON.parse(guardado('localStorage', 'pingpong-raquete') || 'null') || raqueteNova(0)), minha = 0, wk = null, gl = false, visto = 0, pronto = false, seg = null;
   var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }); window.CEL = { S: S, e: function () { return E; }, s: function () { return s; } };
   function mede() { U = Math.min(innerWidth / 36, innerHeight / 64.5); document.documentElement.style.fontSize = U + 'px'; } mede(); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); });
   function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-cal', 'c-lob', 'c-jogo', 'c-fim'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); } mostra('c-ini');
@@ -2900,13 +2911,13 @@ function controleInicia(cod) {
     S.liga(function (tem) { S.dedo = !tem; document.body.className = 'cel' + (tem ? '' : ' dedo'); if (E) segue(); }); cheia(); acorda();
     P = salaCelular(cod, nome, { entrou: function (x) { s = x; if (!guardado('localStorage', 'pingpong-raquete')) R = raqueteNova(x); P.pede('raq', R); }, cheio: function (t) { $('c-av').textContent = t; }, rede: function (t) { $('c-rede').textContent = t; $('c-rede').style.display = t ? 'block' : 'none'; }, estado: estado }); };
   /* --- alinhar com a TV --- */
-  $('b-cal').onclick = function () { S.zera(); pronto = true; vibra(30); segue(); };
+  $('b-cal').onclick = function () { somLiga(); S.zera(); pronto = true; vibra(30); segue(); };
   function recado(t) { var r = $('c-rec'); r.textContent = t; r.className = 'on'; clearTimeout(recado.t); recado.t = setTimeout(function () { r.className = ''; }, 2200); }
   /* segurar o botão evita toque sem querer no meio do jogo */
   function segura(id, f) { var b = $(id), t = null, i = b.querySelector('i'); function a(e) { e.preventDefault(); clearTimeout(t); i.className = 'vai'; t = setTimeout(function () { i.className = ''; vibra(40); f(); }, 600); } function z() { clearTimeout(t); i.className = ''; } b.addEventListener('touchstart', a); b.addEventListener('mousedown', a); ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function (n) { b.addEventListener(n, z); }); }
   segura('b-cen', function () { S.zera(); recado('Raquete alinhada'); }); segura('b-pau', function () { P.pede('pausa', 0); });
   function estado(d) {
-    var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(Math.round(14 + d.hb[1] * 4)); somToca('raquete', limita(d.hb[1] / 12, .2, 1)); } hb = d.hb[0]; } if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
+    var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(Math.round(14 + d.hb[1] * 4)); somToca('raquete', limita(d.hb[1] / 12, .2, 1)); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
     S.centra = d.f === 'joga' && d.sv === s && d.fa === 'mao'; segue(!era || era.f !== d.f);
   }
   function segue() { if (!E || !(S.tem || S.dedo)) return; if (!pronto && !S.dedo) { mostra('c-cal'); return; } if (E.f === 'lobby') { mostra('c-lob'); lobby(); } else if (E.f === 'fim') { mostra('c-fim'); fim(); } else { mostra('c-jogo'); jogo(); } }
@@ -2921,7 +2932,7 @@ function controleInicia(cod) {
   function mostraRaq() { if (gl || visto) return; visto = 1; try { motorAbre($('c-raq'), true); gl = true; requestAnimationFrame(gira3d); } catch (e) { $('c-raq').style.display = 'none'; } }
   var vir = 0, tv = 0; function gira3d(t) { requestAnimationFrame(gira3d); if (tela !== 'c-lob' || document.hidden || t - tv < 30) return; tv = t; vir += ((aba === 2 ? Math.PI : 0) - vir) * .16; var b = $('c-raq').getBoundingClientRect(), k = Math.min(2.5, window.devicePixelRatio || 1); raqueteSo(R, qmul(qmul(qeixo(0, 1, 0, .28), qeixo(0, 0, 1, vir + Math.sin(t / 1300) * .38)), qbase([0, .12 + .05 * Math.sin(t / 900), 1], [0, -1, .1])), Math.round(b.width * k), Math.round(b.height * k), 1.55); }
   $('cel').addEventListener('click', function (e) {
-    var b = e.target, a, x; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-a'))) b = b.parentNode; if (!b || b === this || !P || !E) return; a = b.getAttribute('data-a'); x = +b.getAttribute('data-x'); vibra(12);
+    var b = e.target, a, x; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-a'))) b = b.parentNode; if (!b || b === this || !P || !E) return; somLiga(); a = b.getAttribute('data-a'); x = +b.getAttribute('data-x'); vibra(12);
     if (a === 'aba') { aba = x; lobby(); } else if (a === 'e' || a === 'f' || a === 'v' || a === 'c') { R[a] = x; guardado('localStorage', 'pingpong-raquete', JSON.stringify(R)); P.pede('raq', R); minha = 0; lobby(); } else P.pede(a, x);
   });
   /* --- jogando --- */
@@ -2939,14 +2950,19 @@ function controleInicia(cod) {
 }
 
 /* ===== JOGO NA TV: sala, câmeras, placar e fim. A física fica em 2-fisica.js e a partida em 3-partida.js ===== */
-var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 0, sets: 3, pts: 11 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], fora: [0, 0], pausa: false, avT: 0, marcas: [], rastro: [], girob: [0, 0, 0, 1], brilho: 0, cam: [0, 0], vit: [], t: 0 }, Q = { ult: 0, lin: 0 };
+var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 0, sets: 3, pts: 11 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, marcas: [], rastro: [], girob: [0, 0, 0, 1], brilho: 0, cam: [0, 0], vit: [], t: 0 }, Q = { ult: 0, lin: 0 };
 var MOTIVO = { rede: 'Bola na rede', fora: 'Bola fora', proprio: 'Quicou no próprio lado', dois: 'Dois quiques', passou: 'A bola passou', saque: 'Saque errado', ace: 'Ponto direto de saque' };
 function nomeDe(i) { var g = J.gente[i]; return g ? g.nome : 'Robô'; }
 function dono1() { for (var s = 0; s < 2; s++) if (J.gente[s] && J.sala.vivo(s)) return s; return J.gente[0] ? 0 : 1; }
 function quantos() { return J.gente.filter(Boolean).length; }
 function recadoPara(s, t) { J.rec[s].mk++; J.rec[s].mt = t; }
+/* a TV toca; se ela está muda, tocam os celulares: o quique sai no do lado onde a bola quicou */
+function toca(n, k, x, lado) {
+  somToca(n, k, x); if (SOM.ok || !J.sala) return; var i, so = lado === undefined || !J.gente[lado] ? -1 : lado; for (i = 0; i < 2; i++) { if (!J.gente[i] || (so >= 0 && so !== i)) continue; if (!J.sala.direto(i) && n !== 'ponto' && n !== 'set' && n !== 'mesa') continue; J.sm[i] = [J.sm[i][0] + 1, n, Math.round((k === undefined ? 1 : k) * 100) / 100]; J.sala.estado(i, true); }
+}
+function somAviso() { if (window.VITRINE) return; /* na loja, quem avisa é ela */ var d = $('som-av'); if (!d) { d = document.createElement('div'); d.id = 'som-av'; d.style.cssText = 'position:fixed;left:0;bottom:0;z-index:90;padding:.8rem 1.6rem;font-size:2.4rem;background:#ffb52e;color:#14141a;border-radius:0 .8rem 0 0'; document.body.appendChild(d); } d.textContent = 'TV sem som: aperte OK no controle'; d.style.display = SOM.ok ? 'none' : 'block'; }
 function jogoInicia() {
-  document.body.className = 'jogo'; motorAbre($('c')); tamanho(); addEventListener('resize', function () { clearTimeout(J.rz); J.rz = setTimeout(tamanho, 200); }); telas('abre');
+  document.body.className = 'jogo'; motorAbre($('c')); tamanho(); addEventListener('resize', function () { clearTimeout(J.rz); J.rz = setTimeout(tamanho, 200); }); telas('abre'); somVigia(somAviso); setTimeout(somAviso, 1500);
   $('b-abre').onclick = lobby; $('b-vai').onclick = comeca; $('b-novo').onclick = comeca; $('b-sala').onclick = lobby; $('b-abre').focus();
   J.sala = salaTV({ aoMudar: function (ok, sem) { J.net = ok; J.sem = sem; qrMostra(); },
     lugar: function (id, nome, S) { var i; for (i = 0; i < 2; i++) if (J.gente[i] && J.ids[i] === id) return i; for (i = 0; i < 2; i++) if (J.gente[i] && !S.vivo(i) && J.gente[i].nome.toLowerCase() === nome.toLowerCase()) return i; if (emJogo()) return -2; for (i = 0; i < 2; i++) if (!J.gente[i]) return i; return -1; },
@@ -2968,7 +2984,7 @@ function movimento(s, m) {
   function teto(a) { var l = vtam(a); return l > 14 ? vvez(a, 14 / l) : a; }
 }
 function estadoCel(s) {
-  var G = J.G, r = J.rec[s], o = { f: J.fase === 'joga' ? J.pausa ? 'pausa' : 'joga' : J.fase === 'fim' ? 'fim' : 'lobby', g: J.gente.map(function (g) { return g ? [g.nome] : 0; }), h: s === dono1() ? 1 : 0, o: J.op, mk: r.mk, mt: r.mt, hb: J.hb[s] };
+  var G = J.G, r = J.rec[s], o = { f: J.fase === 'joga' ? J.pausa ? 'pausa' : 'joga' : J.fase === 'fim' ? 'fim' : 'lobby', g: J.gente.map(function (g) { return g ? [g.nome] : 0; }), h: s === dono1() ? 1 : 0, o: J.op, mk: r.mk, mt: r.mt, hb: J.hb[s], sm: J.sm[s] };
   if (G && emJogo()) { o.pt = G.pts; o.st = G.sets; o.sv = G.serv; o.fa = G.fase === 'mao' || G.fase === 'ar' ? G.fase : 'r'; o.hi = G.hist; o.fim = G.fim ? G.fim.g : -1; } return o;
 }
 /* --- telas --- */
@@ -2989,11 +3005,11 @@ function comeca() {
 function aviso(h, s, k) { $('av').innerHTML = '<div class="' + (k || '') + '">' + h + '</div>'; $('av').className = 'on'; J.avT = s; }
 function avisoPausa() { if (J.pausa) aviso('Pausa<small>' + esc(nomeDe(J.quemP)) + ' parou o jogo. Segure o botão do celular para continuar.</small>', 1e9); else { $('av').className = ''; J.avT = 0; } }
 function evento(n, d) {
-  var G = J.G, i = d.i, x = 0; if (n === 'som') { if (d.n === 'mesa') { J.marcas.push({ p: [d.x, d.y], t: 0 }); if (J.marcas.length > 6) J.marcas.shift(); } somToca(d.n, d.k, J.duas ? d.x * .5 : d.x * .6); return; }
+  var G = J.G, i = d.i, x = 0; if (n === 'som') { if (d.n === 'mesa') { J.marcas.push({ p: [d.x, d.y], t: 0 }); if (J.marcas.length > 6) J.marcas.shift(); } toca(d.n, d.k, d.x * .5, d.y < 0 ? 0 : 1); return; }
   if (n === 'golpe') { J.hb[i] = [J.hb[i][0] + 1, Math.round(d.v)]; if (J.gente[i]) J.sala.estado(i, true); /* o celular vibra já */ somToca('raquete', limita(d.v / 12, .15, 1), G.bola.p[0] * .5); J.brilho = limita((d.v - 4) / 5, .15, 1); J.rastro = []; if (d.saque) dicas(''); J.cont = G.rali; if (G.rali >= 10 && G.rali % 5 === 0) por($('rali'), 'Rali de ' + G.rali); }
-  else if (n === 'saca') { placar(); J.rastro = []; J.brilho = 0; por($('rali'), ''); dicas('mao'); somToca('saca'); } else if (n === 'sobe') dicas('ar'); else if (n === 'pega') dicas('mao'); else if (n === 'repete') { aviso('Tocou na rede<small>O saque volta</small>', 1.2); }
-  else if (n === 'ponto') { placar(); dicas(''); somToca('ponto'); aviso('Ponto de <b>' + esc(nomeDe(i)) + '</b><small>' + MOTIVO[d.m] + (d.rali > 3 ? ', ' + d.rali + ' golpes' : '') + '</small>', 1.5, 'p' + i); }
-  else if (n === 'set') { placar(); somToca('set'); aviso('Set de <b>' + esc(nomeDe(i)) + '</b><small>' + G.hist[G.hist.length - 1].join(' a ') + '</small>', 2.8, 'p' + i); } else if (n === 'fim') { placar(); somToca('set'); aviso('<b>' + esc(nomeDe(i)) + '</b> venceu!', 2.8, 'p' + i); } else if (n === 'acabou') fimMostra();
+  else if (n === 'saca') { placar(); J.rastro = []; J.brilho = 0; por($('rali'), ''); dicas('mao'); toca('saca'); } else if (n === 'sobe') dicas('ar'); else if (n === 'pega') dicas('mao'); else if (n === 'repete') { aviso('Tocou na rede<small>O saque volta</small>', 1.2); }
+  else if (n === 'ponto') { placar(); dicas(''); toca('ponto'); aviso('Ponto de <b>' + esc(nomeDe(i)) + '</b><small>' + MOTIVO[d.m] + (d.rali > 3 ? ', ' + d.rali + ' golpes' : '') + '</small>', 1.5, 'p' + i); }
+  else if (n === 'set') { placar(); toca('set'); aviso('Set de <b>' + esc(nomeDe(i)) + '</b><small>' + G.hist[G.hist.length - 1].join(' a ') + '</small>', 2.8, 'p' + i); } else if (n === 'fim') { placar(); toca('set'); aviso('<b>' + esc(nomeDe(i)) + '</b> venceu!', 2.8, 'p' + i); } else if (n === 'acabou') fimMostra();
 }
 /* o que cada um faz agora, embaixo da própria metade */
 function dicas(q) { var G = J.G, i, t; for (i = 0; i < 2; i++) { t = ''; if (G.serv === i && J.gente[i] && !G.jog[i].robo) t = q === 'mao' ? 'Seu saque: impulso para cima' : q === 'ar' ? 'Agora bata!' : ''; por($('d' + i), t); $('d' + i).style.display = t ? 'block' : 'none'; } }
