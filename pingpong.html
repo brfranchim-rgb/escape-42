@@ -2544,7 +2544,8 @@ function maoAnda(G, M, dt) {
   /* sacando, a mão sobe pouco na tela: quem sobe é a bola */
   M.sq += ((sq ? 1 : 0) - M.sq) * (1 - Math.exp(-dt / (sq ? .05 : .14))); M.c[2] = mistura(M.c[2], CASAZ + limita(M.c[2] - CASAZ, -.3, .3) * .2, M.sq);
   /* tranco da batida: a raquete recua, torce e volta, como uma mola amortecida */
-  for (d = 0; d < 3; d++) { M.rv[d] += (-1300 * M.r[d] - 44 * M.rv[d]) * dt; M.r[d] += M.rv[d] * dt; M.gv[d] += (-1300 * M.g[d] - 44 * M.gv[d]) * dt; M.g[d] += M.gv[d] * dt; }
+  e = Math.max(1, Math.ceil(dt * 240)); wl = dt / e; for (; e > 0; e--) for (d = 0; d < 3; d++) { M.rv[d] += (-1300 * M.r[d] - 44 * M.rv[d]) * wl; M.r[d] += M.rv[d] * wl; M.gv[d] += (-1300 * M.g[d] - 44 * M.gv[d]) * wl; M.g[d] += M.gv[d] * wl; } // em passos curtos: numa TV de 30 quadros, um passo só fazia a mola disparar e a raquete sumia
+  if (!(vtam(M.r) < .15 && vtam(M.g) < 1.5)) { M.r = [0, 0, 0]; M.rv = [0, 0, 0]; M.g = [0, 0, 0]; M.gv = [0, 0, 0]; } // cinto de segurança
   /* com o golpe no ar e a bola ao alcance, a raquete já vai buscando a bola, em vez de pular nela na hora */
   b = vira(G.bola.p, i); d = vsoma(b, M.c, -1); e = !eRobo(G, i) && M.h.length && M.h[M.h.length - 1].c > 1.5 && G.T - M.bateu > .25 && (vem && G.qs && Math.abs(d[1]) < .5 && Math.abs(d[0]) + Math.abs(d[2]) < (.085 + G.N.perto) * 1.6 || G.fase === 'ar' && G.serv === i && G.t > .2) ? .85 : 0; M.ima += (e - M.ima) * (1 - Math.exp(-dt / (e ? .035 : .09))); M.imaV = vvez(d, M.ima);
   M.qr = M.qr ? qmeio(M.qr, qa, 1 - Math.exp(-dt / (M.w ? mistura(.034, .007, limita(vtam(M.w) / 2, 0, 1)) : .022))) : qa; M.colaT = Math.max(0, M.colaT - dt);
