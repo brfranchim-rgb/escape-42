@@ -70,7 +70,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
 </div></div>
 <div id="cel">
   <div id="c-ini"><h1 class="logo">Swords Ligh Duel</h1><form id="c-form"><p>Sala <b id="c-cod"></b></p><label for="c-nome">Seu nome</label><input id="c-nome" maxlength="10" autocomplete="off"><button class="vai">Entrar no duelo</button><p id="c-av"></p></form><p class="esp">Se o celular pedir, permita o uso dos sensores de movimento.</p></div>
-  <div id="c-cal"><h2>Alinhe com a TV</h2><div id="c-seta"><i></i></div><p>Segure o celular como o cabo de uma espada, aponte a parte de cima para a TV e toque no botão.</p><button id="b-cal" class="vai">Estou apontando</button><p class="esp"><b>Segure firme.</b> O celular nunca sai da sua mão. Deixe espaço em volta e fique longe do outro jogador.</p></div>
+  <div id="c-cal"><h2>Alinhe com a TV</h2><div id="c-seta"><i></i></div><p>Segure o celular como o cabo de uma espada, aponte a parte de cima para a TV e toque no botão. No duelo, a espada anda para cima, para baixo e para os lados junto com a sua mão.</p><button id="b-cal" class="vai">Estou apontando</button><p class="esp"><b>Segure firme.</b> O celular nunca sai da sua mão. Deixe espaço em volta e fique longe do outro jogador.</p></div>
   <div id="c-lob"><canvas id="c-esp"></canvas><div id="c-ofi"></div><div id="c-ops"></div></div>
   <div id="c-jogo"><canvas id="c-mao"></canvas><div id="c-placar"></div><p id="c-dica"></p><div id="c-pop">Pausa</div><button id="b-cen"><i></i><span>Alinhar</span><small>segure</small></button><button id="b-pau"><i></i><span>Pausar</span><small>segure</small></button></div>
   <div id="c-fim"><div id="c-fimt"></div></div>
@@ -2458,64 +2458,74 @@ var SOLIDOS = (function () {
 /* ===== PARTIDA: o que vem para cada jogador, as espadas, os cortes, os pontos e o robô. Não sabe nada de tela: avisa tudo por G.ev(nome, dados) ===== */
 var BPM = 124, TEMPO = 60 / BPM, YC = 1.05, FINAL = 30, ESPERA = 3.4; // YC: onde o alvo está na hora certa do corte; FINAL: segundos finais valendo o dobro
 /* via: segundos do portal até o jogador; passo: de quantos em quantos tempos da música vem alvo; folga: quanto o alvo é maior que o desenho; bomba: chance */
-var NIVEIS = [{ nome: 'Leve', txt: 'Para aquecer', via: 2.5, passo: [2, 2, 1, 1, 2], leva: 4, lote: [2, 2], folga: .1, bomba: .12 }, { nome: 'Médio', txt: 'No ritmo', via: 2.2, passo: [1, 1, 1, 1, 2, 1, 1], leva: 4, lote: [3, 4], folga: .08, bomba: .17 }, { nome: 'Difícil', txt: 'Sem respirar', via: 1.85, passo: [1, .5, .5, 1, 1, .5, .5, 1], leva: 3, lote: [3, 5], folga: .06, bomba: .2 }];
+var NIVEIS = [{ nome: 'Leve', txt: 'Para aquecer', via: 2.5, passo: [2, 2, 1, 1, 2], leva: 4, lote: [3, 3], folga: .14, bomba: .12 }, { nome: 'Médio', txt: 'No ritmo', via: 2.2, passo: [1, 1, 1, 1, 2, 1, 1], leva: 4, lote: [3, 4], folga: .11, bomba: .17 }, { nome: 'Difícil', txt: 'Sem respirar', via: 1.85, passo: [1, .5, .5, 1, 1, .5, .5, 1], leva: 3, lote: [4, 5], folga: .08, bomba: .2 }];
 var RAIO = { c: .17, n: .175, o: .145, b: .165 }, PONTOS = { c: 10, n: 10, o: 40, b: -50 }, DEGRAU = [0, 8, 20, 40], ATAQUE = 20;
-var PARTES = ['r', 'l', 'r', 'm', 'l', 'r', 'm', 'r']; // r: pela pista, no ritmo; l: jogados de baixo para cima; m: os dois
+var PARTES = ['r', 'l', 'r', 'm', 'l', 'r', 'm', 'r']; // tudo vem pela frente, a pedido do Bruno. r: um alvo por vez, no ritmo; l: ondas de alvos em fila; m: os dois
 function sorteio(s) { return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
 function parteEm(t, dur) { return t > dur - FINAL ? 'f' : PARTES[Math.floor(Math.max(0, t) / (TEMPO * 16)) % PARTES.length]; }
 /* a mesma lista serve para os dois jogadores: o duelo é igual para todos */
 function roteiro(dur, nivel, semente) {
-  var R = sorteio(semente), N = NIVEIS[nivel], L = [], b = 8, fim = Math.floor((dur - .6) / TEMPO), k = 0, lx = 0, lz = 1, p, t, x, z, i, n, q, xs; function de(a) { return a[Math.floor(R() * a.length)]; }
-  function pista(t, tp, x, z) { L.push({ t: t, tp: tp, m: 'v', x: x * .5, z: .88 + z * .4, d: tp === 'n' ? Math.floor(R() * 4) * Math.PI / 4 : 0, g: R() * 6.28 }); }
-  function joga(t, tp, x) { L.push({ t: t, tp: tp, m: 'l', x: x, z: 1.45 + R() * .4, vx: (R() - .5) * .5 - x * .25, d: 0, g: R() * 6.28 }); }
+  var R = sorteio(semente), N = NIVEIS[nivel], L = [], b = 8, fim = Math.floor((dur - .6) / TEMPO), k = 0, lx = 0, lz = 1, p, t, x, z, q; function de(a) { return a[Math.floor(R() * a.length)]; }
+  function pista(t, tp, x, z) { L.push({ t: t, tp: tp, x: x * .5, z: .88 + z * .4, d: tp === 'n' ? Math.floor(R() * 4) * Math.PI / 4 : 0, g: R() * 6.28 }); }
+  /* onda: fila de alvos que pede um movimento só, para o lado, para cima, em diagonal, em arco ou em zigue-zague */
+  function onda(t, n, p) {
+    var i, f, x, z, j = Math.floor(R() * 5), e = R() < .5 ? -1 : 1, h = de([0, 1, 2]), c = de([-1, 0, 1]); for (i = 0; i < n; i++) { f = i / (n - 1) * 2 - 1; if (j === 0) { x = f * e; z = h; } else if (j === 1) { x = c; z = 1 + f * e; } else if (j === 2) { x = f * e; z = 1 + f * (h ? 1 : -1); } else if (j === 3) { x = f * e; z = h ? 2 - f * f * 1.6 : f * f * 1.6; } else { x = (i % 2 ? .75 : -.75) * e; z = 1 + f; } pista(t + i * TEMPO * .5, i === n - 1 && R() < .3 ? 'o' : 'c', x, z); }
+    if (R() < N.bomba * 3.5) pista(t + n * TEMPO * .5, 'b', Math.abs(x) < .3 ? e : x > 0 ? -1 : 1, z > 1 ? 0 : 2); return Math.ceil(n * .5) + (p === 'l' ? 1 : 0);
+  }
   while (b < fim) {
     t = b * TEMPO; p = parteEm(t, dur);
-    if (p !== 'l') { do { x = de([-1, 0, 1]); } while (x === lx && R() < .75); do { z = de([0, 1, 2]); } while (z === lz && R() < .5); q = R(); if (q < N.bomba * .5) pista(t, 'b', x, z); else { pista(t, R() < .55 ? 'n' : 'c', x, z); if (q > 1 - N.bomba * .9) pista(t + TEMPO * .5, 'b', x ? -x : de([-1, 1]), de([0, 2])); } lx = x; lz = z; }
-    if (p !== 'r' && Math.round(b) === b && b % N.leva === 0) { n = N.lote[0] + Math.floor(R() * (N.lote[1] - N.lote[0] + 1)) + (p === 'f' ? 1 : 0) - (p === 'm' ? 1 : 0); xs = [-.62, -.3, 0, .3, .62]; for (i = 0; i < n && xs.length; i++) { x = xs.splice(Math.floor(R() * xs.length), 1)[0]; q = R(); joga(t + .25 + i * .2, i && q < N.bomba * 1.5 ? 'b' : q > .91 ? 'o' : 'c', x); } }
+    if (p !== 'r' && Math.round(b) === b && b % N.leva === 0) { b += onda(t, N.lote[0] + Math.floor(R() * (N.lote[1] - N.lote[0] + 1)), p); continue; }
+    if (p !== 'l') { do { x = de([-1, 0, 1]); } while (x === lx && R() < .75); do { z = de([0, 1, 2]); } while (z === lz && R() < .5); q = R(); if (q < N.bomba * .5) pista(t, 'b', x, z); else { pista(t, R() < .04 ? 'o' : R() < .55 ? 'n' : 'c', x, z); if (q > 1 - N.bomba * .9) pista(t + TEMPO * .5, 'b', x ? -x : de([-1, 1]), de([0, 2])); } lx = x; lz = z; }
     b += p === 'l' ? 1 : N.passo[k++ % N.passo.length]; if (p === 'l') b = Math.ceil(b);
   }
   L = L.filter(function (o) { return o.t < dur - .5; }); L.sort(function (a, c) { return a.t - c.t; }); return L;
 }
-function maoNova(i) { return { i: i, q: qbase([0, .8, .6], [0, -.6, .8]), p: [0, 0, 0], ps: [0, 0, 0], w: null, qr: null, c: [0, .5, 1.1], u: [0, .8, .6], ant: null, viva: 0, vel: 0, rob: null }; }
+function maoNova(i) { return { i: i, q: qbase([0, .8, .6], [0, -.6, .8]), p: [0, 0, 0], ps: [0, 0, 0], pv: [0, 0, 0], w: null, qr: null, c: [0, .5, 1.1], u: [0, .8, .6], ant: null, viva: 0, vel: 0, rob: null }; }
 function partidaNova(jog, op, semente) {
   var s = function () { return { pts: 0, seq: 0, maior: 0, mult: 1, cortes: 0, risco: 0, bombas: 0, perdeu: 0, forte: 0, atq: 0 }; };
   return { jog: jog, op: op, N: NIVEIS[op.nivel], dur: op.dur, T: -ESPERA, fase: 'conta', rot: roteiro(op.dur, op.nivel, semente || 1 + Math.floor(Math.random() * 2e9)), prox: [0, 0], vivos: [[], []], extra: [[], []], M: [maoNova(0), maoNova(1)], P: [s(), s()], ev: function () {}, n: 4, id: 0, final: false };
 }
 /* --- movimento que chega do celular, já com a frente apontada para a TV. w: giro previsto --- */
 var ADIANTA = .05;
-function mexe(G, i, q, p, w) { var M = G.M[i]; M.q = q; M.p = p; M.w = w; M.viva = G.T; }
-/* a mão acompanha o braço: apontar para um lado leva a mão para lá também */
-function maoDe(u, p) { return [limita(.27 * u[0] + p[0] * .7, -.6, .6), limita(.48 + .1 * u[1] + p[1] * .4, .3, .8), limita(1.0 + .24 * u[2] + p[2] * .7, .6, 1.6)]; }
+/* apontando reto para a TV, a lâmina fica um pouco levantada: aparece inteira na tela e alcança mais */
+var LEVANTA = .35;
+function ergue(q) { return qmul(qeixo(1, 0, 0, LEVANTA * Math.max(0, qgira(q, [0, 1, 0])[1])), q); }
+function mexe(G, i, q, p, w) { var M = G.M[i]; M.q = ergue(q); M.p = p; M.w = w; M.viva = G.T; }
+/* a espada inteira anda pela tela: para onde o celular aponta, ela vai, e o braço que sobe, desce ou vai para o lado leva junto */
+function curva(a) { return a * (1 - .33 * a * a); }
+function maoDe(u, p) { return [limita(.78 * curva(u[0]) + p[0] * 1.5, -.72, .72), limita(.48 + .1 * u[1] + p[1] * .4, .3, .8), limita(.92 + .62 * curva(u[2]) + p[2] * 1.5, .68, 1.75)]; }
 function maoAnda(G, M, dt) {
   var q = M.q, l, k, d; if (M.w) { l = vtam(M.w); if (l > .05) q = qmul(qeixo(M.w[0] / l, M.w[1] / l, M.w[2] / l, Math.min(l * (ADIANTA + limita(G.T - M.viva, 0, .04)), .6)), M.q); k = 1 - Math.exp(-dt / mistura(.034, .007, limita(l / 2, 0, 1))); } else k = 1 - Math.exp(-dt / .022);
-  M.qr = M.qr ? qmeio(M.qr, q, k) : q; k = 1 - Math.exp(-dt / .03); for (d = 0; d < 3; d++) M.ps[d] += (M.p[d] - M.ps[d]) * k; M.ant = { c: M.c, u: M.u }; M.u = qgira(M.qr, [0, 1, 0]); M.c = maoDe(M.u, M.ps); M.vel = vtam(vsoma(vsoma(M.c, M.u, .8), vsoma(M.ant.c, M.ant.u, .8), -1)) / Math.max(dt, .001);
+  M.qr = M.qr ? qmeio(M.qr, q, k) : q; /* mola sem balanço: o deslocamento da mão chega macio, sem tremer */ for (d = 0; d < 3; d++) { M.pv[d] = (M.pv[d] + (M.p[d] - M.ps[d]) * 3600 * dt) / (1 + 120 * dt + 3600 * dt * dt); M.ps[d] += M.pv[d] * dt; } M.ant = { c: M.c, u: M.u }; M.u = qgira(M.qr, [0, 1, 0]); M.c = maoDe(M.u, M.ps); M.vel = vtam(vsoma(vsoma(M.c, M.u, .8), vsoma(M.ant.c, M.ant.u, .8), -1)) / Math.max(dt, .001);
 }
 /* --- onde o alvo está, r segundos antes da hora certa --- */
 function lugar(G, o, r) {
-  var y, a, s; if (o.m === 'l') { s = -r; return [o.x + o.vx * s, 1.3, o.z - 4.1 * s * s]; }
+  var y, a;
   a = Math.max(0, r - .3); y = YC + 3.4 * r + 26 / Math.pow(G.N.via - .3, 2) * a * a; if (r < -.3) y -= 14 * (r + .3) * (r + .3); return [o.x, y, o.z];
 }
-function some(o, r) { return o.m === 'l' ? r < -.78 : r < -.62; }
-function valeCorte(o, r) { return o.m === 'l' ? r < .62 && r > -.62 : r < .36 && r > -.31; }
+function some(o, r) { return r < -.62; }
+function valeCorte(o, r) { return o.tp === 'b' ? r < .2 && r > -.2 : r < .38 && r > -.33; } // bomba tem menos tempo: passar perto antes da hora não conta
 function nasce(G, i, o) { var x = {}, k; for (k in o) x[k] = o[k]; x.id = ++G.id; x.i = i; x.q = [0, 0, 0, 1]; G.vivos[i].push(x); }
 function ganha(G, i, n) { G.P[i].pts = Math.max(0, G.P[i].pts + n * (G.final ? 2 : 1)); return n * (G.final ? 2 : 1); }
 function multDe(s) { var k = 3; while (k && s < DEGRAU[k]) k--; return k + 1; }
 function seqMuda(G, i, s) { var P = G.P[i], m = multDe(s); P.seq = s; P.maior = Math.max(P.maior, s); if (m !== P.mult) { G.ev(m > P.mult ? 'sobe' : 'desce', { i: i, m: m }); P.mult = m; } }
 function cortou(G, i, o, g) {
   var P = G.P[i], n, forte, risco = false; o.foi = 1; if (o.tp === 'b') { P.bombas++; n = ganha(G, i, PONTOS.b); seqMuda(G, i, 0); G.ev('bomba', { i: i, o: o, n: n }); return; }
-  forte = g.v > 5.5; if (o.tp === 'n') risco = Math.abs(g.dx * Math.cos(o.d) + g.dz * Math.sin(o.d)) > .82; P.cortes++; P.forte = Math.max(P.forte, g.v); if (risco) P.risco++; n = (PONTOS[o.tp] + (risco ? 10 : 0) + (forte ? 5 : 0)) * P.mult; n = ganha(G, i, n); seqMuda(G, i, P.seq + 1); G.ev('corte', { i: i, o: o, n: n, g: g, risco: risco, forte: forte });
-  if (P.seq % ATAQUE === 0 && G.T < G.dur - 4) { P.atq++; var k, t = Math.ceil((G.T + 1.3) / TEMPO) * TEMPO, j = 1 - i; for (k = 0; k < 3; k++) G.extra[j].push({ t: t + k * TEMPO, tp: 'b', m: 'l', x: [-.45, .45, 0][k], z: 1.6, vx: 0, d: 0, g: k, atq: 1 }); G.ev('ataque', { i: i }); }
+  forte = g.v > 6.5; if (o.tp === 'n') risco = Math.abs(g.dx * Math.cos(o.d) + g.dz * Math.sin(o.d)) > .82; P.cortes++; P.forte = Math.max(P.forte, g.v); if (risco) P.risco++; n = (PONTOS[o.tp] + (risco ? 10 : 0) + (forte ? 5 : 0)) * P.mult; n = ganha(G, i, n); seqMuda(G, i, P.seq + 1); G.ev('corte', { i: i, o: o, n: n, g: g, risco: risco, forte: forte });
+  if (P.seq % ATAQUE === 0 && G.T < G.dur - 4) { P.atq++; var k, v, t = Math.ceil((G.T + G.N.via + .1) / TEMPO) * TEMPO, j = 1 - i; for (k = 0; k < 3; k++) { v = vaga(G, t + k * TEMPO, k); G.extra[j].push({ t: t + k * TEMPO, tp: 'b', x: v[0], z: v[1], d: 0, g: k, atq: 1 }); } G.ev('ataque', { i: i }); }
 }
+/* lugar mais longe dos alvos que chegam na mesma hora, para a bomba mandada não cobrir um alvo */
+function vaga(G, t, k) { var b = null, m = -1, i, j, x, z, d, o; for (i = 0; i < 9; i++) { x = ((i + k) % 3 - 1) * .5; z = .88 + Math.floor(i / 3) * .4; d = 9; for (j = 0; j < G.rot.length; j++) { o = G.rot[j]; if (Math.abs(o.t - t) < .3) d = Math.min(d, Math.abs(o.x - x) + Math.abs(o.z - z)); } if (d > m) { m = d; b = [x, z]; } } return b; }
 function partidaAnda(G, dt) {
   var i, k, L, o, r, M, g, P, n; G.T += dt; for (i = 0; i < 2; i++) { if (G.jog[i].robo) roboMexe(G, i, dt); maoAnda(G, G.M[i], dt); } if (G.fase === 'fim') return;
   if (G.T < 0) { n = Math.ceil(-G.T); if (n !== G.n && n < 4) { G.n = n; G.ev('conta', { n: n }); } } else if (G.fase === 'conta') { G.fase = 'joga'; G.ev('vale', {}); }
   if (!G.final && G.T > G.dur - FINAL) { G.final = true; G.ev('final', {}); }
   for (i = 0; i < 2; i++) {
-    while (G.prox[i] < G.rot.length && G.rot[G.prox[i]].t - G.T < (G.rot[G.prox[i]].m === 'l' ? .78 : G.N.via)) nasce(G, i, G.rot[G.prox[i]++]); L = G.extra[i]; for (k = L.length - 1; k >= 0; k--) if (L[k].t - G.T < .78) nasce(G, i, L.splice(k, 1)[0]);
+    while (G.prox[i] < G.rot.length && G.rot[G.prox[i]].t - G.T < G.N.via) nasce(G, i, G.rot[G.prox[i]++]); L = G.extra[i]; for (k = L.length - 1; k >= 0; k--) if (L[k].t - G.T < G.N.via) nasce(G, i, L.splice(k, 1)[0]);
     M = G.M[i]; L = G.vivos[i]; P = G.P[i];
     for (k = L.length - 1; k >= 0; k--) {
       o = L[k]; r = o.t - G.T; o.p = lugar(G, o, r); if (o.tp === 'n') o.q = qmul(qeixo(0, 1, 0, -o.d), qeixo(1, 0, 0, Math.sin(G.T * 2 + o.g) * .12)); else o.q = qmul(qeixo(.3, .2, .933, o.g + G.T * (o.tp === 'b' ? 1.3 : 2.2)), qeixo(1, 0, 0, o.g + G.T * .7));
-      if (!o.foi && M.ant && valeCorte(o, r)) { g = varre(M.ant, M, Math.max(dt, .004), o.p, RAIO[o.tp] + (o.tp === 'b' ? -.035 : G.N.folga)); if (g && g.v > (o.tp === 'b' ? 1.9 : 1.3)) cortou(G, i, o, g); }
+      if (!o.foi && M.ant && valeCorte(o, r)) { g = varre(M.ant, M, Math.max(dt, .004), o.p, RAIO[o.tp] + (o.tp === 'b' ? -.035 : G.N.folga)); if (g && g.v > (o.tp === 'b' ? 2.6 : 1.2)) cortou(G, i, o, g); }
       if (!o.foi && !o.err && o.tp !== 'b' && !valeCorte(o, r) && r < 0) { o.err = 1; P.perdeu++; seqMuda(G, i, DEGRAU[Math.max(0, P.mult - 2)]); G.ev('perdeu', { i: i, o: o }); }
       if (o.foi || some(o, r)) L.splice(k, 1);
     }
@@ -2525,10 +2535,10 @@ function partidaAnda(G, dt) {
 /* --- robô: escolhe um alvo de cada vez, prepara do lado e passa a lâmina na hora certa --- */
 var ROB = [{ acerta: .66, risco: .35, bomba: .1 }, { acerta: .76, risco: .5, bomba: .07 }, { acerta: .84, risco: .62, bomba: .05 }];
 /* para que lado apontar para a lâmina passar por (x, z), vistos da câmera */
-function mira(x, z) { var u = [0, 1, 0], P = [x * 2.15, YC - .1, z * 2.15 + CAM[2]], k; for (k = 0; k < 5; k++) u = vnorm(vsoma(P, maoDe(u, [0, 0, 0]), -1)); return u; }
+function mira(x, z) { var u = [0, 1, 0], P = [x * 2.15, YC - .1, z * 2.15 + CAM[2]], k; for (k = 0; k < 14; k++) u = vnorm(vsoma(vvez(u, .6), vnorm(vsoma(P, maoDe(u, [0, 0, 0]), -1)), .4)); return u; }
 function roboMexe(G, i, dt) {
   var M = G.M[i], R = ROB[G.op.nivel], A = M.rob, L = G.vivos[i], k, o, b = null, P, f, u, x, z, r, c; if (A && (A.o.foi && A.f > .6 || A.f > 1.5)) A = M.rob = null;
-  if (!A) { for (k = 0; k < L.length; k++) { o = L[k]; r = o.t - G.T; if (o.visto || o.foi || r > .5 || r < -.02) continue; if (!b || o.t < b.t) b = o; } if (b) { b.visto = 1; if (Math.random() < (b.tp === 'b' ? R.bomba : R.acerta)) { c = b.tp === 'n' && Math.random() < R.risco ? b.d : Math.random() * 3.14; if (Math.cos(c) * M.u[0] + Math.sin(c) * (M.u[2] - .1) > 0) c += Math.PI; A = M.rob = { o: b, dx: Math.cos(c), dz: Math.sin(c), f: 0 }; } } }
+  if (!A) { for (k = 0; k < L.length; k++) { o = L[k]; r = o.t - G.T; if (o.visto || o.foi || r > .4 || r < -.02) continue; if (!b || o.t < b.t) b = o; } if (b) { b.visto = 1; if (Math.random() < (b.tp === 'b' ? R.bomba : R.acerta)) { c = b.tp === 'n' && Math.random() < R.risco ? b.d : Math.random() * 3.14; if (Math.cos(c) * M.u[0] + Math.sin(c) * (M.u[2] - .1) > 0) c += Math.PI; A = M.rob = { o: b, dx: Math.cos(c), dz: Math.sin(c), f: 0 }; } } }
   if (A) { r = A.o.t - G.T; f = A.f = (.07 - r) / .14; P = proj(lugar(G, A.o, limita(r, -.05, .07))); k = -.24 + limita(f, 0, 1) * .48; u = mira(P[0] + A.dx * k, P[1] + A.dz * k); c = f > 0 && f < 1.05 ? 1 : 1 - Math.exp(-dt / .07); } else { x = Math.sin(G.T * 1.1 + i) * .06; z = -.1 + Math.sin(G.T * 1.7) * .03; u = mira(x, z); c = 1 - Math.exp(-dt / .25); }
   k = qbase(u, [0, -.3, 1]); M.q = qmeio(M.q, k, c); M.w = null; M.p = [0, 0, 0]; if (c === 1) M.qr = M.q;
 }
@@ -2784,7 +2794,7 @@ function imgsAbre(L, ok) { var f = L.length; if (!f) return ok(); L.forEach(func
 /* ===== CELULAR: vira a espada. Os sensores viram direção, giro e deslocamento; a TV decide o que foi cortado. O leitor de sensores veio da Raquetada ===== */
 /* Eixos do jogo: x para a direita, y para a TV, z para cima. No celular, a ponta de cima é a ponta da lâmina */
 function sensorNovo(manda, golpe) {
-  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), qr: null, psi: 0, p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, calmo: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9 }, g0 = Math.PI / 180;
+  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), qr: null, psi: 0, p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, calmo: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9 }, g0 = Math.PI / 180;
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   /* para onde o celular aponta no chão: vale com ele deitado (ponta) ou em pé (costas) */
   function rumo(q) { var u = qgira(q, [0, 1, 0]), n = qgira(q, [0, 0, -1]), x = u[0] + n[0], y = u[1] + n[1]; return x * x + y * y < .02 ? null : Math.atan2(-x, y); }
@@ -2806,12 +2816,13 @@ function sensorNovo(manda, golpe) {
     var t = performance.now(), dt = Math.min(.05, (t - S.tm) / 1000), g = e.accelerationIncludingGravity, a = e.acceleration, up, c, k; S.tm = t; if (!g || g.x === null || !S.tem) return; up = qgira(qconj(S.q), [0, 0, 1]); c = vdot([g.x, g.y, g.z], up);
     /* iPhone e Android contam a gravidade com sinal trocado: descobre sozinho */
     if (Math.abs(Math.abs(c) - 9.8) < 1.5) S.sinal = limita(S.sinal + (c > 0 ? 1 : -1), -20, 20); if (Math.abs(S.sinal) < 5) return; k = S.sinal > 0 ? 1 : -1;
-    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(S.q, a); if (vtam(a) < .45) a = [0, 0, 0];
-    S.vl = vvez(vsoma(S.vl, a, dt), Math.exp(-dt / .24)); S.p = vvez(vsoma(S.p, S.vl, dt), Math.exp(-dt / .4)); k = vtam(S.p); if (k > .5) S.p = vvez(S.p, .5 / k);
+    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(S.q, a); c = vtam(a); g = vtam(S.w); if (c < .3) a = [0, 0, 0];
+    /* mão parada zera a velocidade, e o erro do sensor não se acumula. O lugar volta ao meio devagar com a mão calma e depressa depois de um golpe */
+    S.quieto = c < .5 && g < .8 ? S.quieto + dt : 0; S.vl = vvez(vsoma(S.vl, a, dt), Math.exp(-dt / (S.quieto > .06 ? .05 : g > 4 ? .5 : 1.4))); S.p = vvez(vsoma(S.p, S.vl, dt), Math.exp(-dt / (g > 4 ? .5 : 2.2))); k = vtam(S.p); if (k > .45) { S.p = vvez(S.p, .45 / k); if (vdot(S.vl, S.p) > 0) S.vl = vvez(S.vl, .5); }
   };
   function envia(ja) { var k = function (v, e) { return Math.round(v * e); }, m = [++S.n].concat(S.q.map(function (x) { return k(x, 1000); }), S.p.map(function (x) { return k(x, 1000); }), S.prev.map(function (x) { return k(x, 50); })); manda(m, ja); }
   /* sem sensor: o dedo leva a ponta da lâmina */
-  S.toque = function (x, y, fim) { var t = performance.now(), v; S.tem = true; if (!fim) { S.q = qbase([x * .95, .75, y * .95 + .1], [0, -.3, 1]); if (S.td) { v = Math.abs(x - S.td[0]) + Math.abs(y - S.td[1]); if (v > .16 && t - S.tz > 260) { S.tz = t; golpe(.5); } } S.td = [x, y]; } else S.td = null; S.prev = [0, 0, 0]; envia(false); };
+  S.toque = function (x, y, fim) { var t = performance.now(), v; S.tem = true; if (!fim) { S.q = qbase([x * .8, .8, y * .75 - .12], [0, -.3, 1]); if (S.td) { v = Math.abs(x - S.td[0]) + Math.abs(y - S.td[1]); if (v > .16 && t - S.tz > 260) { S.tz = t; golpe(.5); } } S.td = [x, y]; } else S.td = null; S.prev = [0, 0, 0]; envia(false); };
   S.liga = function (ok) { // no iPhone precisa ser chamado dentro de um toque
     var D = window.DeviceOrientationEvent, M = window.DeviceMotionEvent, L = []; function ouve() { addEventListener('deviceorientation', S.gira); addEventListener('devicemotion', S.move); setTimeout(function () { ok(S.tem); }, 900); }
     try { if (D && D.requestPermission) L.push(D.requestPermission()); if (M && M.requestPermission) L.push(M.requestPermission()); } catch (e) {} if (L.length) Promise.all(L).then(ouve, ouve); else ouve();
@@ -2860,7 +2871,7 @@ function controleInicia(cod) {
   function jogo() {
     var eu = s, o = 1 - s, t, c = $('c-mao'), k, w, h; mostraEsp(); if (!minha && gl) { minha = 1; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(innerWidth * k); h = Math.round(innerHeight * k); espadaSo(R, qbase([0, .02, 1], [0, -1, 0]), w, h, .92, .07); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); }
     por($('c-placar'), '<b>' + E.pt[eu] + '</b><span>' + esc(E.g[eu][0]) + '<br>x<br>' + esc(E.g[o] ? E.g[o][0] : 'Robô') + '</span><b class="ou">' + E.pt[o] + '</b>');
-    if (E.f === 'pausa') t = 'Duelo pausado'; else if (E.co) t = S.dedo ? 'Arraste o dedo para cortar' : 'Aponte para a TV e segure firme'; else t = E.mu > 1 ? 'Seus pontos valem x' + E.mu : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.co || E.mu > 1 ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
+    if (E.f === 'pausa') t = 'Duelo pausado'; else if (E.co) t = S.dedo ? 'Arraste o dedo para cortar' : 'Aponte para a TV. Mova a mão e a espada vai junto'; else t = E.mu > 1 ? 'Seus pontos valem x' + E.mu : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.co || E.mu > 1 ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
   }
   function fim() { por($('c-fimt'), '<h2>' + (E.fim === s ? 'Você venceu!' : E.fim < 0 ? 'Empate' : 'Fim do duelo') + '</h2><p>' + E.pt[s] + ' a ' + E.pt[1 - s] + '</p>' + (E.h ? '<button class="vai" data-a="denovo" data-x="0">Revanche</button><button data-a="sala" data-x="0">Trocar espada ou nível</button>' : '<p>' + esc(E.g[1 - s] ? E.g[1 - s][0] : '') + ' escolhe se tem revanche.</p>')); }
   /* --- sem sensor --- */
@@ -2871,7 +2882,7 @@ function controleInicia(cod) {
 }
 
 /* ===== JOGO NA TV: sala, as duas metades da tela, brilhos, placar e fim. As regras ficam em 3-partida.js ===== */
-var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 1, dur: 180 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], ped: [[], []], fai: [[], []], num: [[], []], ond: [[], []], ras: [[], []], treme: [0, 0], clar: [0, 0], verm: [0, 0], vit: [], t: 0 }, Q = { ult: 0, lin: 0 };
+var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 1, dur: 180 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], ped: [[], []], fai: [[], []], num: [[], []], ond: [[], []], ras: [[], []], treme: [0, 0], emp: [[0, 0], [0, 0]], clar: [0, 0], verm: [0, 0], vit: [], t: 0 }, Q = { ult: 0, lin: 0 };
 function nomeDe(i) { var g = J.gente[i]; return g ? g.nome : 'Robô'; }
 function espDe(i) { var g = J.G && J.fase !== 'lobby' ? J.G.jog[i] : J.gente[i]; return g ? g.r : espadaNova(i); }
 function dono1() { for (var s = 0; s < 2; s++) if (J.gente[s] && J.sala.vivo(s)) return s; return J.gente[0] ? 0 : 1; }
@@ -2926,7 +2937,7 @@ function avisoPausa() { if (J.pausa) { musicaPara(); aviso('Pausa<small>' + esc(
 function meio(i, h, k) { var d = $('a' + i); d.innerHTML = h; d.className = 'am on' + (k ? ' ' + k : ''); clearTimeout(d.t); d.t = setTimeout(function () { d.className = 'am'; }, 1300); }
 function evento(n, d) {
   var G = J.G, i = d.i, x = i ? .5 : -.5, o = d.o, j; if (n === 'conta') { aviso('<span class="num">' + d.n + '</span>', 1.1, 'so'); toca('conta'); } else if (n === 'vale') { aviso('<span class="num">Valendo!</span>', .8, 'so'); toca('vale'); }
-  else if (n === 'corte') { J.hb[i] = [J.hb[i][0] + 1, d.forte || d.risco ? 4 : 2]; if (J.gente[i]) J.sala.estado(i, true); /* o celular vibra já */ toca(o.tp === 'o' ? 'ouro' : 'corte', d.forte ? 1 : .5, x, i); estilhaca(i, o, d.g); J.num[i].push({ p: o.p.slice(), t: 0, s: '+' + d.n, k: d.risco || o.tp === 'o' ? 1 : 0 }); J.clar[i] = Math.min(1, J.clar[i] + .3); }
+  else if (n === 'corte') { J.hb[i] = [J.hb[i][0] + 1, d.forte || d.risco ? 4 : 2]; if (J.gente[i]) J.sala.estado(i, true); /* o celular vibra já */ toca(o.tp === 'o' ? 'ouro' : 'corte', d.forte ? 1 : .5, x, i); estilhaca(i, o, d.g); J.num[i].push({ p: o.p.slice(), t: 0, s: '+' + d.n, k: d.risco || o.tp === 'o' ? 1 : 0 }); J.clar[i] = Math.min(1, J.clar[i] + .3); x = d.forte ? .014 : .007; J.emp[i] = [d.g.dx * x, d.g.dz * x]; }
   else if (n === 'bomba') { J.hb[i] = [J.hb[i][0] + 1, -1]; if (J.gente[i]) J.sala.estado(i, true); toca('bomba', 1, x, i); explode(i, o.p); J.treme[i] = 1; J.verm[i] = 1; J.num[i].push({ p: o.p.slice(), t: 0, s: '-' + Math.abs(d.n), k: 2 }); meio(i, 'Bomba!', 'ruim'); }
   else if (n === 'perdeu') { if (G.P[i].mult > 1) toca('falha', 1, x, i); } else if (n === 'sobe') { toca('sobe', 1, x, i); meio(i, 'Pontos x' + d.m); } else if (n === 'ataque') { toca('ataque', 1, -x); j = 1 - i; meio(j, 'Bombas de ' + esc(G.jog[i].nome) + '!', 'ruim'); meio(i, 'Você mandou bombas!'); if (J.gente[j]) recadoPara(j, 'Cuidado: bombas!'); }
   else if (n === 'final') { aviso('Reta final<small>Tudo vale o dobro</small>', 2); toca('final'); } else if (n === 'acabou') fimMostra();
@@ -2953,14 +2964,14 @@ function mede(t) { Q.n = (Q.n || 0) + 1; if (!Q.m0) Q.m0 = t; if (t - Q.m0 < 150
 /* --- brilhos e pedaços --- */
 function alvoCor(i, tp) { return tp === 'b' ? [1, .07, .05] : tp === 'o' ? [1, .68, .12] : J.cores[i].alvo; }
 function estilhaca(i, o, g) {
-  var n = planoDe(o.p, g.dx, g.dz), q = qconj(o.q), S = parte(SOLIDOS[o.tp], qgira(q, n), (Math.random() - .5) * .3), c = alvoCor(i, o.tp), k, s, v, a; for (k = 0; k < 2; k++) if (S[k].length) { s = k ? -1 : 1; J.ped[i].push({ v: malhaDe(S[k], 1), p: o.p.slice(), q: o.q, r: RAIO[o.tp], cor: c, t: 0, vel: [n[0] * s * 1.5 + g.dx * 1.1, 1.6, n[2] * s * 1.5 + g.dz * 1.1 + .5], e: vnorm([g.dx + Math.random() - .5, s, g.dz]), w: 4 + Math.random() * 4 }); } while (J.ped[i].length > 10) J.ped[i].shift();
-  for (k = 0; k < 14; k++) { a = (Math.random() - .5) * 1.4; s = Math.random() < .5 ? -1 : 1; v = 1.2 + Math.random() * 3.4; J.fai[i].push({ p: o.p.slice(), v: [(g.dx * Math.cos(a) - g.dz * Math.sin(a)) * v * (k % 3 ? 1 : s), (Math.random() - .5) * 2, (g.dz * Math.cos(a) + g.dx * Math.sin(a)) * v * (k % 3 ? 1 : s)], t: 0, d: .25 + Math.random() * .35, c: c }); } J.ond[i].push({ p: o.p.slice(), t: 0, d: .22, r: .42, c: c, dx: g.dx, dz: g.dz }); limpaFai(i);
+  var n = planoDe(o.p, g.dx, g.dz), q = qconj(o.q), S = parte(SOLIDOS[o.tp], qgira(q, n), (Math.random() - .5) * .3), c = alvoCor(i, o.tp), k, s, v, a, h = limita(g.v * .3, .9, 2.8); /* os pedaços levam a força do golpe */ for (k = 0; k < 2; k++) if (S[k].length) { s = k ? -1 : 1; J.ped[i].push({ v: malhaDe(S[k], 1), p: o.p.slice(), q: o.q, r: RAIO[o.tp], cor: c, t: 0, vel: [n[0] * s * 1.5 + g.dx * h, 1.2, n[2] * s * 1.5 + g.dz * h + .8], e: vnorm([g.dx + Math.random() - .5, s, g.dz]), w: 3 + h * 2.5 + Math.random() * 3 }); } while (J.ped[i].length > 10) J.ped[i].shift();
+  for (k = 0; k < 14; k++) { a = (Math.random() - .5) * 1.4; s = Math.random() < .5 ? -1 : 1; v = (1 + Math.random() * 2.6) * (.7 + h * .4); J.fai[i].push({ p: o.p.slice(), v: [(g.dx * Math.cos(a) - g.dz * Math.sin(a)) * v * (k % 3 ? 1 : s), (Math.random() - .5) * 2, (g.dz * Math.cos(a) + g.dx * Math.sin(a)) * v * (k % 3 ? 1 : s)], t: 0, d: .25 + Math.random() * .35, c: c }); } J.ond[i].push({ p: o.p.slice(), t: 0, d: .22, r: .42, c: c, dx: g.dx, dz: g.dz }); limpaFai(i);
 }
 function explode(i, p) { var k, a, b, v; for (k = 0; k < 34; k++) { a = Math.random() * 6.28; b = Math.random() * 2 - 1; v = 1.5 + Math.random() * 4; J.fai[i].push({ p: p.slice(), v: [Math.cos(a) * v, b * 2, Math.sin(a) * v], t: 0, d: .4 + Math.random() * .5, c: k % 3 ? [1, .3, .06] : [1, .8, .4] }); } J.ond[i].push({ p: p.slice(), t: 0, d: .4, r: 1.1, c: [1, .25, .08], bum: 1 }); limpaFai(i); }
 function limpaFai(i) { var L = J.fai[i]; if (L.length > 90) L.splice(0, L.length - 90); }
 function brilhosAndam(dt) {
   var i; function vive(L, f) { var k, j = 0; for (k = 0; k < L.length; k++) { L[k].t += dt; if (f(L[k])) L[j++] = L[k]; } L.length = j; }
-  for (i = 0; i < 2; i++) { vive(J.ped[i], function (o) { o.vel[2] -= 6.5 * dt; o.p = vsoma(o.p, o.vel, dt); o.q = qnorm(qmul(qeixo(o.e[0], o.e[1], o.e[2], o.w * dt), o.q)); return o.t < 1.1; }); vive(J.fai[i], function (o) { o.v[2] -= 5 * dt; o.v = vvez(o.v, Math.exp(-dt * 2)); o.p = vsoma(o.p, o.v, dt); return o.t < o.d; }); vive(J.num[i], function (o) { o.p[2] += dt * .55; return o.t < .8; }); vive(J.ond[i], function (o) { return o.t < o.d; }); J.treme[i] *= Math.exp(-dt / .12); J.clar[i] *= Math.exp(-dt / .16); J.verm[i] *= Math.exp(-dt / .25); }
+  for (i = 0; i < 2; i++) { vive(J.ped[i], function (o) { o.vel[2] -= 8.5 * dt; o.p = vsoma(o.p, o.vel, dt); o.q = qnorm(qmul(qeixo(o.e[0], o.e[1], o.e[2], o.w * dt), o.q)); return o.t < 1.1; }); vive(J.fai[i], function (o) { o.v[2] -= 5 * dt; o.v = vvez(o.v, Math.exp(-dt * 2)); o.p = vsoma(o.p, o.v, dt); return o.t < o.d; }); vive(J.num[i], function (o) { o.p[2] += dt * .55; return o.t < .8; }); vive(J.ond[i], function (o) { return o.t < o.d; }); J.treme[i] *= Math.exp(-dt / .12); J.emp[i] = [J.emp[i][0] * Math.exp(-dt / .07), J.emp[i][1] * Math.exp(-dt / .07)]; J.clar[i] *= Math.exp(-dt / .16); J.verm[i] *= Math.exp(-dt / .25); }
 }
 /* --- arena: cores e batida --- */
 function coresDe(i) { var c = CORES[espDe(i).c]; return { a: rgbDe(c[1]), b: rgbDe(c[2]), alvo: rgbDe(c[3]) }; }
@@ -2973,20 +2984,21 @@ function cenaMontar(dt) {
   /* capa, sala e fim: arena inteira, com as espadas grandes. Na sala elas seguem os celulares */
   var t = J.t, L = J.fase === 'lobby', v = { x: 0, w: 1, larga: 1, olho: CAM, alvo: CALVO, fov: .86, esp: [], sol: [], ped: [] }, A = { a: rgbDe(espDe(0) ? CORES[espDe(0).c][1] : '#19c8ff'), b: rgbDe(CORES[espDe(1).c][1]) }, M, k, q, r, al; if (J.fase === 'abre') A = { a: rgbDe('#19c8ff'), b: rgbDe('#c03cff') }; luzes(v, A, t * .5, .85, 0, 0);
   if (J.fase === 'fim') { k = J.vence < 0 ? 0 : J.vence; r = G.jog[k].r; v.esp.push({ r: r, q: qmul(qbase([.18, .1, 1], [0, -1, .1]), qeixo(0, 1, 0, t * .9)), c: [-.72, .55, 1.1 + Math.sin(t * 1.3) * .02], cor: rgbDe(CORES[r.c][1]) }); return [v]; }
-  for (i = 0; i < 2; i++) { M = J.gente[i]; if (L && !M) continue; k = i ? 1 : -1; r = espDe(i); if (!J.vit[i]) J.vit[i] = { q: [0, 0, 0, 1] }; al = L && M && M.q && t - M.mexeu < 2 ? M.q : L ? qbase([k * .25, .2, 1], [0, -1, .2]) : qmul(qbase([k * -.62, .05, 1], [0, -1, 0]), qeixo(0, 1, 0, Math.sin(t * .7 + i) * .5)); J.vit[i].q = qmeio(J.vit[i].q, al, dt ? 1 - Math.exp(-dt / .03) : 1); q = J.vit[i].q; v.esp.push({ r: r, q: q, c: L ? [i ? .12 : -.72, .8, 1.14] : [k * .34, .72, 1.03 + Math.sin(t * 1.1 + i * 2) * .012], cor: rgbDe(CORES[r.c][1]), esc: L ? .78 : .76 }); } return [v];
+  for (i = 0; i < 2; i++) { M = J.gente[i]; if (L && !M) continue; k = i ? 1 : -1; r = espDe(i); if (!J.vit[i]) J.vit[i] = { q: [0, 0, 0, 1] }; q = L && M && M.q && t - M.mexeu < 2; al = q ? M.q : L ? qbase([k * .25, .2, 1], [0, -1, .2]) : qmul(qbase([k * -.62, .05, 1], [0, -1, 0]), qeixo(0, 1, 0, Math.sin(t * .7 + i) * .5)); J.vit[i].q = qmeio(J.vit[i].q, al, dt ? 1 - Math.exp(-dt / .03) : 1); al = [0, 0]; if (q) { q = qgira(M.q, [0, 1, 0]); al = [limita(q[0] * .16 + M.p[0] * .6, -.22, .22), limita(q[2] * .12 + M.p[2] * .6, -.2, .2)]; } J.vit[i].d = J.vit[i].d ? [mistura(J.vit[i].d[0], al[0], dt ? 1 - Math.exp(-dt / .05) : 1), mistura(J.vit[i].d[1], al[1], dt ? 1 - Math.exp(-dt / .05) : 1)] : al; al = J.vit[i].d; q = J.vit[i].q; v.esp.push({ r: r, q: q, c: L ? [(i ? .12 : -.72) + al[0], .8, 1.14 + al[1]] : [k * .34, .72, 1.03 + Math.sin(t * 1.1 + i * 2) * .012], cor: rgbDe(CORES[r.c][1]), esc: L ? .78 : .76 }); } return [v];
 }
+function catmull(a, b, c, d, t) { return [0, 1, 2].map(function (i) { return .5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t * t * t); }); }
 function metade(G, i, dt) {
   var M = G.M[i], C = J.cores[i], r = G.jog[i].r, cor = C.a, v = { x: i * .5, w: .5, olho: CAM, alvo: CALVO, fov: CFOV, esp: [], sol: [], ped: J.ped[i].map(function (o) { o.k = o.t > .7 ? Math.max(0, 1 - (o.t - .7) / .4) : 1; return o; }) }, T = G.T, tr = J.treme[i], R = J.ras[i], u = M.u, k;
-  luzes(v, C, Math.max(0, T), T < 0 ? .45 + .45 * (1 + T / ESPERA) : G.final ? 1.15 : 1, J.verm[i], J.clar[i]); v.trx = Math.sin(J.t * 71) * tr * .035; v.try = Math.cos(J.t * 83) * tr * .035; v.esp.push({ r: r, q: M.qr || M.q, c: M.c, cor: cor, k: T < -2.4 ? Math.max(0, (T + ESPERA)) : 1 });
-  if (dt) { R.unshift({ a: vsoma(M.c, u, .45), b: vsoma(M.c, u, LAM), t: J.t }); while (R.length > 14 || (R.length && J.t - R[R.length - 1].t > .17)) R.pop(); }
+  luzes(v, C, Math.max(0, T), T < 0 ? .45 + .45 * (1 + T / ESPERA) : G.final ? 1.15 : 1, J.verm[i], J.clar[i]); v.trx = Math.sin(J.t * 71) * tr * .035 + J.emp[i][0]; v.try = Math.cos(J.t * 83) * tr * .035 + J.emp[i][1]; v.esp.push({ r: r, q: M.qr || M.q, c: M.c, cor: cor, k: T < -2.4 ? Math.max(0, (T + ESPERA)) : 1 + J.clar[i] * .5 });
+  if (dt) { R.unshift({ a: vsoma(M.c, u, .45), b: vsoma(M.c, u, LAM), t: J.t }); while (R.length > 16 || (R.length && J.t - R[R.length - 1].t > .2)) R.pop(); }
   G.vivos[i].forEach(function (o) { if (!o.p) return; var d = o.p[1] - CAM[1], f = limita((34 - d) / 8, .25, 1), b = o.tp === 'b' ? .55 + .6 * Math.pow(Math.abs(Math.sin(T * 7)), 2) : 1; if (d > .35) v.sol.push({ tp: o.tp, q: o.q, p: o.p, r: RAIO[o.tp], cor: alvoCor(i, o.tp), luz: [f, b] }); });
   v.F = function (F) {
-    var k, a, b, n, x, y, w, c, o; /* traços de luz correndo na pista, no tempo da música */
+    var k, a, b, n, x, y, w, c, o, d, e, f, g, h, p, q, z; /* traços de luz correndo na pista, no tempo da música */
     for (k = 0; k < 7; k++) { y = ((k * 4.6 - T / TEMPO * 4.6) % 32.2 + 32.2) % 32.2 + .2; a = .5 * limita((30 - y) / 10, 0, 1) * limita(y / 2, 0, 1); for (n = -1; n < 2; n += 2) quadro4(F, [[n * 1.03 - .1, y, .05], [n * 1.03 + .1, y, .05], [n * 1.03 + .1, y + 1.5, .05], [n * 1.03 - .1, y + 1.5, .05]], UVB, C.b, a); }
     /* sombra de luz dos alvos na pista e brilho em volta deles */
     v.sol.forEach(function (o) { c = o.cor; b = o.r; a = o.luz[0]; n = limita((16 - o.p[1]) / 10, 0, 1); brilhoEm(F, o.p, b * (o.tp === 'b' ? 2.5 : 2.3), c, (o.tp === 'b' ? .5 * o.luz[1] : .3) * a); if (n > 0 && o.p[2] > .2) quadro4(F, [[o.p[0] - .26, o.p[1] - .3, .03], [o.p[0] + .26, o.p[1] - .3, .03], [o.p[0] + .26, o.p[1] + .3, .03], [o.p[0] - .26, o.p[1] + .3, .03]], UVB, c, .4 * n); });
     /* rastro da lâmina */
-    for (k = 1; k < R.length; k++) { a = R[k - 1]; b = R[k]; x = vtam(vsoma(a.b, b.b, -1)) / Math.max(.008, a.t - b.t); w = limita((x - 2) / 7, 0, 1) * .55; if (w < .02) continue; n = Math.max(0, 1 - (J.t - a.t) / .17); y = Math.max(0, 1 - (J.t - b.t) / .17); quadro4(F, [a.a, a.b, b.b, b.a], UVC, cor, [0, w * n * n, w * y * y, 0]); }
+    for (k = 1; k < R.length; k++) { a = R[k - 1]; b = R[k]; x = vtam(vsoma(a.b, b.b, -1)) / Math.max(.008, a.t - b.t); w = limita((x - 2) / 7, 0, 1) * .55; if (w < .02) continue; n = Math.max(0, 1 - (J.t - a.t) / .2); y = Math.max(0, 1 - (J.t - b.t) / .2); c = R[Math.max(0, k - 2)]; o = R[Math.min(R.length - 1, k + 1)]; d = x * (a.t - b.t) > .12 ? 4 : 1; /* em arco, sem quinas */ for (e = 0, p = a.a, q = a.b; e < d; e++) { f = (e + 1) / d; g = f === 1 ? b.a : catmull(c.a, a.a, b.a, o.a, f); h = f === 1 ? b.b : catmull(c.b, a.b, b.b, o.b, f); z = mistura(n, y, e / d); f = mistura(n, y, f); quadro4(F, [p, q, h, g], UVC, cor, [0, w * z * z, w * f * f, 0]); p = g; q = h; } }
     J.fai[i].forEach(function (o) { k = 1 - o.t / o.d; riscaLuz(F, o.p, vsoma(o.p, o.v, -.035), .016, .004, o.c, [1.1 * k, .2 * k]); });
     J.ond[i].forEach(function (o) { k = o.t / o.d; if (o.bum) { brilhoEm(F, o.p, .5 + o.r * k, o.c, 1.4 * (1 - k)); brilhoEm(F, o.p, .3 + o.r * k * 1.3, [1, .6, .3], .8 * (1 - k), UVA); } else { a = [o.dx, 0, o.dz]; w = o.r * (.5 + k); riscaLuz(F, vsoma(o.p, a, -w), vsoma(o.p, a, w), .05 * (1 - k), .05 * (1 - k), [1, 1, 1], .9 * (1 - k)); brilhoEm(F, o.p, .34, o.c, .7 * (1 - k)); } });
     J.num[i].forEach(function (o) { k = o.t < .1 ? o.t / .1 : o.t > .5 ? 1 - (o.t - .5) / .3 : 1; x = (o.p[1] - CAM[1]) / 2.1; numeroEm(F, [o.p[0], o.p[1] - .2, o.p[2] + .1], o.s, (o.k ? .22 : .16) * x * (1.25 - .25 * Math.min(1, o.t / .12)), o.k === 2 ? [1, .25, .2] : o.k ? [1, .85, .35] : [1, 1, 1], k); });
