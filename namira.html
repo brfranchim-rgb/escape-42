@@ -77,6 +77,8 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#2a2d33;curso
 #b-pula,#c-tv{display:none}.cal #c-placar,.cal #b-rec,.cal #b-cen,.cal #b-pau{display:none}.cal #b-pula{display:block;left:1rem;width:10rem}.canh #b-pula{left:auto;right:1rem}.cal #c-dica{left:1rem;right:1rem;font-size:2.05rem}.cal #c-tv{display:block;position:absolute;left:34%;bottom:1.6rem;width:8rem;height:8.6rem;margin-left:-4rem;background:#14161a;border:.4rem solid #fff;border-radius:.5rem}.canh #c-tv{left:66%!important}#c-tv i{position:absolute;left:.1rem;top:.1rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#c5281f;border:.4rem solid #ffb52e}#c-tv.dois i{left:auto;top:auto;right:.1rem;bottom:.1rem}#c-tv.tres i{left:50%;top:50%;margin:-1.1rem 0 0 -1.1rem}
 #cel>#c-rec{top:20rem;width:30rem;margin-left:-15rem;background:#fff;color:#14100a;font-weight:700;font-size:2.2rem;padding:1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;z-index:6}#c-rec.on{opacity:1!important}#c-jogo #c-rec{position:absolute;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;top:.6rem;left:56%;width:28rem;margin-left:-14rem;font-size:2rem;padding:1rem .6rem;text-align:center;background:#fff!important;color:#14100a!important;border-radius:.5rem;z-index:9}
 #cel>#c-rede{display:none;left:0;bottom:0;width:100%;margin:0;background:#c5281f;font-size:1.7rem;padding:.4rem;z-index:7}
+.am.aj{font-size:3.4rem;line-height:1.2;color:#fff}
+#f-min{line-height:1.25}
 </style></head><body>
 <div id="tv"><canvas id="c"></canvas><div id="pal">
   <div id="hud"><div id="meio"></div>
@@ -3025,14 +3027,17 @@ function sensorNovo(manda) {
   /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois primeiros alvos da calibração.
      y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam na calibração e no botão "Mira no meio": nunca sozinhos */
   var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, med: 0, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, giro: -1, q: null,
-    par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
+    par: { base: 6.5, vel: 9.4, tv: .03, lead: .06, lim: .25, gv: 1.1, v0: 3.6 }, parG: { base: 6, vel: 15.3, tv: .073, lead: .028, lim: .43, gv: 1, v0: 2.4 }, atraso: 0, by: 0, bp: 0 }, g0 = Math.PI / 180;
   /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
-  var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
+  var ATR = [0, 25, 50, 75, 100], NG = 20, GI = [0, 0, 0, 0, 0, 0, 0, 0], GE = zeros(NG), GM = 0, GR = zeros(NG), GRM = 0, JAN = [], HG = [], HF = [], PR = [];
+  function zeros(n) { var L = []; while (L.length < n) L.push(0); return L; }
+  /* valor guardado num instante passado, entre duas leituras */
+  function noTempo(H, t, n) { var i = H.length - 1, a, b, k, r = [], j; if (i < 0) return null; while (i > 0 && H[i][0] > t) i--; a = H[i]; b = H[i + 1] || a; k = b[0] > a[0] ? limita((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; for (j = 1; j <= n; j++) r.push(a[j] + (b[j] - a[j]) * k); return r; }
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
-  /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal */
-  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; zeraV(); envia(true); };
+  /* inclinado mais de 26 graus para CIMA, a pessoa estava olhando para a tela do celular: o meio da altura vira a horizontal. Para baixo é braço relaxado, e vale como está */
+  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = r[1] < RETO ? Math.max(r[1], -1.2) : 0; zeraV(); envia(true); };
   /* o cano é o topo do celular, a não ser que os tiros da calibração mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
   S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
   /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
@@ -3040,10 +3045,10 @@ function sensorNovo(manda) {
   /* calibração. a = alvo de cima, à esquerda; b = alvo de baixo, à direita, da metade do jogador, em [rumo, altura]. Dizem o tamanho da TV vista do sofá e onde fica o meio */
   S.alvos = function (a, b) {
     var x = gira(b[0] - a[0]) / (2 * CANTO * ASP), y = (a[1] - b[1]) / (2 * CANTO), r;
-    /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
-    if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
     /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
     if (y < -.03 && x > .03 && x / -y > .4 && x / -y < 2.5) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
+    /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
+    if ((a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
     if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .4 && x / y < 2.5)) return false; r = x / y;
     /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria cai */
     if (r > .7 && r < 1.4) x = y = (x * 11 + y * 14) / 25;
@@ -3051,10 +3056,10 @@ function sensorNovo(manda) {
     if (S.med && Math.abs(x / S.sx - 1) < .35 && Math.abs(y / S.sy - 1) < .35) { x = (x + S.sx) / 2; y = (y + S.sy) / 2; }
     S.sx = x; S.sy = y; S.med = 1; S.y0 = a[0] + gira(b[0] - a[0]) / 2; S.p0 = (a[1] + b[1]) / 2; S.alto = 0; zeraV(); return true;
   };
-  /* terceiro alvo, no meio, já com a mira aparecendo: confirma. Muito longe do que os outros dois disseram, algum tiro saiu errado. aceita: última tentativa, vale o que a pessoa apontou */
+  /* terceiro alvo, no meio, com a mira escondida: a pessoa aponta do jeito confortável, e na altura é esse tiro que manda. O braço costuma descer depois dos dois primeiros. Muito longe do que os outros dois disseram, algum tiro saiu errado. aceita: última tentativa, vale o que a pessoa apontou */
   S.meio = function (c, aceita) {
-    var x = gira(c[0] - S.y0), y = c[1] - S.p0, k = 1 / 3; if (aceita) k = 1; else if (Math.abs(x / S.sx) > .5 || Math.abs(y / S.sy) > .5) return false;
-    S.y0 += x * k; S.p0 += y * k; zeraV(); envia(true); return true;
+    var x = gira(c[0] - S.y0), y = c[1] - S.p0, k = 1 / 3, h = .5 + Math.min(Math.abs(y / S.sy), .5); if (aceita) k = h = 1; else if (Math.abs(x / S.sx) > .6 || Math.abs(y / S.sy) > 2) return false;
+    S.y0 += x * k; S.p0 += y * h; zeraV(); envia(true); return true;
   };
   /* bússola e gravidade juntas: certo a longo prazo, mas o navegador arredonda em 0,1 grau e vira degrau na TV */
   S.gira = function (e) {
@@ -3066,30 +3071,37 @@ function sensorNovo(manda) {
     if (h > .06) S.yaw += gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); S.pitch = k; /* quase em pé não existe rumo: segura o último */
     confere(t);
     if (S.giro < 0 || t - S.tg > 120) { S.fy = S.yaw; S.fp = S.pitch; anda(t, S.par); return; }
-    k = dt > .3 ? 1 : 1 - Math.exp(-dt / S.parG.tau); S.fy += gira(S.yaw - S.fy) * k; S.fp += (S.pitch - S.fp) * k;
+    /* a orientação chega atrasada: compara com onde o giroscópio estava naquele instante, e corrige devagar. O que sobra sempre para o mesmo lado é giroscópio torto */
+    var p = noTempo(HF, t - S.atraso, 2) || [S.fy, S.fp], ey = gira(S.yaw - p[0]), ep = S.pitch - p[1], i; /* quase em pé o giroscópio não vale: cola na orientação */ k = h < .12 || dt > .3 || Math.abs(ey) + Math.abs(ep) > .5 ? 1 : 1 - Math.exp(-dt / .45);
+    S.fy += ey * k; S.fp += ep * k; if (k < 1 && Math.abs(S.gx) + Math.abs(S.gy) < .5) { S.by = limita(S.by + ey * dt * .6, -.05, .05); S.bp = limita(S.bp + ep * dt * .6, -.05, .05); } for (i = 0; i < HF.length; i++) { HF[i][1] += ey * k; HF[i][2] += ep * k; }
   };
   /* giroscópio: liso e sem atraso. Anda com ele e a bússola só corrige devagar */
   S.move = function (e) {
     prumo(e.accelerationIncludingGravity, e.rotationRate);
     var r = e.rotationRate, t = performance.now(), dt = (t - S.tg) / 1000, u, d, h, c, i, wx, wz, dy, dp; if (!r || typeof r.alpha !== 'number' || typeof r.gamma !== 'number') return; S.tg = t; if (!S.q || S.tem !== true || dt <= 0 || dt > .1) return;
     u = qgira(S.q, [0, S.cano, 0]); h = u[0] * u[0] + u[1] * u[1]; if (h < .06) { JAN = []; return; } c = S.cano;
-    for (i = 0; i < 4; i++) { wx = (i & 1 ? r.beta : r.alpha) * (i & 2 ? 1 : g0); wz = (i & 1 ? r.alpha : r.gamma) * (i & 2 ? 1 : g0); d = qgira(S.q, [-wz * c, 0, wx * c]); dy = (u[1] * d[0] - u[0] * d[1]) / h * dt; dp = d[2] / Math.sqrt(h) * dt; GI[i][0] += dy; GI[i][1] += dp; if (i === S.giro) { S.fy += dy; S.fp += dp; S.gx = dy / dt; S.gy = dp / dt; } }
+    for (i = 0; i < 4; i++) { wx = (i & 1 ? r.beta : r.alpha) * (i & 2 ? 1 : g0); wz = (i & 1 ? r.alpha : r.gamma) * (i & 2 ? 1 : g0); d = qgira(S.q, [-wz * c, 0, wx * c]); dy = (u[1] * d[0] - u[0] * d[1]) / h * dt; dp = d[2] / Math.sqrt(h) * dt; GI[i * 2] += dy; GI[i * 2 + 1] += dp; if (i === S.giro) { S.gx = dy / dt + S.by; S.gy = dp / dt + S.bp; S.fy += S.gx * dt; S.fp += S.gy * dt; HF.push([t, S.fy, S.fp]); if (HF.length > 30) HF.shift(); } } HG.push([t].concat(GI)); while (HG.length > 2 && t - HG[1][0] > 520) HG.shift();
     if (S.giro >= 0) anda(t, S.parG);
   };
-  /* fio de prumo: com a mão parada, o peso medido pelo acelerômetro diz a altura de verdade. Se a inclinação do aparelho discorda muito (7 graus), vale o peso */
+  /* fio de prumo: se a inclinação que o aparelho diz discorda muito do peso (11 graus), vale o peso. Só com a mão parada de verdade por um segundo inteiro,
+     porque braço balançando também empurra o acelerômetro e parece inclinação */
   function prumo(a, r) {
-    var t = performance.now(), dt = Math.min((t - S.pt) / 1000, .05), m, v, k, e; S.pt = t; if (!a || typeof a.y !== 'number' || !S.q || S.tem !== true) return; m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
-    if (Math.abs(m - 9.81) > .5 || (r && typeof r.alpha === 'number' && Math.abs(r.alpha) + Math.abs(r.beta) + Math.abs(r.gamma) > 40)) { S.pe = 0; return; }
+    var t = performance.now(), m, v, k, e, i, mi = 9, ma = -9, so = 0; if (!a || typeof a.y !== 'number' || !S.q || S.tem !== true) return; m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    if (Math.abs(m - 9.81) > .6 || Math.abs(S.pitch) > 1.2) { PR = []; return; }
     /* o iPhone dá o peso com o sinal trocado: confere com o lado de cima que a inclinação mostra */
     v = qgira([-S.q[0], -S.q[1], -S.q[2], S.q[3]], [0, 0, 1]); k = v[0] * a.x + v[1] * a.y + v[2] * a.z < 0 ? -1 : 1; e = Math.asin(limita(k * a.y / m * S.cano, -1, 1)) - S.pitch;
-    if (Math.abs(e) < .12 || Math.abs(S.pitch) > 1.2) { S.pe = 0; return; } S.pe += dt; if (S.pe < .2) return; S.dp += e; S.pitch += e; S.fp += e; S.pe = 0; JAN = []; S.hist = [];
+    PR.push([t, e, S.pitch]); while (PR.length > 2 && t - PR[1][0] > 1000) PR.shift(); if (t - PR[0][0] < 1000) return;
+    for (i = 0; i < PR.length; i++) { mi = Math.min(mi, PR[i][1]); ma = Math.max(ma, PR[i][1]); so += PR[i][1] / PR.length; } if (Math.abs(so) < .2 || ma - mi > .1 || Math.abs(PR[0][2] - S.pitch) > .05) return;
+    S.dp += so; S.pitch += so; S.fp += so; PR = []; JAN = []; HF = []; S.hist = [];
   }
-  /* compara o que cada leitura andou em 1/4 de segundo com o que a bússola andou */
+  /* compara o que cada leitura do giroscópio andou em 0,3 segundo com o que a orientação andou, testando também se ela chega atrasada (muito Android atrasa de 30 a 80 ms) */
   function confere(t) {
-    var a, i, x, y, m, k, b; JAN.push([t, S.yaw, S.pitch].concat(GI[0], GI[1], GI[2], GI[3])); while (JAN.length > 2 && t - JAN[1][0] > 250) JAN.shift(); a = JAN[0]; b = JAN[JAN.length - 1]; if (t - a[0] < 200 || t - S.tg > 120) return;
-    x = gira(b[1] - a[1]); y = b[2] - a[2]; m = x * x + y * y; k = .03; GM += (m - GM) * k; GRM += m; for (i = 0; i < 4; i++) { m = Math.pow(x - b[3 + i * 2] + a[3 + i * 2], 2) + Math.pow(y - b[4 + i * 2] + a[4 + i * 2], 2); GE[i] += (m - GE[i]) * k; GR[i] += m; }
-    if (S.giro >= 0) { if (GE[S.giro] > 1.2e-5 + GM * .06) { S.giro = -1; GRM = 0; GR = [0, 0, 0, 0]; } return; }
-    if (GRM < .25) return; for (b = 0, i = 1; i < 4; i++) if (GR[i] < GR[b]) b = i; if (GR[b] < GRM * .04 && GE[b] < 6e-6 + GM * .04) { S.giro = b; S.fy = S.yaw; S.fp = S.pitch; } else { GRM = 0; GR = [0, 0, 0, 0]; }
+    var a, b, x, y, m, k = .03, i, l, n, p, q; JAN.push([t, S.yaw, S.pitch]); while (JAN.length > 2 && t - JAN[1][0] > 300) JAN.shift(); a = JAN[0]; b = JAN[JAN.length - 1]; if (t - a[0] < 220 || t - S.tg > 120 || !HG.length || HG[0][0] > a[0] - 100) return;
+    x = gira(b[1] - a[1]); y = b[2] - a[2]; m = x * x + y * y; GM += (m - GM) * k; GRM += m;
+    for (l = 0; l < ATR.length; l++) { p = noTempo(HG, a[0] - ATR[l], 8); q = noTempo(HG, t - ATR[l], 8); for (i = 0; i < 4; i++) { n = l * 4 + i; m = Math.pow(x - q[i * 2] + p[i * 2], 2) + Math.pow(y - q[i * 2 + 1] + p[i * 2 + 1], 2); GE[n] += (m - GE[n]) * k; GR[n] += m; } }
+    for (b = 0, i = 1; i < NG; i++) if (GR[i] < GR[b]) b = i;
+    if (S.giro >= 0) { n = S.giro + 4 * ATR.indexOf(S.atraso); if (GE[n] > 6e-5 + GM * .2) { S.giro = -1; S.by = S.bp = 0; HF = []; GRM = 0; GR = zeros(NG); } else if (GRM > .4) { if (b % 4 === S.giro) S.atraso = ATR[b >> 2]; GRM = 0; GR = zeros(NG); } return; }
+    if (GRM < .04) return; if (GR[b] < GRM * .12 && GE[b] < 5e-5 + GM * .15) { S.giro = b % 4; S.atraso = ATR[b >> 2]; S.fy = S.yaw; S.fp = S.pitch; HF = []; } GRM = 0; GR = zeros(NG);
   }
   function anda(t, P) {
     var dt = (t - S.tq) / 1000, x, y, v, k, hx, hy; if (dt < .003) return; S.tq = t; x = gira(S.fy - S.y0) / (S.sx * S.mult); y = (S.fp - S.p0) / (S.sy * S.mult);
@@ -3097,7 +3109,7 @@ function sensorNovo(manda) {
       /* o dedo no gatilho empurra o celular de lado: por um instante, mão que estava parada continua parada */
       if (t < S.firme) { k = 1 - Math.pow(.8, dt * 60); x = S.cx + (x - S.cx) * k; y = S.cy + (y - S.cy) * k; }
       /* filtro que abre com a distância: parado tira a tremida, em movimento acompanha. Números achados por medida (testes/mao.js) */
-      hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; k = 1 - Math.exp(-dt * (P.base + v * P.vel)); S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
+      hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; if (P.gv) v += P.gv * Math.sqrt(S.vx * S.vx + S.vy * S.vy); k = 1 - Math.exp(-dt * (P.base + Math.max(0, v - P.v0) * P.vel)); /* v0: velocidade que ainda é tremida da mão */ S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
     /* fora da metade a mira espera na beirada, e volta exata quando a mão volta */
     S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.hist.push([t, S.x, S.y, S.fy, S.fp]); while (S.hist.length > 20) S.hist.shift(); envia(false);
   }
@@ -3108,7 +3120,7 @@ function sensorNovo(manda) {
   S.aperta = function () { var h = antes(); S.mt = h && !S.dedo ? [h[1], h[2]] : [S.x, S.y]; if (Math.abs(S.vx) + Math.abs(S.vy) < .8) S.firme = performance.now() + 110; S.tiros++; S.seg = 1; envia(true); };
   S.larga = function () { if (!S.seg) return; S.seg = 0; envia(true); };
   S.toque = function (x, y) { S.x = limita(x, -ASP, ASP); S.y = limita(y, -1, 1); S.vx = S.vy = 0; envia(false); };
-  function envia(ja) { var P = S.giro < 0 ? S.par : S.parG, r = Math.round, v = Math.sqrt(S.vx * S.vx + S.vy * S.vy), a = v < P.lim ? 0 : Math.min(v - P.lim, 4) / v * P.lead; /* adianta o tempo do caminho até a TV */ manda([++S.n, r(limita(S.x + S.vx * a, -ASP, ASP) * 2000), r(limita(S.y + S.vy * a, -1, 1) * 2000), S.seg, S.tiros, r(S.mt[0] * 2000), r(S.mt[1] * 2000)], ja); } S.envia = envia;
+  function envia(ja) { /* os dois últimos números são a velocidade da mira: a TV usa para continuar o movimento entre um pacote e outro */ var P = S.giro < 0 ? S.par : S.parG, r = Math.round, v = Math.sqrt(S.vx * S.vx + S.vy * S.vy), b = v < P.lim ? 0 : Math.min(v - P.lim, 4) / v, a = b * P.lead; /* adianta o tempo do caminho até a TV */ manda([++S.n, r(limita(S.x + S.vx * a, -ASP, ASP) * 2000), r(limita(S.y + S.vy * a, -1, 1) * 2000), S.seg, S.tiros, r(S.mt[0] * 2000), r(S.mt[1] * 2000), S.dedo ? 0 : r(S.vx * b * 2000), S.dedo ? 0 : r(S.vy * b * 2000)], ja); } S.envia = envia;
   S.liga = function (ok) { // no iPhone precisa ser chamado dentro de um toque
     var L = []; function ouve() { addEventListener('deviceorientation', S.gira); addEventListener('devicemotion', S.move); setTimeout(function () { ok(!!S.tem); }, 900); }
     [window.DeviceOrientationEvent, window.DeviceMotionEvent].forEach(function (D) { try { if (D && D.requestPermission) L.push(D.requestPermission().then(null, function () {})); } catch (e) {} }); if (L.length) Promise.all(L).then(ouve, ouve); else ouve();
@@ -3164,14 +3176,16 @@ function controleInicia(cod) {
     if (calN === 1) { calA = r; calN = 2; }
     else if (calN === 2) { if (S.alvos(calA, r)) calN = 3; else erra(); }
     /* duas voltas erradas: basta o alvo do meio */
-    else if (calE > 1 && Math.abs(r[1]) > RETO && calE < 4) { calE++; calR = 'Aponte o celular para a TV. '; }
+    else if (calE > 1 && r[1] > RETO && calE < 4) { calE++; calR = 'Aponte o celular para a TV. '; }
     else if (S.meio(r, calE > 1)) { P.pede('cal', 4); calN = 1; recado('Calibrado'); return; } else erra();
     P.pede('cal', calR ? 10 + calN : calN); segue();
   }
   function erra() { calE++; calR = 'Não deu certo. '; calN = calE > 1 ? 3 : 1; vibra([60, 60, 60]); }
   toqueEm('b-pula', function () { if (!E || !E.ca) return; if (!S.med) S.zera(); P.pede('cal', 4); });
-  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + E.ca + ' de 3: mire no alvo da TV e puxe o gatilho'); $('c-tv').className = E.ca === 2 ? 'dois' : E.ca === 3 ? 'tres' : ''; }
+  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + E.ca + (E.ca === 3 ? ' de 3: braço confortável, aponte para o alvo do meio e puxe o gatilho' : ' de 3: mire no alvo da TV e puxe o gatilho')); $('c-tv').className = E.ca === 2 ? 'dois' : E.ca === 3 ? 'tres' : ''; }
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); setInterval(function () { if (P && E && (S.seg || S.dedo)) S.envia(false); }, 150);
+  /* conta para a TV como o sensor deste aparelho está sendo lido: 1 sem giroscópio, 2 ou mais = 2 + atraso em ms */
+  var senU = 0; setInterval(function () { var n = S.dedo || !S.tem ? 0 : S.giro < 0 ? 1 : 2 + S.atraso; if (P && E && n && n !== senU) { senU = n; P.pede('sen', n); } }, 3000);
   function estado(d) {
     var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(d.hb[1] === 2 ? [80, 40, 160] : [70, 30, 70]); pisca(); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
     if (d.ca && d.ci !== calI) { calI = d.ci; calN = 1; calR = ''; calE = 0; if (S.dedo) P.pede('cal', 4); else if (d.ca !== 1) P.pede('cal', -1); else if (era) vibra(40); } if (era && era.f !== d.f && S.seg) solta(); segue();
@@ -3249,7 +3263,7 @@ function jogoInicia() {
 }
 function emJogo() { return J.fase === 'joga' || J.fase === 'fim' || J.fase === 'carga'; }
 function pedido(s, a, x) {
-  var g = J.gente[s], h = s === dono1(); if (!g) return; if (J.fase === 'abre') lobby(); if (a === 'arma') { g.arma = armaVale(x); lobbyPinta(); return; }
+  var g = J.gente[s], h = s === dono1(); if (!g) return; if (J.fase === 'abre') lobby(); if (a === 'arma') { g.arma = armaVale(x); lobbyPinta(); return; } if (a === 'sen') { g.sen = x; return; }
   if (J.fase === 'joga') { if (a === 'cal') { calAnda(s, x); return; } if (calibrando()) return; if (a === 'pausa') { J.pausa = !J.pausa; J.quemP = s; avisoPausa(); } else if (a === 'rec' && !J.pausa && J.G.T >= 0) recarrega(J.G, s); return; }
   if (!h || (J.fase !== 'lobby' && J.fase !== 'fim')) return;
   if (a === 'nivel' && NIVEIS[x]) { J.op.nivel = x; } else if (a === 'fase' && x >= 0 && x < 4) { J.op.circ = x === 3; if (x < 3) J.op.fase = x; J.etapa = 0; J.tot = [0, 0]; J.novo = 1; } else if (a === 'comeca') { comeca(); return; } lobbyPinta();
@@ -3263,11 +3277,22 @@ function calAnda(s, x) {
 }
 function calPinta() {
   for (var i = 0; i < 2; i++) { var d = $('k' + i), c = J.cal[i], o = calibrando(), t; d.style.display = o ? 'block' : 'none'; if (!o) continue; d.className = 'cal' + (c ? ' k' + c : '');
-    if (c) t = (J.calE[i] ? '<i>Não deu certo. Tente de novo</i>' : '') + '<small>' + esc(nomeDe(i)) + ', alvo ' + c + ' de 3</small>' + (c === 3 ? 'Agora o do meio' : 'Mire no alvo e atire'); else t = J.gente[i] ? '<small>' + esc(nomeDe(i)) + '</small>Calibrado<small>Esperando ' + esc(nomeDe(1 - i)) + '</small>' : '<small>Robô</small>Pronto'; por($('kt' + i), t); }
+    if (c) t = (J.calE[i] ? '<i>Não deu certo. Tente de novo</i>' : '') + '<small>' + esc(nomeDe(i)) + ', alvo ' + c + ' de 3</small>' + (c === 3 ? 'Braço confortável<small>Aponte para o alvo do meio e atire</small>' : 'Mire no alvo e atire'); else t = J.gente[i] ? '<small>' + esc(nomeDe(i)) + '</small>Calibrado<small>Esperando ' + esc(nomeDe(1 - i)) + '</small>' : '<small>Robô</small>Pronto'; por($('kt' + i), t); }
 }
-/* pacote do celular: [número, x e y da mira x2000, dedo no gatilho, quantos toques já deu, x e y da mira no último toque] */
+/* mira encostada na beirada de cima ou de baixo por 2 segundos e meio: o braço saiu da altura da calibração. Ensina o botão em vez de mexer na mira sozinho */
+function miraPresa(s, d) {
+  var P = J.G.P[s], g = J.gente[s], y = P.mira[1]; if (calibrando() || J.G.T < 1 || P.acabou || Math.abs(y) < .97) { g.presa = 0; return; } g.presa = (g.presa || 0) + d;
+  if (g.presa > 2.5 && !(g.avisei > J.t - 12)) { g.avisei = J.t; meio(s, 'Mira ' + (y < 0 ? 'baixa' : 'alta') + '?<br>Aponte para o meio e toque em "Mira no meio"', 'aj'); clearTimeout($('a' + s).t); $('a' + s).t = setTimeout(function () { $('a' + s).className = 'am'; }, 4000); }
+}
+/* números da mira de cada jogador, no fim da fase: para conferir o aparelho por uma foto da tela */
+function miraNumeros(s) { var g = J.gente[s], n; if (!g) return ''; n = g.np ? Math.round(g.np * 1000 / g.tp) + ' leituras por segundo, ' + Math.round((g.fu || 0) / g.np * 1000) / 10 + '% com falha' : ''; g.np = g.tp = g.fu = 0; return '<br>' + esc(g.nome) + ': ' + (J.sala.direto(s) ? 'direto' : 'reserva') + (n ? ', ' + n : '') + (g.sen ? g.sen === 1 ? ', sem giroscópio' : ', giroscópio, atraso ' + (g.sen - 2) + ' ms' : ''); }
+/* pacote do celular: [número, x e y da mira x2000, dedo no gatilho, quantos toques já deu, x e y da mira no último toque, velocidade da mira em x e y] */
+/* entre um pacote e outro a mira continua no mesmo rumo, por até 40 ms: a rede que engasga não vira tranco */
+function adianta(m, ms) {
+  var a = limita(ms, 0, 40) / 1000; return [limita((m[1] + (m[7] || 0) * a) / 2000, -ASP, ASP), limita((m[2] + (m[8] || 0) * a) / 2000, -1, 1)];
+}
 function movimento(s, m) {
-  var i, g = J.gente[s], G = J.G; if (!g || !Array.isArray(m) || m.length !== 7) return; for (i = 0; i < 7; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return; if (m[0] <= J.seq[s] && J.seq[s] - m[0] < 500) return; J.seq[s] = m[0]; g.m = [limita(m[1] / 2000, -ASP, ASP), limita(m[2] / 2000, -1, 1)]; g.mexeu = J.t;
+  var i, g = J.gente[s], G = J.G; if (!g || !Array.isArray(m) || m.length !== 9 && m.length !== 7) return; for (i = 0; i < m.length; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return; if (m[0] <= J.seq[s] && J.seq[s] - m[0] < 500) return; J.seq[s] = m[0]; g.m = [limita(m[1] / 2000, -ASP, ASP), limita(m[2] / 2000, -1, 1)]; g.mexeu = J.t; i = performance.now(); if (J.fase === 'joga' && g.em && i - g.em < 400) { g.np = (g.np || 0) + 1; g.tp = (g.tp || 0) + i - g.em; if (i - g.em > 60) g.fu = (g.fu || 0) + 1; } g.pac = m; g.em = i;
   i = g.tiros === undefined ? 0 : m[4] - g.tiros; g.tiros = m[4]; if (!G || J.fase !== 'joga' || J.pausa) return; if (calibrando()) { miraEm(G, s, g.m[0], g.m[1]); return; } if (J.sala.direto(s)) miraEm(G, s, g.m[0], g.m[1]); G.P[s].seguro = m[3] ? 1 : 0; if (i > 0 && i < 20) gatilho(G, s, [m[5] / 2000, m[6] / 2000]);
 }
 function estadoCel(s) {
@@ -3351,7 +3376,7 @@ function fimMostra() {
   var G = J.G, w = G.fim.g, A = G.P[0], B = G.P[1], c = J.op.circ, ult; J.fase = 'fim'; toca('fim'); telas('final'); J.vence = w; if (c) { J.tot = [J.tot[0] + A.pts, J.tot[1] + B.pts]; J.etapa++; ult = J.etapa >= 3; if (ult) J.vence = w = J.tot[0] === J.tot[1] ? -1 : J.tot[0] > J.tot[1] ? 0 : 1; }
   $('f-tit').textContent = w < 0 ? 'Empate' : G.jog[w].nome + (ult ? ' venceu as três fases' : ' venceu'); function l(t, a, b, k) { return '<tr class="' + (k || '') + '"><td>' + a + '</td><th>' + t + '</th><td>' + b + '</td></tr>'; }
   por($('f-lis'), '<table><tr><td>' + esc(G.jog[0].nome) + '</td><th></th><td>' + esc(G.jog[1].nome) + '</td></tr>' + l(c ? 'Pontos nesta fase' : 'Pontos', A.pts, B.pts, 'pt') + (c ? l('Total', J.tot[0], J.tot[1], 'pt') : '') + l(G.fase === 'estande' ? 'Alvos' : 'Derrubados', A.mortes, B.mortes) + l(G.fase === 'estande' ? 'Na mosca' : 'Na cabeça', A.cab, B.cab) + l('Pontaria', A.precisao + '%', B.precisao + '%') + l('Inocentes atingidos', A.inoc, B.inoc) + (G.fase === 'estande' ? '' : l('Dano levado', A.danos, B.danos)) + l('Maior sequência', A.maior, B.maior) + '</table>');
-  lembraPeso(); $('f-min').textContent = (T3.leve ? 'Modo leve, ' : '') + Q.lin + ' linhas, ' + Math.round(Q.media || 0) + ' quadros por segundo, ' + (Q.ms || 0).toFixed(1) + ' ms' + [0, 1].map(function (s) { return J.gente[s] ? J.sala.direto(s) ? ', direto' : ', reserva' : ''; }).join(''); lobbyPinta(); $('b-novo').focus();
+  lembraPeso(); $('f-min').innerHTML = (T3.leve ? 'Modo leve, ' : '') + Q.lin + ' linhas, ' + Math.round(Q.media || 0) + ' quadros por segundo, ' + (Q.ms || 0).toFixed(1) + ' ms' + miraNumeros(0) + miraNumeros(1); lobbyPinta(); $('b-novo').focus();
 }
 /* --- modo leve, para TV antiga: sem suavizar bordas, figuras menores na memória, menos fumaça e faísca, som sem o eco longo.
    Liga quando a última partida nesta TV foi pesada ou quando o aparelho tem pouca memória. ?leve=1 e ?leve=0 forçam --- */
@@ -3366,9 +3391,9 @@ function medeTela() {
   [540, 1080].forEach(function (h) { var L = [], i, t0; linhas(h); for (i = 0; i < 4; i++) { t0 = performance.now(); desenha(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); if (i) L.push(performance.now() - t0); } t.push(L.sort(function (a, b) { return a - b; })[1]); });
   /* jogo de mira: 60 quadros valem mais que linhas. Se cabem com 720 ou mais, fica com eles; senão, 30 quadros com mais linhas */
   var a = 540 * 960, b = Math.max(0, (t[1] - t[0]) / (3 * a)), f = Math.max(0, t[0] - b * a), mn = Math.min(T3.leve ? 432 : 540, mx); function cabe(ms, tx) { return b > 0 ? limita(Math.sqrt(Math.max(0, ms - f) / b * 9 / 16), mn, tx) : tx; }
-  a = cabe(11, mx); Q.l30 = cabe(T3.leve ? 22 : 18, Math.min(mx, 1080)); Q.trinta = a < Math.min(720, mx) || f > 9; linhas(Q.trinta ? Q.l30 : a); Q.ms = f + b * Q.lin * Q.lin * 16 / 9;
+  a = cabe(11, mx); Q.l30 = cabe(T3.leve ? 22 : 18, Math.min(mx, 1080)); Q.trinta = a < Math.min(620, mx) || f > 9; linhas(Q.trinta ? Q.l30 : a); Q.ms = f + b * Q.lin * Q.lin * 16 / 9;
 }
-function mede(t) { Q.n = (Q.n || 0) + 1; if (!Q.m0) Q.m0 = t; if (t - Q.m0 < 1500) return; var f = Q.n * 1000 / (t - Q.m0); Q.n = 0; Q.m0 = t; if (J.fase !== 'joga' || J.pausa || document.hidden) return; Q.som = (Q.som || 0) + f; Q.nn = (Q.nn || 0) + 1; Q.media = Q.som / Q.nn; if (Q.trava) return; /* jogo de mira: antes de perder quadros, perde linhas */ Q.ruim = f < (Q.trinta ? 23 : 48) ? (Q.ruim || 0) + 1 : 0; if (Q.ruim > 2) { Q.ruim = 0; var mn = T3.leve ? 432 : 540; if (!Q.trinta && Q.lin * .82 < 640) { Q.trinta = 1; linhas(Math.max(Q.lin, Q.l30 || 0)); } else if (Q.lin > mn) linhas(Math.max(mn, Q.lin * .82)); else Q.trinta = 1; } }
+function mede(t) { Q.n = (Q.n || 0) + 1; if (!Q.m0) Q.m0 = t; if (t - Q.m0 < 1500) return; var f = Q.n * 1000 / (t - Q.m0); Q.n = 0; Q.m0 = t; if (J.fase !== 'joga' || J.pausa || document.hidden) return; Q.som = (Q.som || 0) + f; Q.nn = (Q.nn || 0) + 1; Q.media = Q.som / Q.nn; if (Q.trava) return; /* jogo de mira: antes de perder quadros, perde linhas */ Q.ruim = f < (Q.trinta ? 23 : 48) ? (Q.ruim || 0) + 1 : 0; if (Q.ruim > 2) { Q.ruim = 0; var mn = T3.leve ? 432 : 540; if (!Q.trinta && Q.lin * .82 < 540) { Q.trinta = 1; linhas(Math.max(Q.lin, Q.l30 || 0)); } else if (Q.lin > mn) linhas(Math.max(mn, Q.lin * .82)); else Q.trinta = 1; } }
 
 /* --- alvos pintados: papel, chapa de aço, alvo azul e garrafas --- */
 function alvoFaz() {
@@ -3428,12 +3453,12 @@ function metade(i, Z, W, H) {
   telaPlana(); g.enable(g.BLEND); g.depthMask(false); g.disable(g.DEPTH_TEST); L = lote(); if (E.verm > .03) naTela(L, 0, 0, ASP, 1, FXUV.dano, [.75, .02, .01], limita(E.verm * 1.1, 0, .95), 1); if (E.clar > .1) naTela(L, 0, 0, ASP, 1, FXUV.cheio, [1, .8, .5], E.clar * .06, 0);
   if (!P.acabou) { k = P.arma.bagos > 1 ? 'roda' : P.arma.zoom ? 'fio' : 'cruz'; r = k === 'roda' ? P.arma.esp / FOVT * P.zoom * 1.05 + .035 + P.abre * .012 : k === 'fio' ? .17 : .075 + P.abre * .014; u = 1; m = [.16, 1, .26]; /* mira verde (pedido do Bruno) */ h = miraViva(P); naTela(L, h[0], h[1], r, r, FXUV[k], m, u, 1); } desSolto(L); g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(true); T3.vp = vp;
 }
-function quadro(t) { requestAnimationFrame(quadro); if (window.PARA || (Q.trinta || J.fase !== 'joga') && t - Q.ult < 30) return; mede(t); var d = Math.min(.08, (t - Q.ult) / 1000 || .016); Q.ult = t; J.t += d; passo(d); desenha(); }
+function quadro(t) { requestAnimationFrame(quadro); if (window.PARA || (Q.trinta || J.fase !== 'joga') && t - Q.ult < 30) return; mede(t); var d = Math.min(.08, (t - Q.ult) / 1000 || .016); Q.ult = t; J.t += d; if (J.G && J.fase === 'joga' && !J.pausa) [0, 1].forEach(function (s) { var g = J.gente[s], p; if (g && g.pac && J.sala.direto(s)) { p = adianta(g.pac, performance.now() - g.em); miraEm(J.G, s, p[0], p[1]); } if (g) miraPresa(s, d); }); passo(d); desenha(); }
 function passo(dt) {
   var G = J.G, i, o = [], g, e; if (J.fase === 'lobby') { for (i = 0; i < 2; i++) { g = J.gente[i]; e = $('x' + i); o = g && g.cal && g.mexeu && J.t - g.mexeu < 1.5 ? 'block' : 'none'; if (e.style.display !== o) e.style.display = o; if (g && g.m) e.style.webkitTransform = e.style.transform = 'translate(' + (64 + g.m[0] / ASP * 62).toFixed(2) + 'rem,' + (36 - g.m[1] * 34).toFixed(2) + 'rem)'; } return; }
   if (J.fase !== 'joga') return; if (J.avT > 0 && (J.avT -= dt) <= 0) $('av').className = '';
   for (i = 0; i < 2; i++) if (J.gente[i]) { J.fora[i] = J.sala.vivo(i) && J.sala.v[i] ? 0 : J.fora[i] + dt; if (J.fora[i] > .5) o.push(nomeDe(i)); if (J.t - (J.gente[i].mexeu || 0) > .7) G.P[i].seguro = 0; if (!J.sala.direto(i)) { g = J.gente[i].m; e = 1 - Math.exp(-dt / .05); miraEm(G, i, mistura(G.P[i].mira[0], g[0], e), mistura(G.P[i].mira[1], g[1], e)); } } o = o.join(' e '); if (J.off !== o) { J.off = o; $('off').style.display = o ? 'block' : 'none'; if (o) $('off').innerHTML = '<p>Sem sinal do celular de ' + esc(o) + '. O jogo parou.<br>Leia o QR code e entre com o mesmo nome.</p>' + $('qr').innerHTML; }
-  if (calibrando()) for (i = 0; i < 2; i++) { e = $('km' + i); g = J.gente[i] && J.cal[i] !== 1 && J.cal[i] !== 2 ? 'block' : 'none'; if (e.style.display !== g) e.style.display = g; if (g === 'block') e.style.webkitTransform = e.style.transform = 'translate(' + (G.P[i].mira[0] * 36).toFixed(2) + 'rem,' + (-G.P[i].mira[1] * 36).toFixed(2) + 'rem)'; }
+  if (calibrando()) for (i = 0; i < 2; i++) { e = $('km' + i); g = J.gente[i] && !J.cal[i] ? 'block' : 'none'; if (e.style.display !== g) e.style.display = g; if (g === 'block') e.style.webkitTransform = e.style.transform = 'translate(' + (G.P[i].mira[0] * 36).toFixed(2) + 'rem,' + (-G.P[i].mira[1] * 36).toFixed(2) + 'rem)'; }
   if (J.pausa || o || calibrando()) return; partidaAnda(G, dt); efeitosAndam(dt); if (J.fase === 'joga') placar();
 }
 /* --- começo: o mesmo endereço serve para a TV e para o celular (?c=SALA) --- */
