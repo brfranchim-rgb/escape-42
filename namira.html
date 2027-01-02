@@ -40,6 +40,12 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#2a2d33;curso
 .ok{display:none;position:absolute;top:28rem;width:50rem;padding:1.6rem;text-align:center;background:rgba(10,11,13,.9);border-top:.5rem solid #ffb52e}#ok0{left:7rem}#ok1{right:7rem}.ok b{display:block;font-size:6rem;line-height:1.1}.ok small{font-size:3.2rem;color:#cdd0d6}
 .am{position:absolute;top:17rem;width:60rem;text-align:center;font-size:5rem;line-height:1.1;font-weight:700;color:#fff;text-shadow:0 .06em .25em #000,0 0 .5em #000;opacity:0;-webkit-transition:opacity .15s;transition:opacity .15s}#a0{left:2rem}#a1{right:2rem}.am.on{opacity:1}.am.ruim{color:#ff5a48}.am.bom{color:#ffd24a}
 #av{position:absolute;left:0;top:25rem;width:100%;text-align:center;opacity:0;-webkit-transition:opacity .15s;transition:opacity .15s;pointer-events:none}#av.on{opacity:1}#av div{display:inline-block;background:rgba(10,11,13,.92);border-top:.5rem solid #ffb52e;font-size:5.6rem;line-height:1.1;padding:1.3rem 3.6rem 1.5rem;border-radius:.4rem}#av .so{background:none;border:0}#av .num{font-size:12rem;line-height:1;font-weight:700;text-shadow:0 .03em .15em #000,0 0 .4em #000}#av small{display:block;font-size:3.2rem;color:#d5d8de}
+/* calibração: alvo que passa de um canto ao outro da metade e para no meio */
+#k0,#k1{display:none;position:absolute;top:0;width:63.8rem;height:100%;background:rgba(7,8,10,.86);overflow:hidden;z-index:3}#k0{left:0}#k1{left:64.2rem}
+.ka{display:none;position:absolute;left:31.9rem;top:36rem;width:8rem;height:8rem;margin:-4rem 0 0 -4rem;border-radius:50%;background:#fff;border:1rem solid #c5281f;box-shadow:0 0 0 .5rem #fff;-webkit-transition:-webkit-transform .35s;transition:transform .35s}.ka:before{content:"";position:absolute;left:1.9rem;top:1.9rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#c5281f}
+.k1 .ka,.k2 .ka,.k3 .ka{display:block}.k1 .ka{-webkit-transform:translate(-27.2rem,-30.6rem);transform:translate(-27.2rem,-30.6rem)}.k2 .ka{-webkit-transform:translate(27.2rem,30.6rem);transform:translate(27.2rem,30.6rem)}
+.cal p{position:absolute;left:2rem;top:25rem;width:59.8rem;text-align:center;font-size:6rem;font-weight:700;line-height:1.15}.cal p small{display:block;font-size:3.6rem;font-weight:400;color:#cdd0d6}.cal p i{display:block;font-style:normal;font-size:3.4rem;color:#ffb52e}.cal p{top:12rem}.cal.k1 p,.cal.k2 p{top:25rem}
+.km{display:none;position:absolute;left:31.9rem;top:36rem;width:5rem;height:5rem;margin:-2.5rem 0 0 -2.5rem;border:.5rem solid #29ff42;border-radius:50%;box-shadow:0 0 0 .2rem #000,inset 0 0 0 .2rem #000}
 #off{display:none;position:absolute;left:50%;top:14rem;width:60rem;margin-left:-30rem;background:#c5281f;font-size:3rem;line-height:1.2;padding:1.6rem;border-radius:.4rem;text-align:center;z-index:5}#off img{width:26rem;height:26rem;image-rendering:pixelated;margin-top:1.2rem}
 /* fim */
 #f-carta{position:absolute;right:3rem;top:2.6rem;width:80rem;padding:1.6rem 3.4rem 1rem;text-align:center}#f-tit{font-size:7rem;line-height:1.05;color:#ffb52e;white-space:nowrap}#f-lis table{width:100%;font-size:3.2rem;border-collapse:collapse;table-layout:fixed}#f-lis td,#f-lis th{border-top:.15rem solid #34373e;padding:.4rem 0}#f-lis tr:first-child td,#f-lis tr:first-child th{border:0}#f-lis th{font-size:2.8rem;font-weight:400;color:#cdd0d6}#f-lis td{font-weight:700}#f-lis .pt td{font-size:5.4rem;line-height:1}#f-carta button{margin:1.4rem .8rem .8rem;padding-left:2.6rem;padding-right:2.6rem}#tv #b-sala{background:#2a2d33}#f-min{font-size:2.4rem;color:#8d9097}
@@ -61,14 +67,14 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#2a2d33;curso
 #c-peca{-webkit-transform-origin:inherit;transform-origin:30% 50%;-webkit-transition:-webkit-transform .17s ease-out;transition:transform .17s ease-out}#c-peca.tiro{-webkit-transform:translateX(-.9rem) rotate(-1.2deg);transform:translateX(-.9rem) rotate(-1.2deg);-webkit-transition:none;transition:none}#c-peca.forte{-webkit-transform:translateX(-2.2rem) rotate(-4deg);transform:translateX(-2.2rem) rotate(-4deg);-webkit-transition:none;transition:none}
 #c-peca img{position:absolute;left:0;top:0;width:100%;height:100%}#c-peca.tiro #c-dente,#c-peca.forte #c-dente{-webkit-transform:translateX(-.5rem);transform:translateX(-.5rem)}
 #c-fogo{position:absolute;width:13rem;height:9rem;margin:-4.5rem 0 0 -3rem;opacity:0;border-radius:50%;background:-webkit-radial-gradient(35% 50%,ellipse,#fff 0,#ffd75e 25%,rgba(255,120,30,.7) 45%,rgba(255,90,20,0) 70%);background:radial-gradient(ellipse at 35% 50%,#fff 0,#ffd75e 25%,rgba(255,120,30,.7) 45%,rgba(255,90,20,0) 70%)}#c-fogo.on{opacity:1}
-/* dedo indicador esticado: a ponta cai em 68% do comprimento. A área que atira é bem maior que o desenho */
+/* dedo indicador esticado: a ponta cai em 73% do comprimento. A área que atira é bem maior que o desenho */
 #c-gat{position:absolute;left:73%;top:22.6rem;bottom:0;width:25rem;margin-left:-12.5rem;touch-action:none}#c-disco{position:absolute;left:6.2rem;top:.5rem;width:12.6rem;height:12.6rem;pointer-events:none}.canh #c-gat{left:27%}.canh #c-disco{-webkit-transform:scaleX(-1);transform:scaleX(-1)}#c-gat.on circle{fill:#7a2018}#c-gat.on #c-lam{-webkit-transform:translate(-9px,-1px);transform:translate(-9px,-1px)}
 .dedo #c-gat{left:1rem!important;right:1rem;top:7rem;bottom:auto;width:auto;height:16rem;margin:0}.dedo #c-disco{display:none}
 #c-placar,#c-dica{position:absolute;top:1rem;height:5rem;line-height:5rem;background:#1c1e23;border-radius:.5rem;pointer-events:none;white-space:nowrap;overflow:hidden}#c-placar{left:1rem;width:21rem}#c-placar b{position:absolute;left:0;top:0;width:6.6rem;font-size:2.5rem;color:#ffb52e}#c-placar .ou{left:auto;right:0;color:#fff}#c-placar span{position:absolute;left:6.4rem;right:6.4rem;top:0;font-size:1.4rem}
 #c-dica{left:23rem;right:12rem;padding:0 1rem;font-size:2rem;font-weight:700}#c-dica.on{background:#ffb52e;color:#14100a;font-size:1.75rem}
 #b-rec,#b-cen{position:absolute;width:10rem;height:10rem;margin-left:-5rem;padding:0 .4rem;border-radius:50%;font-size:1.9rem;line-height:1.05;border:.35rem solid rgba(255,255,255,.55)}#b-rec{left:38%;bottom:.3rem;background:#34506b}#b-cen{left:21%;bottom:1.6rem}#b-rec.on,#b-cen.on{background:#ffb52e;color:#14100a}.canh #b-rec{left:62%}.canh #b-cen{left:79%}
 #b-pau,#b-pula{position:absolute;overflow:hidden;line-height:1.05}#b-pau{right:1rem;top:1rem;width:10rem;height:5rem;font-size:1.8rem;padding:0}#b-pula{bottom:1rem;height:6rem;font-size:2rem}#b-pau span,#b-pau small{position:relative;display:block}#b-pau small{font-size:1.4rem}#b-pau i{position:absolute;left:0;top:0;height:100%;width:0;background:#c5281f}#b-pau i.vai{width:100%;-webkit-transition:width .6s linear;transition:width .6s linear;padding:0;margin:0}
-#b-pula,#c-tv{display:none}.cal #c-placar,.cal #b-rec,.cal #b-cen,.cal #b-pau{display:none}.cal #b-pula{display:block;left:1rem;width:10rem}.canh #b-pula{left:auto;right:1rem}.cal #c-dica{left:1rem;right:1rem;font-size:2.05rem}.cal #c-tv{display:block;position:absolute;left:34%;bottom:1.6rem;width:12.4rem;height:7rem;margin-left:-6.2rem;background:#14161a;border:.4rem solid #fff;border-radius:.5rem}.canh #c-tv{left:66%!important}#c-tv i{position:absolute;left:-1.5rem;top:-1.5rem;width:3rem;height:3rem;border-radius:50%;background:#c5281f;border:.4rem solid #ffb52e}#c-tv.dois i{left:auto;top:auto;right:-1.5rem;bottom:-1.5rem}
+#b-pula,#c-tv{display:none}.cal #c-placar,.cal #b-rec,.cal #b-cen,.cal #b-pau{display:none}.cal #b-pula{display:block;left:1rem;width:10rem}.canh #b-pula{left:auto;right:1rem}.cal #c-dica{left:1rem;right:1rem;font-size:2.05rem}.cal #c-tv{display:block;position:absolute;left:34%;bottom:1.6rem;width:8rem;height:8.6rem;margin-left:-4rem;background:#14161a;border:.4rem solid #fff;border-radius:.5rem}.canh #c-tv{left:66%!important}#c-tv i{position:absolute;left:.1rem;top:.1rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#c5281f;border:.4rem solid #ffb52e}#c-tv.dois i{left:auto;top:auto;right:.1rem;bottom:.1rem}#c-tv.tres i{left:50%;top:50%;margin:-1.1rem 0 0 -1.1rem}
 #cel>#c-rec{top:20rem;width:30rem;margin-left:-15rem;background:#fff;color:#14100a;font-weight:700;font-size:2.2rem;padding:1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;z-index:6}#c-rec.on{opacity:1!important}#c-jogo #c-rec{position:absolute;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;top:.6rem;left:56%;width:28rem;margin-left:-14rem;font-size:2rem;padding:1rem .6rem;text-align:center;background:#fff!important;color:#14100a!important;border-radius:.5rem;z-index:9}
 #cel>#c-rede{display:none;left:0;bottom:0;width:100%;margin:0;background:#c5281f;font-size:1.7rem;padding:.4rem;z-index:7}
 </style></head><body>
@@ -78,10 +84,10 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#2a2d33;curso
     <div id="h1" class="pj"><p id="p1"></p><b id="n1">0</b><div class="mu"><span id="m1">x1</span><i><i id="b1"></i></i></div></div>
     <div id="g0" class="chefe"><i id="gi0"></i></div><div id="g1" class="chefe"><i id="gi1"></i></div>
     <div id="w0" class="mun"></div><div id="w1" class="mun"></div><div id="ok0" class="ok"></div><div id="ok1" class="ok"></div>
-    <div id="a0" class="am"></div><div id="a1" class="am"></div><div id="av"></div><div id="off"></div></div>
+    <div id="a0" class="am"></div><div id="a1" class="am"></div><div id="k0"><p id="kt0"></p><i class="ka"></i><i id="km0" class="km"></i></div><div id="k1"><p id="kt1"></p><i class="ka"></i><i id="km1" class="km"></i></div><div id="av"></div><div id="off"></div></div>
   <div id="carga"></div>
   <div id="abre" class="tela"><h1 class="logo">Na Mira</h1><p id="a-lema">O celular é a arma</p><button id="b-abre">Abrir a sala</button></div>
-  <div id="lobby" class="tela"><h1 class="logo">Na Mira</h1><ol class="cx"><li>Segure o celular deitado e toque no gatilho.</li><li>Cada um joga na sua metade. Ganha quem fizer mais pontos.</li><li>Acertar inocente e levar dano tiram pontos.</li><li>Derrubar em seguida faz combo, até x4. Na cabeça vale mais.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button><i id="x0" class="alvo"></i><i id="x1" class="alvo"></i></div>
+  <div id="lobby" class="tela"><h1 class="logo">Na Mira</h1><ol class="cx"><li>Aponte o celular para a TV e toque no gatilho.</li><li>Antes de cada fase, atire nos três alvos para calibrar.</li><li>Cada um joga na sua metade. Ganha quem fizer mais pontos.</li><li>Acertar inocente e levar dano tiram pontos.</li><li>Derrubar em seguida faz combo, até x4. Na cabeça vale mais.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button><i id="x0" class="alvo"></i><i id="x1" class="alvo"></i></div>
   <div id="final" class="tela"><div id="f-carta" class="cx"><h2 id="f-tit"></h2><div id="f-lis"></div><button id="b-novo">Jogar de novo</button><button id="b-sala">Voltar à sala</button><p id="f-min"></p></div><div id="fa0" class="jg fa"></div><div id="fa1" class="jg fa"></div></div>
 </div></div>
 <div id="cel">
@@ -2454,6 +2460,8 @@ function mRola(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c,
 
 /* --- ARMAS. Todas valem os mesmos pontos (pedido do Bruno, 02/01/2027); dano, cadência, munição e peso são de cada uma. dano por bago, cad = segundos entre tiros, pente, rec = segundos para recarregar, auto, bagos, esp = abertura (radianos), coice = quanto a mira sobe,
    zoom = luneta. um = recarrega um por um --- */
+/* calibração: os dois primeiros alvos ficam a 85% da metade do jogador, em cantos opostos */
+var CANTO = .85, RETO = .45;
 var PONTO = 100, CABECA = 50; /* pontos por derrubar; a mais na cabeça */
 var ARMAS = [
   { id: 'pistola', nome: 'Pistola 9 mm', tipo: 'Pistola', dano: 40, cad: .17, pente: 15, rec: 1.2, bagos: 1, esp: .004, coice: .022 },
@@ -3014,32 +3022,39 @@ function naTela(L, x, y, rx, ry, u, c, a, op) { quadro4(L, [[x - rx, y - ry, 0],
 /* Eixos: x para a direita, y para a TV, z para cima. Mira em meias alturas da tela: 0,0 é o meio da metade do jogador */
 var SENS = [['Calma', 1.35], ['Igual à mão', 1], ['Rápida', .7]];
 function sensorNovo(manda) {
-  /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois tiros nos cantos da TV.
-     y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam no alinhamento e no botão "Mira no meio": nunca sozinhos */
-  var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, solto: 1, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
+  /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois primeiros alvos da calibração.
+     y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam na calibração e no botão "Mira no meio": nunca sozinhos */
+  var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, med: 0, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, giro: -1, q: null,
     par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
   /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
   var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
-  /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal, e a contagem acerta o resto */
-  var RETO = .45;
-  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; S.solto = 1; zeraV(); envia(true); };
-  /* o cano é o topo do celular, a não ser que os tiros nos cantos mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
+  /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal */
+  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; zeraV(); envia(true); };
+  /* o cano é o topo do celular, a não ser que os tiros da calibração mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
   S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
   /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
   S.tomba = function () { return S.q ? qgira(S.q, [1, 0, 0])[2] * S.cano : 0; };
-  /* a = canto de cima, à esquerda; b = canto de baixo, à direita, em [rumo, altura]. A TV inteira tem 4 x ASP de largura e 2 de altura */
-  S.cantos = function (a, b, lado) {
-    var x = gira(b[0] - a[0]) / (4 * ASP), y = (a[1] - b[1]) / 2, m, r;
-    /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
+  /* calibração. a = alvo de cima, à esquerda; b = alvo de baixo, à direita, da metade do jogador, em [rumo, altura]. Dizem o tamanho da TV vista do sofá e onde fica o meio */
+  S.alvos = function (a, b) {
+    var x = gira(b[0] - a[0]) / (2 * CANTO * ASP), y = (a[1] - b[1]) / (2 * CANTO), r;
     /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
     if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
-    if (y < -.03 && x > .03 && x / -y > .5 && x / -y < 2) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
-    if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .5 && x / y < 2)) return false; r = x / y;
-    /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria nos cantos cai */
-    if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (lado ? 1 : -1); S.p0 = (a[1] + b[1]) / 2; S.solto = S.alto = 0; zeraV(); return true;
+    /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
+    if (y < -.03 && x > .03 && x / -y > .4 && x / -y < 2.5) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
+    if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .4 && x / y < 2.5)) return false; r = x / y;
+    /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria cai */
+    if (r > .7 && r < 1.4) x = y = (x * 11 + y * 14) / 25;
+    /* já calibrou antes e a pessoa não mudou de lugar: a média das vezes é mais certa que uma só */
+    if (S.med && Math.abs(x / S.sx - 1) < .35 && Math.abs(y / S.sy - 1) < .35) { x = (x + S.sx) / 2; y = (y + S.sy) / 2; }
+    S.sx = x; S.sy = y; S.med = 1; S.y0 = a[0] + gira(b[0] - a[0]) / 2; S.p0 = (a[1] + b[1]) / 2; S.alto = 0; zeraV(); return true;
+  };
+  /* terceiro alvo, no meio, já com a mira aparecendo: confirma. Muito longe do que os outros dois disseram, algum tiro saiu errado. aceita: última tentativa, vale o que a pessoa apontou */
+  S.meio = function (c, aceita) {
+    var x = gira(c[0] - S.y0), y = c[1] - S.p0, k = 1 / 3; if (aceita) k = 1; else if (Math.abs(x / S.sx) > .5 || Math.abs(y / S.sy) > .5) return false;
+    S.y0 += x * k; S.p0 += y * k; zeraV(); envia(true); return true;
   };
   /* bússola e gravidade juntas: certo a longo prazo, mas o navegador arredonda em 0,1 grau e vira degrau na TV */
   S.gira = function (e) {
@@ -3083,8 +3098,6 @@ function sensorNovo(manda) {
       if (t < S.firme) { k = 1 - Math.pow(.8, dt * 60); x = S.cx + (x - S.cx) * k; y = S.cy + (y - S.cy) * k; }
       /* filtro que abre com a distância: parado tira a tremida, em movimento acompanha. Números achados por medida (testes/mao.js) */
       hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; k = 1 - Math.exp(-dt * (P.base + v * P.vel)); S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
-    /* na contagem a pessoa aponta para o meio: se já está perto e parada, acerta o resto. Longe disso não mexe, para não estragar o alinhamento */
-    S.calmo = S.centra && !S.seg && Math.abs(S.vx) + Math.abs(S.vy) < .2 && (S.solto ? Math.abs(S.fp) < RETO : Math.abs(S.cx) < .3 && Math.abs(S.cy) < .22) ? S.calmo + dt : 0; if (S.calmo > .35) { k = 1 - Math.exp(-dt / .15); x = gira(S.fy - S.y0) * k; y = (S.fp - S.p0) * k; S.y0 += x; S.p0 += y; S.cx -= x / (S.sx * S.mult); S.cy -= y / (S.sy * S.mult); }
     /* fora da metade a mira espera na beirada, e volta exata quando a mão volta */
     S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.hist.push([t, S.x, S.y, S.fy, S.fp]); while (S.hist.length > 20) S.hist.shift(); envia(false);
   }
@@ -3103,12 +3116,12 @@ function sensorNovo(manda) {
   return S;
 }
 function controleInicia(cod) {
-  document.body.className = 'cel'; var nome = guardado('localStorage', 'namira-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, tela = '', arma = armaVale(+(guardado('localStorage', 'namira-arma') || 0)), sens = limita(+(guardado('localStorage', 'namira-mira') || 1) | 0, 0, 2), pronto = false, rep = null, tiroEm = 0;
+  document.body.className = 'cel'; var nome = guardado('localStorage', 'namira-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, tela = '', arma = armaVale(+(guardado('localStorage', 'namira-arma') || 0)), sens = limita(+(guardado('localStorage', 'namira-mira') || 1) | 0, 0, 2), rep = null, tiroEm = 0, sumiu = 0;
   var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }); S.mult = SENS[sens][1]; window.CEL = { S: S, e: function () { return E; }, s: function () { return s; } };
   function mede() { var j = tela === 'c-jogo', a = innerWidth, b = innerHeight; if (j && a > b) { a = b; b = innerWidth; } document.documentElement.style.fontSize = Math.min(a / 36, b / 64.5) + 'px'; if (j) deita(); } addEventListener('orientationchange', function () { setTimeout(mede, 250); }); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); });
   var casa = $('c-rec').parentNode; function mostra(x) { if (tela === x) return; tela = x; (x === 'c-jogo' ? $('c-jogo') : casa).appendChild($('c-rec')); /* deitado, o recado gira junto e fica em cima, longe do gatilho */ ['c-ini', 'c-lob', 'c-jogo'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); mede(); } mostra('c-ini');
   function cheia() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || !('ontouchstart' in window)) return; try { var r = f.call(d); if (r && r.then) r.then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }, function () {}); } catch (e) {} }
-  function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (!document.hidden && P) acorda(); else S.larga(); });
+  function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (document.hidden) { sumiu = Date.now(); S.larga(); return; } if (!P) return; acorda(); /* celular que apagou a tela perde o rumo: calibra de novo antes de continuar */ if (sumiu && Date.now() - sumiu > 1500 && E && E.f === 'joga' && !E.ok && !S.dedo) P.pede('cal', -1); });
   function vibra(x) { try { if (navigator.vibrate) navigator.vibrate(x); } catch (e) {} }
   if (nome) $('c-nome').value = nome; $('c-cod').textContent = cod; if (!CONFIG.url) $('c-av').textContent = 'O controle ainda não está ligado neste endereço.';
   $('c-form').onsubmit = function (e) {
@@ -3121,10 +3134,10 @@ function controleInicia(cod) {
   function toqueCurto(id, f) { var b = $(id), t = 0; function a(e) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); t = S.seg || Date.now() - tiroEm < 220 ? 0 : Date.now(); b.className = t ? 'on' : ''; } function z(e) { if (e.cancelable) e.preventDefault(); b.className = ''; if (t && Date.now() - t < 450 && !S.seg) f(); t = 0; } b.addEventListener('touchstart', a, { passive: false }); b.addEventListener('mousedown', a); b.addEventListener('touchend', z); b.addEventListener('mouseup', z); ['touchcancel', 'mouseleave'].forEach(function (n) { b.addEventListener(n, function () { t = 0; b.className = ''; }); }); }
   /* segurar o botão evita pausa sem querer */
   function segura(id, f) { var b = $(id), t = null, i = b.querySelector('i'); function a(e) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); clearTimeout(t); i.className = 'vai'; t = setTimeout(function () { i.className = ''; vibra(40); f(); }, 600); } function z() { clearTimeout(t); i.className = ''; } b.addEventListener('touchstart', a, { passive: false }); b.addEventListener('mousedown', a); ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function (n) { b.addEventListener(n, z); }); }
-  toqueCurto('b-cen', function () { S.zera(); vibra(25); recado('Mira no meio'); }); segura('b-pau', function () { P.pede('pausa', 0); });
+  toqueCurto('b-cen', function () { if (E && E.f === 'pausa') { vibra(25); if (!S.dedo) P.pede('cal', -1); return; } S.zera(); vibra(25); recado('Mira no meio'); }); segura('b-pau', function () { P.pede('pausa', 0); });
   toqueCurto('b-rec', function () { if (!E || E.f !== 'joga' || E.ok) return; vibra(20); P.pede('rec', 0); });
   /* --- a arma deitada. O gatilho fica na ponta do dedo indicador esticado (68% do comprimento), sempre no mesmo lugar. Atrás, no caminho do dedo: recarregar (38%) e mira no meio (21%) --- */
-  var canh = guardado('localStorage', 'namira-mao') === '1', calN = 0, calA = null, calR = '', flash = 0, esq = canh, lado = 0;
+  var canh = guardado('localStorage', 'namira-mao') === '1', calN = 1, calA = null, calR = '', calE = 0, calT = 0, calI = 0, flash = 0, esq = canh, lado = 0;
   function deita() {
     var W = innerWidth, H = innerHeight, r = H >= W, a = window.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0, j = $('c-jogo'), s = j.style, L = r ? H : W, C = r ? W : H, rem = parseFloat(document.documentElement.style.fontSize) || 10, c = S.cano, giro = 0; a = (a + 360) % 360;
     /* o cano desenhado sempre aponta para onde o celular aponta, e o desenho fica de cabeça para cima dos dois lados. Deitado com a tela para cima, vale a mão escolhida */
@@ -3141,24 +3154,30 @@ function controleInicia(cod) {
   }
   /* --- gatilho --- */
   function estala() { var A = ARMAS[arma], g = $('c-peca'); if (!E || E.f !== 'joga' || E.ok) return; if (E.co) return; if (E.rc && !A.um) return; if (E.mu === 0) return; vibra(limita(Math.round(A.coice * 700), 14, 60)); g.className = A.coice > .04 ? 'forte' : 'tiro'; $('c-fogo').className = 'on'; clearTimeout(flash); flash = setTimeout(function () { g.className = ''; $('c-fogo').className = ''; }, 45); }
-  function puxa(e) { if (e.cancelable) e.preventDefault(); if (S.seg || !E) return; somLiga(); if (!pronto && !S.dedo) { canto(); return; } if (S.dedo) dedo(e); tiroEm = Date.now(); S.aperta(); estala(); $('c-gat').className = 'on'; clearInterval(rep); if (ARMAS[arma].auto) rep = setInterval(estala, Math.max(90, ARMAS[arma].cad * 1000)); }
+  function puxa(e) { if (e.cancelable) e.preventDefault(); if (S.seg || !E) return; somLiga(); if (E.ca) { if (!S.dedo) alvo(); return; } if (S.dedo) dedo(e); tiroEm = Date.now(); S.aperta(); estala(); $('c-gat').className = 'on'; clearInterval(rep); if (ARMAS[arma].auto) rep = setInterval(estala, Math.max(90, ARMAS[arma].cad * 1000)); }
   function solta() { clearInterval(rep); if (S.seg) tiroEm = Date.now(); S.larga(); $('c-gat').className = ''; }
   function dedo(e) { var t = e.touches ? (e.targetTouches || e.touches)[0] : e, r = $('c-gat').getBoundingClientRect(), x, y, k; if (!t) return; x = (t.clientX - r.left) / r.width; y = (t.clientY - r.top) / r.height; if (innerHeight >= innerWidth) { k = x; if (canh) { x = y; y = 1 - k; } else { x = 1 - y; y = k; } } S.toque((x - .5) * 2 * ASP, (.5 - y) * 2); }
   $('c-gat').addEventListener('touchstart', puxa, { passive: false }); $('c-gat').addEventListener('mousedown', puxa); ['touchend', 'touchcancel'].forEach(function (n) { $('c-gat').addEventListener(n, solta); }); addEventListener('mouseup', solta); ['touchmove', 'mousemove'].forEach(function (n) { $('c-gat').addEventListener(n, function (e) { if (e.cancelable) e.preventDefault(); if (S.dedo && (S.seg || n === 'mousemove')) dedo(e); }, { passive: false }); });
-  /* --- alinhar: um tiro em cada canto da TV ensina o tamanho dela visto do sofá --- */
-  function canto() {
-    var r = S.rumo(); vibra(30); $('c-gat').className = 'on'; $('c-peca').className = 'tiro'; setTimeout(function () { $('c-peca').className = ''; $('c-gat').className = ''; }, 90); calR = ''; if (!calN) { calA = r; calN = 1; segue(); return; } calN = 0; if (S.cantos(calA, r, s)) alinhou(); else { calR = S.alto ? 'O celular estava inclinado. ' : 'Não deu certo. '; segue(); }
+  /* --- calibrar, antes de cada fase: três alvos na metade do jogador, na TV. E.ca: alvo que a TV mostra (1 cima e esquerda, 2 baixo e direita, 3 meio). E.ci: número da calibração */
+  function alvo() {
+    var r, t = Date.now(); if (E.ca !== calN || t - calT < 350) return; calT = t; r = S.rumo(); vibra(30); $('c-gat').className = 'on'; $('c-peca').className = 'tiro'; setTimeout(function () { $('c-peca').className = ''; $('c-gat').className = ''; }, 90); calR = '';
+    if (calN === 1) { calA = r; calN = 2; }
+    else if (calN === 2) { if (S.alvos(calA, r)) calN = 3; else erra(); }
+    /* duas voltas erradas: basta o alvo do meio */
+    else if (calE > 1 && Math.abs(r[1]) > RETO && calE < 4) { calE++; calR = 'Aponte o celular para a TV. '; }
+    else if (S.meio(r, calE > 1)) { P.pede('cal', 4); calN = 1; recado('Calibrado'); return; } else erra();
+    P.pede('cal', calR ? 10 + calN : calN); segue();
   }
-  function alinhou() { pronto = true; calR = ''; calN = 0; segue(); recado('Mira alinhada'); }
-  toqueEm('b-pula', function () { if (pronto) return; S.sx = S.sy = .15; S.zera(); alinhou(); });
-  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + (calN ? '2 de 2: mire no canto de baixo, à direita, da TV e puxe o gatilho' : calR ? 'Aponte para a TV e atire no canto de cima, à esquerda' : '1 de 2: segure como vai jogar e atire no canto de cima, à esquerda, da TV')); $('c-tv').className = calN ? 'dois' : ''; }
+  function erra() { calE++; calR = 'Não deu certo. '; calN = calE > 1 ? 3 : 1; vibra([60, 60, 60]); }
+  toqueEm('b-pula', function () { if (!E || !E.ca) return; if (!S.med) S.zera(); P.pede('cal', 4); });
+  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + E.ca + ' de 3: mire no alvo da TV e puxe o gatilho'); $('c-tv').className = E.ca === 2 ? 'dois' : E.ca === 3 ? 'tres' : ''; }
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); setInterval(function () { if (P && E && (S.seg || S.dedo)) S.envia(false); }, 150);
   function estado(d) {
     var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(d.hb[1] === 2 ? [80, 40, 160] : [70, 30, 70]); pisca(); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
-    S.centra = d.f === 'joga' && d.co ? 1 : 0; if (era && era.f !== d.f && S.seg) solta(); segue();
+    if (d.ca && d.ci !== calI) { calI = d.ci; calN = 1; calR = ''; calE = 0; if (S.dedo) P.pede('cal', 4); else if (d.ca !== 1) P.pede('cal', -1); else if (era) vibra(40); } if (era && era.f !== d.f && S.seg) solta(); segue();
   }
   function pisca() { var j = $('c-jogo'); j.style.background = '#a01414'; setTimeout(function () { j.style.background = ''; }, 180); }
-  function segue() { if (!E || !(S.tem || S.dedo)) return; $('cel').className = !pronto && !S.dedo ? 'cal' : ''; if (!pronto && !S.dedo) { mostra('c-jogo'); calibra(); return; } if (E.f === 'lobby' || E.f === 'fim') { mostra('c-lob'); lobby(); } else { mostra('c-jogo'); jogo(); } }
+  function segue() { if (!E || !(S.tem || S.dedo)) return; $('cel').className = E.ca && !S.dedo ? 'cal' : ''; if (E.ca && !S.dedo) { mostra('c-jogo'); calibra(); return; } if (E.f === 'lobby' || E.f === 'fim') { mostra('c-lob'); lobby(); } else { mostra('c-jogo'); jogo(); } }
   /* --- arsenal e escolha da fase --- */
   function bts(a, L, v, cls) { return '<div class="' + cls + '">' + L.map(function (t, i) { return '<button data-a="' + a + '" data-x="' + i + '" class="' + (v === i ? 'sim' : '') + '">' + t + '</button>'; }).join('') + '</div>'; }
   function lobby() {
@@ -3166,24 +3185,24 @@ function controleInicia(cod) {
     por($('c-arma'), '<img alt="" src="' + FOTOS[A.id] + '"><div class="tit"><b>' + A.nome + '</b><small>' + A.tipo + '</small></div><div class="bar">' + armaBarras(A).map(function (b) { return '<p><span>' + b[0] + '</span><i><i style="width:' + b[1] * 10 + '%"></i></i></p>'; }).join('') + '</div>');
     por($('c-lista'), ARMAS.map(function (a, i) { return '<button data-a="arma" data-x="' + i + '" class="' + (i === arma ? 'sim' : '') + '"><img alt="" src="' + FOTOS[a.id] + '"><span>' + a.nome + '</span></button>'; }).join(''));
     if (E.h) { h = '<h3>Fase</h3>' + bts('fase', FASES.map(function (x) { return x.nome; }).concat('As três seguidas'), o.circ ? 3 : o.fase, 'n2') + '<h3>Nível</h3>' + bts('nivel', NIVEIS.map(function (n) { return n.nome; }), o.nivel, 'n3') + '<button class="vai" data-a="comeca" data-x="0">' + (E.prox ? 'Ir para ' + E.prox : f ? 'Jogar de novo' : ot ? 'Começar' : 'Começar contra o robô') + '</button>'; } else h = '<p class="esp">Escolha sua arma. ' + esc(ot ? ot[0] : 'O outro jogador') + ' escolhe a fase e começa.</p>';
-    por($('c-ops'), h); por($('c-sens'), '<h3>Velocidade da mira</h3>' + bts('sens', SENS.map(function (x) { return x[0]; }), sens, 'n3') + '<h3>Mão do gatilho</h3>' + bts('mao', ['Direita', 'Esquerda'], canh ? 1 : 0, 'n2') + '<button data-a="cal" data-x="0" class="lar">Alinhar com a TV de novo</button>');
+    por($('c-ops'), h); por($('c-sens'), '<h3>Velocidade da mira</h3>' + bts('sens', SENS.map(function (x) { return x[0]; }), sens, 'n3') + '<h3>Mão do gatilho</h3>' + bts('mao', ['Direita', 'Esquerda'], canh ? 1 : 0, 'n2'));
   }
   $('cel').addEventListener('click', function (e) {
     var b = e.target, a, x; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-a'))) b = b.parentNode; if (!b || b === this || !P || !E) return; somLiga(); a = b.getAttribute('data-a'); x = +b.getAttribute('data-x'); vibra(12);
-    if (a === 'arma') { arma = armaVale(x); guardado('localStorage', 'namira-arma', arma); P.pede('arma', arma); guardaFoto(); $('c-lob').scrollTop = 0; lobby(); somToca('poe'); } else if (a === 'sens') { sens = x; S.mult = SENS[x][1]; guardado('localStorage', 'namira-mira', x); lobby(); } else if (a === 'mao') { canh = x === 1; guardado('localStorage', 'namira-mao', x); lobby(); } else if (a === 'cal') { pronto = false; calN = 0; segue(); } else P.pede(a, x);
+    if (a === 'arma') { arma = armaVale(x); guardado('localStorage', 'namira-arma', arma); P.pede('arma', arma); guardaFoto(); $('c-lob').scrollTop = 0; lobby(); somToca('poe'); } else if (a === 'sens') { sens = x; S.mult = SENS[x][1]; guardado('localStorage', 'namira-mira', x); lobby(); } else if (a === 'mao') { canh = x === 1; guardado('localStorage', 'namira-mao', x); lobby(); } else P.pede(a, x);
   });
   /* a foto grande chega antes de a fase começar */
   function guardaFoto() { ['', '-g'].forEach(function (g) { new Image().src = PASTA + 'd-' + ARMAS[arma].id + g + '.webp?v=' + ARTE_V; }); }
   /* --- jogando --- */
   function jogo() {
     var A = ARMAS[arma], t, seca = E.mu === 0 && !E.rc, k = ''; por($('c-placar'), '<b>' + E.pt[s] + '</b><span>' + esc(E.g[s] ? E.g[s][0] : '') + ' x ' + esc(E.g[1 - s] ? E.g[1 - s][0] : 'Robô') + '</span><b class="ou">' + E.pt[1 - s] + '</b>');
-    if (E.f === 'pausa') t = 'Jogo pausado'; else if (E.co) { t = S.dedo ? 'Arraste e toque para atirar' : 'Aponte para a mira na TV'; k = 'on'; } else if (E.ok) t = 'Você terminou. Esperando o outro jogador'; else if (E.rc) { t = 'Recarregando…'; } else if (seca) t = 'Recarregando…'; else t = A.nome + (E.mu > 0 ? ': ' + E.mu : '');
-    por($('c-dica'), t); $('c-dica').className = k; $('c-foto').className = (E.rc || seca) && !E.co ? 'rec' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar';
+    if (E.f === 'pausa') t = 'Jogo pausado'; else if (E.co) { t = S.dedo ? 'Arraste e toque para atirar' : 'Prepare-se'; k = 'on'; } else if (E.ok) t = 'Você terminou. Esperando o outro jogador'; else if (E.rc) { t = 'Recarregando…'; } else if (seca) t = 'Recarregando…'; else t = A.nome + (E.mu > 0 ? ': ' + E.mu : '');
+    por($('c-dica'), t); $('c-dica').className = k; $('c-foto').className = (E.rc || seca) && !E.co ? 'rec' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('b-cen').textContent = E.f === 'pausa' && !S.dedo ? 'Calibrar' : 'Mira no meio';
   }
 }
 
 /* ===== JOGO NA TV: sala, arte que chega aos poucos, as duas metades, efeitos, placar e fim. As regras ficam em 3-partida.js ===== */
-var J = { fase: 'abre', gente: [null, null], ids: [], op: { fase: 0, nivel: 1, circ: false }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], t: 0, tot: [0, 0], etapa: 0, E: null, lugar: '', capa: [] }, Q = { ult: 0, lin: 0 };
+var J = { fase: 'abre', gente: [null, null], ids: [], op: { fase: 0, nivel: 1, circ: false }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], cal: [0, 0], calE: [0, 0], calI: 0, t: 0, tot: [0, 0], etapa: 0, E: null, lugar: '', capa: [] }, Q = { ult: 0, lin: 0 };
 var ORDEM = [1, 0, 2], MALHAS = {}, MODELOS = {}, LUGARES3 = {}, CARGA = {}, PASTA = '/namira-arte/';
 function nomeDe(i) { var g = J.gente[i]; return g ? g.nome : 'Robô'; }
 function dono1() { for (var s = 0; s < 2; s++) if (J.gente[s] && J.sala.vivo(s)) return s; return J.gente[0] ? 0 : 1; }
@@ -3231,18 +3250,29 @@ function jogoInicia() {
 function emJogo() { return J.fase === 'joga' || J.fase === 'fim' || J.fase === 'carga'; }
 function pedido(s, a, x) {
   var g = J.gente[s], h = s === dono1(); if (!g) return; if (J.fase === 'abre') lobby(); if (a === 'arma') { g.arma = armaVale(x); lobbyPinta(); return; }
-  if (J.fase === 'joga') { if (a === 'pausa') { J.pausa = !J.pausa; J.quemP = s; avisoPausa(); } else if (a === 'rec' && !J.pausa && J.G.T >= 0) recarrega(J.G, s); return; }
+  if (J.fase === 'joga') { if (a === 'cal') { calAnda(s, x); return; } if (calibrando()) return; if (a === 'pausa') { J.pausa = !J.pausa; J.quemP = s; avisoPausa(); } else if (a === 'rec' && !J.pausa && J.G.T >= 0) recarrega(J.G, s); return; }
   if (!h || (J.fase !== 'lobby' && J.fase !== 'fim')) return;
   if (a === 'nivel' && NIVEIS[x]) { J.op.nivel = x; } else if (a === 'fase' && x >= 0 && x < 4) { J.op.circ = x === 3; if (x < 3) J.op.fase = x; J.etapa = 0; J.tot = [0, 0]; J.novo = 1; } else if (a === 'comeca') { comeca(); return; } lobbyPinta();
+}
+/* --- calibração na TV, antes de cada fase (pedido do Bruno): cada um atira em três alvos na sua metade. O jogo só conta quando todos acabam. J.cal[s]: 0 pronto, 1 a 3 o alvo da vez --- */
+function calibrando() { return !!(J.cal[0] || J.cal[1]); }
+function calComeca(s) { J.cal[s] = 1; J.calE[s] = 0; J.calI = J.calI % 999 + 1; J.pausa = false; if (J.G) J.G.P[s].seguro = 0; $('av').className = ''; J.avT = 0; calPinta(); }
+function calAnda(s, x) {
+  if (x === -1) { if (!J.G.P[s].acabou) calComeca(s); J.sala.estado(s, true); return; } if (!J.cal[s]) return; J.calE[s] = 0; if (x === 2 || x === 3) J.cal[s] = x; else if (x === 11 || x === 13) { J.cal[s] = x - 10; J.calE[s] = 1; } else if (x === 4) { J.cal[s] = 0; J.gente[s].cal = 1; } else return;
+  toca(J.calE[s] ? 'seca' : x === 4 ? 'sobe' : 'entra', 1, s ? .5 : -.5, s); calPinta(); if (!calibrando()) { $('off').style.display = 'none'; if (J.G.T < 0) for (var i = 0; i < 2; i++) meio(i, FASES[J.op.circ ? ORDEM[J.etapa] : J.op.fase].nome); } J.sala.estado(s, true);
+}
+function calPinta() {
+  for (var i = 0; i < 2; i++) { var d = $('k' + i), c = J.cal[i], o = calibrando(), t; d.style.display = o ? 'block' : 'none'; if (!o) continue; d.className = 'cal' + (c ? ' k' + c : '');
+    if (c) t = (J.calE[i] ? '<i>Não deu certo. Tente de novo</i>' : '') + '<small>' + esc(nomeDe(i)) + ', alvo ' + c + ' de 3</small>' + (c === 3 ? 'Agora o do meio' : 'Mire no alvo e atire'); else t = J.gente[i] ? '<small>' + esc(nomeDe(i)) + '</small>Calibrado<small>Esperando ' + esc(nomeDe(1 - i)) + '</small>' : '<small>Robô</small>Pronto'; por($('kt' + i), t); }
 }
 /* pacote do celular: [número, x e y da mira x2000, dedo no gatilho, quantos toques já deu, x e y da mira no último toque] */
 function movimento(s, m) {
   var i, g = J.gente[s], G = J.G; if (!g || !Array.isArray(m) || m.length !== 7) return; for (i = 0; i < 7; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return; if (m[0] <= J.seq[s] && J.seq[s] - m[0] < 500) return; J.seq[s] = m[0]; g.m = [limita(m[1] / 2000, -ASP, ASP), limita(m[2] / 2000, -1, 1)]; g.mexeu = J.t;
-  i = g.tiros === undefined ? 0 : m[4] - g.tiros; g.tiros = m[4]; if (!G || J.fase !== 'joga' || J.pausa) return; if (J.sala.direto(s)) miraEm(G, s, g.m[0], g.m[1]); G.P[s].seguro = m[3] ? 1 : 0; if (i > 0 && i < 20) gatilho(G, s, [m[5] / 2000, m[6] / 2000]);
+  i = g.tiros === undefined ? 0 : m[4] - g.tiros; g.tiros = m[4]; if (!G || J.fase !== 'joga' || J.pausa) return; if (calibrando()) { miraEm(G, s, g.m[0], g.m[1]); return; } if (J.sala.direto(s)) miraEm(G, s, g.m[0], g.m[1]); G.P[s].seguro = m[3] ? 1 : 0; if (i > 0 && i < 20) gatilho(G, s, [m[5] / 2000, m[6] / 2000]);
 }
 function estadoCel(s) {
   var G = J.G, r = J.rec[s], P, o = { f: J.fase === 'joga' ? J.pausa ? 'pausa' : 'joga' : J.fase === 'fim' ? 'fim' : 'lobby', g: J.gente.map(function (g) { return g ? [g.nome] : 0; }), h: s === dono1() ? 1 : 0, o: J.op, mk: r.mk, mt: r.mt, hb: J.hb[s], sm: J.sm[s] };
-  if (G && (J.fase === 'joga' || J.fase === 'fim')) { P = G.P[s]; o.pt = J.fase === 'fim' && J.op.circ && !J.novo ? J.tot : [G.P[0].pts, G.P[1].pts]; o.mu = J.sala.direto(s) || P.mun < 1 ? P.mun : -1; o.rc = P.rec > 0 ? 1 : 0; o.co = G.T < 0 ? 1 : 0; o.ok = P.acabou ? 1 : 0; o.fim = J.vence; } if (J.fase === 'fim' && J.op.circ && J.etapa < 3 && J.etapa) o.prox = FASES[ORDEM[J.etapa]].nome; return o;
+  if (G && (J.fase === 'joga' || J.fase === 'fim')) { P = G.P[s]; o.pt = J.fase === 'fim' && J.op.circ && !J.novo ? J.tot : [G.P[0].pts, G.P[1].pts]; o.mu = J.sala.direto(s) || P.mun < 1 ? P.mun : -1; o.rc = P.rec > 0 ? 1 : 0; o.co = G.T < 0 ? 1 : 0; o.ok = P.acabou ? 1 : 0; o.fim = J.vence; } if (J.fase === 'joga' && J.cal[s]) { o.ca = J.cal[s]; o.ci = J.calI; } if (J.fase === 'fim' && J.op.circ && J.etapa < 3 && J.etapa) o.prox = FASES[ORDEM[J.etapa]].nome; return o;
 }
 /* --- telas --- */
 function telas(n) { ['abre', 'lobby', 'final'].forEach(function (i) { $(i).style.display = i === n ? 'block' : 'none'; }); $('hud').style.display = n === 'hud' ? 'block' : 'none'; }
@@ -3262,7 +3292,7 @@ function comeca() {
   jog = [0, 1].map(function (i) { var g = J.gente[i]; return g ? { nome: g.nome, arma: g.arma, robo: false } : { nome: 'Robô', arma: [0, 1, 3, 4, 6, 7][Math.floor(Math.random() * 6)], robo: true }; }); J.fase = 'carga'; J.pausa = false; J.fora = [0, 0]; $('off').style.display = 'none'; J.off = ''; telas('carga'); $('carga').style.display = 'block';
   var id = FASES[f].id, L = precisa(f); jog.forEach(function (j) { var a = 'a-' + ARMAS[j.arma].id; if (L.indexOf(a) < 0) L.push(a); }); if (J.lugar !== id) { if (J.lugar) soltaLugar(J.lugar); soltaLugar(id); J.lugar = ''; } por($('carga'), '<h2>' + FASES[f].nome + '</h2><p>' + FASES[f].txt + '</p><i><i id="cg"></i></i>');
   pegaTudo(L, function () {
-    if (J.fase !== 'carga') return; for (var k in LUGARES3) if (k !== id) soltaLugar(k); soltaResto(L); $('carga').style.display = 'none'; J.lugar = id; J.G = partidaNova(jog, { nivel: J.op.nivel, fase: id }); J.G.ev = evento; J.E = [efeitosNovos(), efeitosNovos()]; for (i = 0; i < 2; i++) { if (J.gente[i]) J.gente[i].tiros = undefined; J.pv[i] = 0; $('a' + i).className = 'am'; $('ok' + i).style.display = 'none'; } J.fase = 'joga'; J.avT = 0; $('av').className = ''; telas('hud'); tamanho(); medeTela(); placar(true); ambiente(id); meio(0, FASES[f].nome); meio(1, FASES[f].nome);
+    if (J.fase !== 'carga') return; for (var k in LUGARES3) if (k !== id) soltaLugar(k); soltaResto(L); $('carga').style.display = 'none'; J.lugar = id; J.G = partidaNova(jog, { nivel: J.op.nivel, fase: id }); J.G.ev = evento; J.E = [efeitosNovos(), efeitosNovos()]; for (i = 0; i < 2; i++) { if (J.gente[i]) J.gente[i].tiros = undefined; J.pv[i] = 0; $('a' + i).className = 'am'; $('ok' + i).style.display = 'none'; } J.fase = 'joga'; J.avT = 0; $('av').className = ''; J.cal = [J.gente[0] ? 1 : 0, J.gente[1] ? 1 : 0]; J.calE = [0, 0]; J.calI = J.calI % 999 + 1; calPinta(); telas('hud'); tamanho(); medeTela(); placar(true); ambiente(id); meio(0, FASES[f].nome); meio(1, FASES[f].nome);
   }, function (k) { var b = $('cg'); if (b) b.style.width = Math.round(k * 100) + '%'; });
 }
 function aviso(h, s, k) { $('av').innerHTML = '<div class="' + (k || '') + '">' + h + '</div>'; $('av').className = 'on'; J.avT = s; }
@@ -3396,14 +3426,15 @@ function metade(i, Z, W, H) {
     g.enable(g.BLEND); g.depthMask(false); if (E.clar > .06) { k = vsoma(vsoma(q.p, m, M.boca[0] + .02), u, M.boca[1]); placaEm(L, k, (.10 + P.arma.coice * 1.5) * (.6 + E.clar * .6), E.gira, FXUV.luz, [1, .86, .55], 1.1 * E.clar, 0); placaEm(L, k, .05 + P.arma.coice, 0, FXUV.mole, [1, .93, .75], 1.4 * E.clar, 0); placaEm(L, k, .34, 0, FXUV.mole, [1, .55, .2], .7 * E.clar, 0); } E.cap.forEach(function (d) { k = [Math.sin(d.g + d.t * 22) * .0075, Math.cos(d.g + d.t * 17) * .003, Math.cos(d.g + d.t * 22) * .0075]; risca(L, vsoma(d.p, k, -1), vsoma(d.p, k), .0024, .0024, [.80, .56, .24], .55, 1, 1); }); desSolto(L); g.depthMask(true); }
   /* mira, clarão e dano, na tela */
   telaPlana(); g.enable(g.BLEND); g.depthMask(false); g.disable(g.DEPTH_TEST); L = lote(); if (E.verm > .03) naTela(L, 0, 0, ASP, 1, FXUV.dano, [.75, .02, .01], limita(E.verm * 1.1, 0, .95), 1); if (E.clar > .1) naTela(L, 0, 0, ASP, 1, FXUV.cheio, [1, .8, .5], E.clar * .06, 0);
-  if (!P.acabou) { k = P.arma.bagos > 1 ? 'roda' : P.arma.zoom ? 'fio' : 'cruz'; r = k === 'roda' ? P.arma.esp / FOVT * P.zoom * 1.05 + .035 + P.abre * .012 : k === 'fio' ? .17 : .075 + P.abre * .014; u = 1; m = [.16, 1, .26]; /* mira verde (pedido do Bruno) */ if (G.T < 0) { naTela(L, 0, 0, .16 + .03 * Math.sin(t * 6), .16 + .03 * Math.sin(t * 6), FXUV.anel, [1, 1, 1], .8, .2); } h = miraViva(P); naTela(L, h[0], h[1], r, r, FXUV[k], m, u, 1); } desSolto(L); g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(true); T3.vp = vp;
+  if (!P.acabou) { k = P.arma.bagos > 1 ? 'roda' : P.arma.zoom ? 'fio' : 'cruz'; r = k === 'roda' ? P.arma.esp / FOVT * P.zoom * 1.05 + .035 + P.abre * .012 : k === 'fio' ? .17 : .075 + P.abre * .014; u = 1; m = [.16, 1, .26]; /* mira verde (pedido do Bruno) */ h = miraViva(P); naTela(L, h[0], h[1], r, r, FXUV[k], m, u, 1); } desSolto(L); g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(true); T3.vp = vp;
 }
 function quadro(t) { requestAnimationFrame(quadro); if (window.PARA || (Q.trinta || J.fase !== 'joga') && t - Q.ult < 30) return; mede(t); var d = Math.min(.08, (t - Q.ult) / 1000 || .016); Q.ult = t; J.t += d; passo(d); desenha(); }
 function passo(dt) {
-  var G = J.G, i, o = [], g, e; if (J.fase === 'lobby') { for (i = 0; i < 2; i++) { g = J.gente[i]; e = $('x' + i); o = g && g.mexeu && J.t - g.mexeu < 1.5 ? 'block' : 'none'; if (e.style.display !== o) e.style.display = o; if (g && g.m) e.style.webkitTransform = e.style.transform = 'translate(' + (64 + g.m[0] / ASP * 62).toFixed(2) + 'rem,' + (36 - g.m[1] * 34).toFixed(2) + 'rem)'; } return; }
+  var G = J.G, i, o = [], g, e; if (J.fase === 'lobby') { for (i = 0; i < 2; i++) { g = J.gente[i]; e = $('x' + i); o = g && g.cal && g.mexeu && J.t - g.mexeu < 1.5 ? 'block' : 'none'; if (e.style.display !== o) e.style.display = o; if (g && g.m) e.style.webkitTransform = e.style.transform = 'translate(' + (64 + g.m[0] / ASP * 62).toFixed(2) + 'rem,' + (36 - g.m[1] * 34).toFixed(2) + 'rem)'; } return; }
   if (J.fase !== 'joga') return; if (J.avT > 0 && (J.avT -= dt) <= 0) $('av').className = '';
   for (i = 0; i < 2; i++) if (J.gente[i]) { J.fora[i] = J.sala.vivo(i) && J.sala.v[i] ? 0 : J.fora[i] + dt; if (J.fora[i] > .5) o.push(nomeDe(i)); if (J.t - (J.gente[i].mexeu || 0) > .7) G.P[i].seguro = 0; if (!J.sala.direto(i)) { g = J.gente[i].m; e = 1 - Math.exp(-dt / .05); miraEm(G, i, mistura(G.P[i].mira[0], g[0], e), mistura(G.P[i].mira[1], g[1], e)); } } o = o.join(' e '); if (J.off !== o) { J.off = o; $('off').style.display = o ? 'block' : 'none'; if (o) $('off').innerHTML = '<p>Sem sinal do celular de ' + esc(o) + '. O jogo parou.<br>Leia o QR code e entre com o mesmo nome.</p>' + $('qr').innerHTML; }
-  if (J.pausa || o) return; partidaAnda(G, dt); efeitosAndam(dt); if (J.fase === 'joga') placar();
+  if (calibrando()) for (i = 0; i < 2; i++) { e = $('km' + i); g = J.gente[i] && J.cal[i] !== 1 && J.cal[i] !== 2 ? 'block' : 'none'; if (e.style.display !== g) e.style.display = g; if (g === 'block') e.style.webkitTransform = e.style.transform = 'translate(' + (G.P[i].mira[0] * 36).toFixed(2) + 'rem,' + (-G.P[i].mira[1] * 36).toFixed(2) + 'rem)'; }
+  if (J.pausa || o || calibrando()) return; partidaAnda(G, dt); efeitosAndam(dt); if (J.fase === 'joga') placar();
 }
 /* --- começo: o mesmo endereço serve para a TV e para o celular (?c=SALA) --- */
 if (!window.SO_CENA) (function () {
