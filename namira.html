@@ -3015,14 +3015,16 @@ var SENS = [['Calma', 1.35], ['Igual à mão', 1], ['Rápida', .7]];
 function sensorNovo(manda) {
   /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois tiros nos cantos da TV.
      y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam no alinhamento e no botão "Mira no meio": nunca sozinhos */
-  var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
+  var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, solto: 1, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
     par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
   /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
   var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
-  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = r[1]; zeraV(); envia(true); };
+  /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal, e a contagem acerta o resto */
+  var RETO = .45;
+  S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; S.solto = 1; zeraV(); envia(true); };
   /* o cano é o topo do celular, a não ser que os tiros nos cantos mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
   S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
   /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
@@ -3031,15 +3033,17 @@ function sensorNovo(manda) {
   S.cantos = function (a, b, lado) {
     var x = gira(b[0] - a[0]) / (4 * ASP), y = (a[1] - b[1]) / 2, m, r;
     /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
-    if (y < -.03 && x > .03) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
+    /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
+    if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
+    if (y < -.03 && x > .03 && x / -y > .5 && x / -y < 2) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
     if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .5 && x / y < 2)) return false; r = x / y;
     /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria nos cantos cai */
-    if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (lado ? 1 : -1); S.p0 = (a[1] + b[1]) / 2; zeraV(); return true;
+    if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (lado ? 1 : -1); S.p0 = (a[1] + b[1]) / 2; S.solto = S.alto = 0; zeraV(); return true;
   };
   /* bússola e gravidade juntas: certo a longo prazo, mas o navegador arredonda em 0,1 grau e vira degrau na TV */
   S.gira = function (e) {
     if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - S.to) / 1000, q = crua(e), u = qgira(q, [0, S.cano, 0]), h, k; S.q = q; S.to = t;
-    h = u[0] * u[0] + u[1] * u[1]; k = Math.asin(limita(u[2], -1, 1));
+    h = u[0] * u[0] + u[1] * u[1]; k = Math.asin(limita(u[2], -1, 1)) + S.dp;
     if (S.tem !== true) { S.hv = h; h = !S.tem; S.tem = true; S.yaw = S.fy = gira(Math.atan2(u[0], u[1]) - S.des); S.pitch = S.fp = k; if (h) { S.y0 = S.yaw; S.p0 = S.pitch; } zeraV(); S.tq = t; JAN = []; return; }
     /* nenhuma mão gira mais de 35 graus de uma leitura para a outra: é a bússola pulando. Desconta o pulo e a mira não sai do lugar */
     if (h > .15 && S.hv > .15 && dt < .08) { var pulo = gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); if (Math.abs(pulo) > .6) { S.des += pulo; JAN = []; } } S.hv = h;
@@ -3050,11 +3054,20 @@ function sensorNovo(manda) {
   };
   /* giroscópio: liso e sem atraso. Anda com ele e a bússola só corrige devagar */
   S.move = function (e) {
+    prumo(e.accelerationIncludingGravity, e.rotationRate);
     var r = e.rotationRate, t = performance.now(), dt = (t - S.tg) / 1000, u, d, h, c, i, wx, wz, dy, dp; if (!r || typeof r.alpha !== 'number' || typeof r.gamma !== 'number') return; S.tg = t; if (!S.q || S.tem !== true || dt <= 0 || dt > .1) return;
     u = qgira(S.q, [0, S.cano, 0]); h = u[0] * u[0] + u[1] * u[1]; if (h < .06) { JAN = []; return; } c = S.cano;
     for (i = 0; i < 4; i++) { wx = (i & 1 ? r.beta : r.alpha) * (i & 2 ? 1 : g0); wz = (i & 1 ? r.alpha : r.gamma) * (i & 2 ? 1 : g0); d = qgira(S.q, [-wz * c, 0, wx * c]); dy = (u[1] * d[0] - u[0] * d[1]) / h * dt; dp = d[2] / Math.sqrt(h) * dt; GI[i][0] += dy; GI[i][1] += dp; if (i === S.giro) { S.fy += dy; S.fp += dp; S.gx = dy / dt; S.gy = dp / dt; } }
     if (S.giro >= 0) anda(t, S.parG);
   };
+  /* fio de prumo: com a mão parada, o peso medido pelo acelerômetro diz a altura de verdade. Se a inclinação do aparelho discorda muito (7 graus), vale o peso */
+  function prumo(a, r) {
+    var t = performance.now(), dt = Math.min((t - S.pt) / 1000, .05), m, v, k, e; S.pt = t; if (!a || typeof a.y !== 'number' || !S.q || S.tem !== true) return; m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    if (Math.abs(m - 9.81) > .5 || (r && typeof r.alpha === 'number' && Math.abs(r.alpha) + Math.abs(r.beta) + Math.abs(r.gamma) > 40)) { S.pe = 0; return; }
+    /* o iPhone dá o peso com o sinal trocado: confere com o lado de cima que a inclinação mostra */
+    v = qgira([-S.q[0], -S.q[1], -S.q[2], S.q[3]], [0, 0, 1]); k = v[0] * a.x + v[1] * a.y + v[2] * a.z < 0 ? -1 : 1; e = Math.asin(limita(k * a.y / m * S.cano, -1, 1)) - S.pitch;
+    if (Math.abs(e) < .12 || Math.abs(S.pitch) > 1.2) { S.pe = 0; return; } S.pe += dt; if (S.pe < .2) return; S.dp += e; S.pitch += e; S.fp += e; S.pe = 0; JAN = []; S.hist = [];
+  }
   /* compara o que cada leitura andou em 1/4 de segundo com o que a bússola andou */
   function confere(t) {
     var a, i, x, y, m, k, b; JAN.push([t, S.yaw, S.pitch].concat(GI[0], GI[1], GI[2], GI[3])); while (JAN.length > 2 && t - JAN[1][0] > 250) JAN.shift(); a = JAN[0]; b = JAN[JAN.length - 1]; if (t - a[0] < 200 || t - S.tg > 120) return;
@@ -3070,7 +3083,7 @@ function sensorNovo(manda) {
       /* filtro que abre com a distância: parado tira a tremida, em movimento acompanha. Números achados por medida (testes/mao.js) */
       hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; k = 1 - Math.exp(-dt * (P.base + v * P.vel)); S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
     /* na contagem a pessoa aponta para o meio: se já está perto e parada, acerta o resto. Longe disso não mexe, para não estragar o alinhamento */
-    S.calmo = S.centra && !S.seg && Math.abs(S.vx) + Math.abs(S.vy) < .2 && Math.abs(S.cx) < .3 && Math.abs(S.cy) < .22 ? S.calmo + dt : 0; if (S.calmo > .35) { k = 1 - Math.exp(-dt / .15); S.y0 += gira(S.fy - S.y0) * k; S.p0 += (S.fp - S.p0) * k; }
+    S.calmo = S.centra && !S.seg && Math.abs(S.vx) + Math.abs(S.vy) < .2 && (S.solto ? Math.abs(S.fp) < RETO : Math.abs(S.cx) < .3 && Math.abs(S.cy) < .22) ? S.calmo + dt : 0; if (S.calmo > .35) { k = 1 - Math.exp(-dt / .15); x = gira(S.fy - S.y0) * k; y = (S.fp - S.p0) * k; S.y0 += x; S.p0 += y; S.cx -= x / (S.sx * S.mult); S.cy -= y / (S.sy * S.mult); }
     /* fora da metade a mira espera na beirada, e volta exata quando a mão volta */
     S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.hist.push([t, S.x, S.y, S.fy, S.fp]); while (S.hist.length > 20) S.hist.shift(); envia(false);
   }
@@ -3133,11 +3146,11 @@ function controleInicia(cod) {
   $('c-gat').addEventListener('touchstart', puxa, { passive: false }); $('c-gat').addEventListener('mousedown', puxa); ['touchend', 'touchcancel'].forEach(function (n) { $('c-gat').addEventListener(n, solta); }); addEventListener('mouseup', solta); ['touchmove', 'mousemove'].forEach(function (n) { $('c-gat').addEventListener(n, function (e) { if (e.cancelable) e.preventDefault(); if (S.dedo && (S.seg || n === 'mousemove')) dedo(e); }, { passive: false }); });
   /* --- alinhar: um tiro em cada canto da TV ensina o tamanho dela visto do sofá --- */
   function canto() {
-    var r = S.rumo(); vibra(30); $('c-gat').className = 'on'; $('c-peca').className = 'tiro'; setTimeout(function () { $('c-peca').className = ''; $('c-gat').className = ''; }, 90); calR = ''; if (!calN) { calA = r; calN = 1; segue(); return; } calN = 0; if (S.cantos(calA, r, s)) alinhou(); else { calR = 'Não deu certo. '; segue(); }
+    var r = S.rumo(); vibra(30); $('c-gat').className = 'on'; $('c-peca').className = 'tiro'; setTimeout(function () { $('c-peca').className = ''; $('c-gat').className = ''; }, 90); calR = ''; if (!calN) { calA = r; calN = 1; segue(); return; } calN = 0; if (S.cantos(calA, r, s)) alinhou(); else { calR = S.alto ? 'O celular estava inclinado. ' : 'Não deu certo. '; segue(); }
   }
   function alinhou() { pronto = true; calR = ''; calN = 0; segue(); recado('Mira alinhada'); }
   toqueEm('b-pula', function () { if (pronto) return; S.sx = S.sy = .15; S.zera(); alinhou(); });
-  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + (calN ? '2 de 2: mire no canto de baixo, à direita, da TV e puxe o gatilho' : '1 de 2: segure como vai jogar e atire no canto de cima, à esquerda, da TV')); $('c-tv').className = calN ? 'dois' : ''; }
+  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + (calN ? '2 de 2: mire no canto de baixo, à direita, da TV e puxe o gatilho' : calR ? 'Aponte para a TV e atire no canto de cima, à esquerda' : '1 de 2: segure como vai jogar e atire no canto de cima, à esquerda, da TV')); $('c-tv').className = calN ? 'dois' : ''; }
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); setInterval(function () { if (P && E && (S.seg || S.dedo)) S.envia(false); }, 150);
   function estado(d) {
     var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(d.hb[1] === 2 ? [80, 40, 160] : [70, 30, 70]); pisca(); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
