@@ -44,7 +44,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
 #cel button{touch-action:manipulation}#cel .vai{display:block;width:100%;background:#c5281f;font-size:2.6rem;padding:1.3rem 0;margin-top:1.2rem}#cel .sim{background:#ffb52e;color:#14100a}
 .esp{font-size:1.8rem;line-height:1.3;color:#c9ccd8;padding:1.2rem 1.6rem}
 #c-ini .logo{font-size:4.9rem;white-space:nowrap;padding:6rem 0 2.4rem}#c-form{margin:0 1.6rem;padding:2rem;background:#171c2a;border-radius:.6rem}#c-form p{font-size:2rem}#c-form label{display:block;margin:1rem 0 .5rem}#c-nome{font:inherit;font-size:2.6rem;width:100%;padding:.8rem;text-align:center;border:0;border-radius:.4rem;background:#fff;color:#14100a;-webkit-user-select:text;user-select:text;outline:0}#c-av{min-height:2.4rem;margin-top:.8rem;color:#ffb52e}
-#c-cal{padding:4rem 2rem}#c-cal h2{font-size:3.6rem}#c-cal p{font-size:2.1rem;line-height:1.3}#c-seta{height:22rem;position:relative}#c-seta i{position:absolute;left:50%;top:5rem;width:8rem;height:14rem;margin-left:-4rem;border:.5rem solid #fff;border-radius:1.2rem}#c-seta:before{content:'';position:absolute;left:50%;top:1rem;margin-left:-1.8rem;border:1.8rem solid transparent;border-top:0;border-bottom:2.6rem solid #ffb52e}#b-cal{margin-top:2.4rem!important}
+#c-cal{padding:4rem 2rem}#c-cal h2{font-size:3.6rem}#c-cal p{font-size:2.1rem;line-height:1.3}#c-seta{height:22rem;position:relative}#c-seta i{position:absolute;left:50%;top:5rem;width:8rem;height:14rem;margin-left:-4rem;border:.5rem solid #fff;border-radius:1.2rem}#c-seta:before{content:'';position:absolute;left:50%;top:1rem;margin-left:-1.8rem;border:1.8rem solid transparent;border-top:0;border-bottom:2.6rem solid #ffb52e}#b-cal{margin-top:2.4rem!important}#cel>#c-cal.lado{width:62rem;margin-left:-31rem;padding:1.5rem 0 0 21rem}#c-cal.lado #c-seta{position:absolute;left:0;top:5rem;width:20rem}#c-cal.lado p{font-size:1.9rem;line-height:1.2}#c-cal.lado #b-cal{margin-top:1rem!important}
 #c-lob{padding:0 1rem;overflow-y:auto;-webkit-overflow-scrolling:touch}#c-esp{display:block;width:34rem;height:13rem}
 .abas{white-space:nowrap}.abas button{width:49%;margin:0 .5%;font-size:2rem;padding:.8rem 0;border-radius:.4rem .4rem 0 0}
 #c-ofi{height:24.4rem}.n2 button,.n3 button{font-size:2rem;line-height:1.1;margin:.5rem .5% 0;padding:0;vertical-align:top;height:4.6rem}.n2 button{width:49%}.n3 button{width:32.3%;height:5.2rem}.n2,.n3{font-size:0}.n3{white-space:nowrap}#cel small{display:block;font-size:1.6rem;font-weight:400}
@@ -70,7 +70,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
 </div></div>
 <div id="cel">
   <div id="c-ini"><h1 class="logo">Swords Ligh Duel</h1><form id="c-form"><p>Sala <b id="c-cod"></b></p><label for="c-nome">Seu nome</label><input id="c-nome" maxlength="10" autocomplete="off"><button class="vai">Entrar no duelo</button><p id="c-av"></p></form><p class="esp">Se o celular pedir, permita o uso dos sensores de movimento.</p></div>
-  <div id="c-cal"><h2>Alinhe com a TV</h2><div id="c-seta"><i></i></div><p>Segure o celular como o cabo de uma espada, aponte a parte de cima para a TV e toque no botão. No duelo, a espada anda para cima, para baixo e para os lados junto com a sua mão.</p><button id="b-cal" class="vai">Estou apontando</button><p class="esp"><b>Segure firme.</b> O celular nunca sai da sua mão. Deixe espaço em volta e fique longe do outro jogador.</p></div>
+  <div id="c-cal"><h2>Alinhe com a TV</h2><div id="c-seta"><i></i></div><p>Segure como o cabo de uma espada, deitado ou de lado, do jeito que vai jogar. Aponte a parte de cima para a TV e toque no botão. A espada anda junto com a sua mão.</p><button id="b-cal" class="vai">Estou apontando</button><p class="esp"><b>Segure firme.</b> O celular nunca sai da sua mão. Deixe espaço em volta e fique longe do outro jogador.</p></div>
   <div id="c-lob"><canvas id="c-esp"></canvas><div id="c-ofi"></div><div id="c-ops"></div></div>
   <div id="c-jogo"><canvas id="c-mao"></canvas><div id="c-placar"></div><p id="c-dica"></p><div id="c-pop">Pausa</div><button id="b-cen"><i></i><span>Alinhar</span><small>segure</small></button><button id="b-pau"><i></i><span>Pausar</span><small>segure</small></button></div>
   <div id="c-fim"><div id="c-fimt"></div></div>
@@ -2791,28 +2791,197 @@ function espadaSo(r, q, w, h, perto, alvo) { var g = T3.g, c = T3.c, F = [], cor
 /* imagens que vêm dentro do arquivo */
 function imgsAbre(L, ok) { var f = L.length; if (!f) return ok(); L.forEach(function (n) { var i = new Image(); i.onload = i.onerror = function () { IMG[n] = i; if (!--f) ok(); }; i.src = ARTE[n]; }); }
 
-/* ===== CELULAR: vira a espada. Os sensores viram direção, giro e deslocamento; a TV decide o que foi cortado. O leitor de sensores veio da Raquetada ===== */
+/* Movimento da LuderiaTV: lê o celular como controle de movimento, em qualquer jeito de segurar. ES5, sem biblioteca, não mexe em nada de fora.
+   Movimento.mira(manda, {telas, larg})  aponta para a tela     Movimento.objeto(novo, {})  espada, varinha, raquete
+   Eixos: x para a direita, y para a TV, z para cima. O topo do celular é a ponta. Como usar: SKILL.md. Gerado por fonte/gera.js */
+var Movimento = (function () {
+  function limita(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function mistura(a, b, t) { return a + (b - a) * t; }
+  function vdot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vsoma(a, b, k) { k = k === undefined ? 1 : k; return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
+  function vvez(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function vcruz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function vtam(a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+  function qmul(a, b) { return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]; }
+  function qeixo(x, y, z, a) { var s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; }
+  function qgira(q, v) { var t = vvez(vcruz(q, v), 2), c = vcruz(q, t); return [v[0] + q[3] * t[0] + c[0], v[1] + q[3] * t[1] + c[1], v[2] + q[3] * t[2] + c[2]]; }
+  function qconj(q) { return [-q[0], -q[1], -q[2], q[3]]; }
+  /* no iPhone precisa ser chamado dentro de um toque. ok(tem): false = aparelho sem sensor ou sem licença, use o dedo */
+  function liga(S, ok) {
+    var L = []; function ouve() { addEventListener('deviceorientation', S.gira); addEventListener('devicemotion', S.move); setTimeout(function () { ok(!!S.tem); }, 900); }
+    [window.DeviceOrientationEvent, window.DeviceMotionEvent].forEach(function (D) { try { if (D && D.requestPermission) L.push(D.requestPermission().then(null, function () {})); } catch (e) {} }); if (L.length) Promise.all(L).then(ouve, ouve); else ouve();
+  }
+  /* ---------- modo MIRA: o celular aponta para um lugar da tela. Código do Na Mira, aprovado pelo Bruno em 02/01/2027 ---------- */
+  function mira(manda, op) {
+    op = op || {}; var TELAS = op.telas || 1, ASP = op.larg || 16 / 9 / TELAS; /* TELAS: quantas divisões lado a lado. ASP: meia largura da divisão, em meias alturas */
+    /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois tiros nos cantos da TV.
+       y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam no alinhamento e no botão "Mira no meio": nunca sozinhos */
+    var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, solto: 1, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
+      par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
+    /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
+    var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
+    function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
+    function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
+    /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal, e a contagem acerta o resto */
+    var RETO = .45;
+    S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; S.solto = 1; zeraV(); envia(true); };
+    /* o cano é o topo do celular, a não ser que os tiros nos cantos mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
+    S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
+    /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
+    S.tomba = function () { return S.q ? qgira(S.q, [1, 0, 0])[2] * S.cano : 0; };
+    /* a = canto de cima, à esquerda; b = canto de baixo, à direita, em [rumo, altura]. A TV inteira tem 2 x TELAS x ASP de largura e 2 de altura */
+    S.cantos = function (a, b, lado) {
+      var x = gira(b[0] - a[0]) / (2 * TELAS * ASP), y = (a[1] - b[1]) / 2, m, r;
+      /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
+      /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
+      if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
+      if (y < -.03 && x > .03 && x / -y > .5 && x / -y < 2) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
+      if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .5 && x / y < 2)) return false; r = x / y;
+      /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria nos cantos cai */
+      if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (2 * (lado || 0) + 1 - TELAS); S.p0 = (a[1] + b[1]) / 2; S.solto = S.alto = 0; zeraV(); return true;
+    };
+    /* bússola e gravidade juntas: certo a longo prazo, mas o navegador arredonda em 0,1 grau e vira degrau na TV */
+    S.gira = function (e) {
+      if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - S.to) / 1000, q = crua(e), u = qgira(q, [0, S.cano, 0]), h, k; S.q = q; S.to = t;
+      h = u[0] * u[0] + u[1] * u[1]; k = Math.asin(limita(u[2], -1, 1)) + S.dp;
+      if (S.tem !== true) { S.hv = h; h = !S.tem; S.tem = true; S.yaw = S.fy = gira(Math.atan2(u[0], u[1]) - S.des); S.pitch = S.fp = k; if (h) { S.y0 = S.yaw; S.p0 = S.pitch; } zeraV(); S.tq = t; JAN = []; return; }
+      /* nenhuma mão gira mais de 35 graus de uma leitura para a outra: é a bússola pulando. Desconta o pulo e a mira não sai do lugar */
+      if (h > .15 && S.hv > .15 && dt < .08) { var pulo = gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); if (Math.abs(pulo) > .6) { S.des += pulo; JAN = []; } } S.hv = h;
+      if (h > .06) S.yaw += gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); S.pitch = k; /* quase em pé não existe rumo: segura o último */
+      confere(t);
+      if (S.giro < 0 || t - S.tg > 120) { S.fy = S.yaw; S.fp = S.pitch; anda(t, S.par); return; }
+      k = dt > .3 ? 1 : 1 - Math.exp(-dt / S.parG.tau); S.fy += gira(S.yaw - S.fy) * k; S.fp += (S.pitch - S.fp) * k;
+    };
+    /* giroscópio: liso e sem atraso. Anda com ele e a bússola só corrige devagar */
+    S.move = function (e) {
+      prumo(e.accelerationIncludingGravity, e.rotationRate);
+      var r = e.rotationRate, t = performance.now(), dt = (t - S.tg) / 1000, u, d, h, c, i, wx, wz, dy, dp; if (!r || typeof r.alpha !== 'number' || typeof r.gamma !== 'number') return; S.tg = t; if (!S.q || S.tem !== true || dt <= 0 || dt > .1) return;
+      u = qgira(S.q, [0, S.cano, 0]); h = u[0] * u[0] + u[1] * u[1]; if (h < .06) { JAN = []; return; } c = S.cano;
+      for (i = 0; i < 4; i++) { wx = (i & 1 ? r.beta : r.alpha) * (i & 2 ? 1 : g0); wz = (i & 1 ? r.alpha : r.gamma) * (i & 2 ? 1 : g0); d = qgira(S.q, [-wz * c, 0, wx * c]); dy = (u[1] * d[0] - u[0] * d[1]) / h * dt; dp = d[2] / Math.sqrt(h) * dt; GI[i][0] += dy; GI[i][1] += dp; if (i === S.giro) { S.fy += dy; S.fp += dp; S.gx = dy / dt; S.gy = dp / dt; } }
+      if (S.giro >= 0) anda(t, S.parG);
+    };
+    /* fio de prumo: com a mão parada, o peso medido pelo acelerômetro diz a altura de verdade. Se a inclinação do aparelho discorda muito (7 graus), vale o peso */
+    function prumo(a, r) {
+      var t = performance.now(), dt = Math.min((t - S.pt) / 1000, .05), m, v, k, e; S.pt = t; if (!a || typeof a.y !== 'number' || !S.q || S.tem !== true) return; m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+      if (Math.abs(m - 9.81) > .5 || (r && typeof r.alpha === 'number' && Math.abs(r.alpha) + Math.abs(r.beta) + Math.abs(r.gamma) > 40)) { S.pe = 0; return; }
+      /* o iPhone dá o peso com o sinal trocado: confere com o lado de cima que a inclinação mostra */
+      v = qgira([-S.q[0], -S.q[1], -S.q[2], S.q[3]], [0, 0, 1]); k = v[0] * a.x + v[1] * a.y + v[2] * a.z < 0 ? -1 : 1; e = Math.asin(limita(k * a.y / m * S.cano, -1, 1)) - S.pitch;
+      if (Math.abs(e) < .12 || Math.abs(S.pitch) > 1.2) { S.pe = 0; return; } S.pe += dt; if (S.pe < .2) return; S.dp += e; S.pitch += e; S.fp += e; S.pe = 0; JAN = []; S.hist = [];
+    }
+    /* compara o que cada leitura andou em 1/4 de segundo com o que a bússola andou */
+    function confere(t) {
+      var a, i, x, y, m, k, b; JAN.push([t, S.yaw, S.pitch].concat(GI[0], GI[1], GI[2], GI[3])); while (JAN.length > 2 && t - JAN[1][0] > 250) JAN.shift(); a = JAN[0]; b = JAN[JAN.length - 1]; if (t - a[0] < 200 || t - S.tg > 120) return;
+      x = gira(b[1] - a[1]); y = b[2] - a[2]; m = x * x + y * y; k = .03; GM += (m - GM) * k; GRM += m; for (i = 0; i < 4; i++) { m = Math.pow(x - b[3 + i * 2] + a[3 + i * 2], 2) + Math.pow(y - b[4 + i * 2] + a[4 + i * 2], 2); GE[i] += (m - GE[i]) * k; GR[i] += m; }
+      if (S.giro >= 0) { if (GE[S.giro] > 1.2e-5 + GM * .06) { S.giro = -1; GRM = 0; GR = [0, 0, 0, 0]; } return; }
+      if (GRM < .25) return; for (b = 0, i = 1; i < 4; i++) if (GR[i] < GR[b]) b = i; if (GR[b] < GRM * .04 && GE[b] < 6e-6 + GM * .04) { S.giro = b; S.fy = S.yaw; S.fp = S.pitch; } else { GRM = 0; GR = [0, 0, 0, 0]; }
+    }
+    function anda(t, P) {
+      var dt = (t - S.tq) / 1000, x, y, v, k, hx, hy; if (dt < .003) return; S.tq = t; x = gira(S.fy - S.y0) / (S.sx * S.mult); y = (S.fp - S.p0) / (S.sy * S.mult);
+      if (dt > .2) { S.cx = x; S.cy = y; S.vx = S.vy = 0; } else {
+        /* o dedo no gatilho empurra o celular de lado: por um instante, mão que estava parada continua parada */
+        if (t < S.firme) { k = 1 - Math.pow(.8, dt * 60); x = S.cx + (x - S.cx) * k; y = S.cy + (y - S.cy) * k; }
+        /* filtro que abre com a distância: parado tira a tremida, em movimento acompanha. Números achados por medida (testes/mao.js) */
+        hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; k = 1 - Math.exp(-dt * (P.base + v * P.vel)); S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
+      /* na contagem a pessoa aponta para o meio: se já está perto e parada, acerta o resto. Longe disso não mexe, para não estragar o alinhamento */
+      S.calmo = S.centra && !S.seg && Math.abs(S.vx) + Math.abs(S.vy) < .2 && (S.solto ? Math.abs(S.fp) < RETO : Math.abs(S.cx) < .3 && Math.abs(S.cy) < .22) ? S.calmo + dt : 0; if (S.calmo > .35) { k = 1 - Math.exp(-dt / .15); x = gira(S.fy - S.y0) * k; y = (S.fp - S.p0) * k; S.y0 += x; S.p0 += y; S.cx -= x / (S.sx * S.mult); S.cy -= y / (S.sy * S.mult); }
+      /* fora da metade a mira espera na beirada, e volta exata quando a mão volta */
+      S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.hist.push([t, S.x, S.y, S.fy, S.fp]); while (S.hist.length > 20) S.hist.shift(); envia(false);
+    }
+    function antes() { var t = performance.now() - 55, i = S.hist.length - 1; while (i > 0 && S.hist[i][0] > t) i--; return S.hist[i]; }
+    /* para onde o cano apontava logo antes do toque, na média de 1/10 de segundo */
+    S.rumo = function () { var t = performance.now(), L = S.hist.filter(function (h) { return t - h[0] > 50 && t - h[0] < 160; }), a = 0, b = 0; if (!L.length) return [S.fy, S.fp]; L.forEach(function (h) { a += gira(h[3] - L[0][3]); b += h[4]; }); return [L[0][3] + a / L.length, b / L.length]; };
+    /* vale a mira de um instante antes do toque, antes de o dedo mexer no celular */
+    S.aperta = function () { var h = antes(); S.mt = h && !S.dedo ? [h[1], h[2]] : [S.x, S.y]; if (Math.abs(S.vx) + Math.abs(S.vy) < .8) S.firme = performance.now() + 110; S.tiros++; S.seg = 1; envia(true); };
+    S.larga = function () { if (!S.seg) return; S.seg = 0; envia(true); };
+    S.toque = function (x, y) { S.x = limita(x, -ASP, ASP); S.y = limita(y, -1, 1); S.vx = S.vy = 0; envia(false); };
+    function envia(ja) { var P = S.giro < 0 ? S.par : S.parG, r = Math.round, v = Math.sqrt(S.vx * S.vx + S.vy * S.vy), a = v < P.lim ? 0 : Math.min(v - P.lim, 4) / v * P.lead; /* adianta o tempo do caminho até a TV */ manda([++S.n, r(limita(S.x + S.vx * a, -ASP, ASP) * 2000), r(limita(S.y + S.vy * a, -1, 1) * 2000), S.seg, S.tiros, r(S.mt[0] * 2000), r(S.mt[1] * 2000)], ja); } S.envia = envia;
+    S.liga = function (ok) { liga(S, ok); };
+    return S;
+  }
+  /* ---------- modo OBJETO: o celular é uma espada, varinha, raquete... Entrega a posição inteira (S.q) e a velocidade do giro (S.w, rad/s) ---------- */
+  function objeto(novo, op) {
+    op = op || {};
+    var S = { tem: false, q: [0, 0, 0, 1], w: [0, 0, 0], psi: 0, rolo: 0, centra: 0, calmo: 0, giro: -1, par: { base: op.base || 22, vel: op.vel || 200, tau: op.tau || .09 } }, g0 = Math.PI / 180;
+    /* A: correção do mundo (pulo da bússola e prumo). B: última leitura da bússola. F: leitura junta com o giroscópio. U: depois do filtro */
+    var A = [0, 0, 0, 1], B = null, F = null, U = null, GD = [0, 0, 0, 1], G = null, GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [], to = 0, tg = 0, tp = 0, pe = 0, tq = 0;
+    function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
+    function volta(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    function norma(q) { var l = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; }
+    /* giro como vetor: direção do eixo, tamanho em radianos */
+    function vetor(q) { var s = q[3] < 0 ? -1 : 1, l = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]), k = l < 1e-9 ? 2 : 2 * Math.atan2(l, q[3] * s) / l; return [q[0] * s * k, q[1] * s * k, q[2] * s * k]; }
+    function doVetor(v, k) { var l = vtam(v), a = l * k; return l < 1e-9 ? [0, 0, 0, 1] : qeixo(v[0] / l, v[1] / l, v[2] / l, a); }
+    /* para onde o celular aponta no chão: pela ponta ou, com ele quase em pé apontado para cima, pelas costas (a tela está virada para a pessoa) */
+    function rumo(q) { var u = qgira(q, [0, 1, 0]), h = u[0] * u[0] + u[1] * u[1]; if (h < .36) { u = qgira(q, [0, 0, u[2] < 0 ? 1 : -1]); h = u[0] * u[0] + u[1] * u[1]; } return h < .06 ? null : Math.atan2(-u[0], u[1]); }
+    /* celular apontado para a TV vira o "para a frente". Com true, o jeito de segurar agora também vira o neutro (serve para raquete e volante) */
+    S.zera = function (rolo) { if (!F) return; var r = rumo(F), q; if (r !== null) S.psi = r; S.rolo = 0; if (rolo) { q = qmul(qeixo(0, 0, 1, -S.psi), F); S.rolo = S.tomba(q); } sai(); };
+    /* quanto o celular está rolado em torno do próprio comprimento: 0 com a tela para cima, 1,57 com ela em pé virada para a direita, -1,57 para a esquerda */
+    S.tomba = function (q) { var x, z; q = q || S.q; x = qgira(q, [1, 0, 0]); z = qgira(q, [0, 0, 1]); return Math.atan2(-x[2], z[2]); };
+    function sai() { var r = qeixo(0, 0, 1, -S.psi), q = qmul(r, U); S.q = S.rolo ? qmul(q, qeixo(0, 1, 0, -S.rolo)) : q; }
+    /* onde o celular vai estar daqui a 'seg' segundos. Mão quase parada não adianta nada, para não tremer */
+    S.adianta = function (seg) { var l = vtam(S.w), k = limita((l - .5) / 2, 0, 1); return qmul(doVetor(S.w, seg * k * k * (3 - 2 * k)), S.q); };
+    S.gira = function (e) {
+      if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - to) / 1000, q = qmul(A, crua(e)), d, j, k, w; to = t;
+      if (!F || dt > .5) { B = F = U = q; GD = [0, 0, 0, 1]; G = [GD, GD, GD, GD]; JAN = []; S.w = [0, 0, 0]; tq = t; if (!S.tem) { S.tem = true; S.zera(); } sai(); novo(S, 0); return; }
+      /* bússola pulando: a leitura gira de repente em torno da vertical, sem o giroscópio confirmar. Desconta o pulo */
+      d = qmul(q, qconj(S.giro < 0 ? B : qmul(B, GD))); j = volta(2 * Math.atan2(d[2], d[3])); k = 2 * Math.asin(limita(Math.sqrt(d[0] * d[0] + d[1] * d[1]), 0, 1));
+      if (dt < .08 && k < .2 && Math.abs(j) > (S.giro < 0 ? dt < .04 ? 1 : 9 : .5)) { d = qeixo(0, 0, 1, -j); A = norma(qmul(d, A)); q = qmul(d, q); JAN = []; }
+      d = vetor(qmul(q, qconj(B))); B = q; GD = [0, 0, 0, 1]; confere(t);
+      if (S.giro < 0 || t - tg > 120) { F = q; if (dt > .004) { k = 1 - Math.exp(-dt / .01); w = qgira(qeixo(0, 0, 1, -S.psi), vvez(d, 1 / dt)); S.w = [mistura(S.w[0], w[0], k), mistura(S.w[1], w[1], k), mistura(S.w[2], w[2], k)]; } anda(t); return; }
+      /* em golpe rápido a bússola chega atrasada e puxaria o objeto para trás: quanto mais rápido, menos ela manda */
+      F = norma(qmul(doVetor(vetor(qmul(q, qconj(F))), 1 - Math.exp(-dt / (S.par.tau * (1 + vtam(S.w) * 2)))), F));
+    };
+    S.move = function (e) {
+      prumo(e.accelerationIncludingGravity, e.rotationRate); var r = e.rotationRate, t = performance.now(), dt = (t - tg) / 1000, i, k, w, d; if (!r || typeof r.alpha !== 'number' || typeof r.gamma !== 'number') return; tg = t; if (!F || dt <= 0 || dt > .1) return;
+      /* cada navegador dá os eixos numa ordem e numa unidade: anda com os 4 jeitos e 'confere' escolhe o que bate com a bússola */
+      for (i = 0; i < 4; i++) { k = i & 2 ? 1 : g0; w = i & 1 ? [r.beta * k, r.gamma * k, r.alpha * k] : [r.alpha * k, r.beta * k, r.gamma * k]; d = doVetor(w, dt); G[i] = norma(qmul(G[i], d)); if (i === S.giro) { GD = qmul(GD, d); S.w = qgira(qmul(qeixo(0, 0, 1, -S.psi), F), w); F = norma(qmul(F, d)); } }
+      if (S.giro >= 0) anda(t);
+    };
+    /* mão parada: o peso diz onde é "para baixo" de verdade. Se a inclinação do aparelho discorda mais de 7 graus, vale o peso */
+    function prumo(a, r) {
+      var t = performance.now(), dt = Math.min((t - tp) / 1000, .05), m, v, c, l; tp = t; if (!a || typeof a.y !== 'number' || !F) return; m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+      if (Math.abs(m - 9.81) > .5 || (r && typeof r.alpha === 'number' && Math.abs(r.alpha) + Math.abs(r.beta) + Math.abs(r.gamma) > 40)) { pe = 0; return; }
+      v = qgira(F, [a.x / m, a.y / m, a.z / m]); if (v[2] < 0) v = vvez(v, -1); /* o iPhone dá o peso com o sinal trocado */
+      c = [v[1], -v[0], 0]; l = vtam(c); if (l < .12) { pe = 0; return; } pe += dt; if (pe < .2) return; pe = 0;
+      v = doVetor(vvez(c, 1 / l), Math.atan2(l, v[2])); A = norma(qmul(v, A)); B = norma(qmul(v, B)); F = norma(qmul(v, F)); U = norma(qmul(v, U)); JAN = [];
+    }
+    function confere(t) {
+      var a, b, c, i, m, k = .03; JAN.push([t, B, G[0], G[1], G[2], G[3]]); while (JAN.length > 2 && t - JAN[1][0] > 250) JAN.shift(); a = JAN[0]; b = JAN[JAN.length - 1]; if (t - a[0] < 200 || t - tg > 120) return;
+      c = qmul(qconj(a[1]), b[1]); m = vetor(c); m = vdot(m, m); GM += (m - GM) * k; GRM += m; for (i = 0; i < 4; i++) { m = vetor(qmul(qconj(c), qmul(qconj(a[2 + i]), b[2 + i]))); m = vdot(m, m); GE[i] += (m - GE[i]) * k; GR[i] += m; }
+      if (S.giro >= 0) { if (GE[S.giro] > 1.2e-5 + GM * .06) { S.giro = -1; GRM = 0; GR = [0, 0, 0, 0]; } return; }
+      if (GRM < .25) return; for (b = 0, i = 1; i < 4; i++) if (GR[i] < GR[b]) b = i; if (GR[b] < GRM * .04 && GE[b] < 6e-6 + GM * .04) { S.giro = b; F = B; } else { GRM = 0; GR = [0, 0, 0, 0]; }
+    }
+    function anda(t) {
+      var dt = (t - tq) / 1000, d, l, u, r; if (dt < .003) return; tq = t; d = vetor(qmul(F, qconj(U))); l = vtam(d);
+      U = dt > .2 ? F : norma(qmul(doVetor(d, 1 - Math.exp(-dt * (S.par.base + l / dt * S.par.vel))), U)); /* parado tira a tremida, em movimento acompanha */
+      /* celular calmo apontado para a TV: tira aos poucos o desvio da bússola. centra = pressa: 1.5 na contagem, .05 jogando, 0 nunca */
+      u = qgira(F, [0, 1, 0]); if (S.centra && vtam(S.w) < .5 && Math.abs(u[2]) < .65) { S.calmo += dt; r = rumo(F); if (S.calmo > .4 && r !== null) { r = volta(r - S.psi); if (Math.abs(r) < .5) S.psi += r * Math.min(1, dt * S.centra); } } else S.calmo = 0;
+      sai(); novo(S, dt);
+    }
+    S.liga = function (ok) { liga(S, ok); };
+    return S;
+  }
+  return { mira: mira, objeto: objeto };
+})();
+
+/* ===== CELULAR: vira a espada. A leitura dos sensores é a peça src/movimento.js (a mesma do Na Mira, modo objeto); aqui ficam o golpe, o lugar da mão e a mensagem. A TV decide o que foi cortado ===== */
 /* Eixos do jogo: x para a direita, y para a TV, z para cima. No celular, a ponta de cima é a ponta da lâmina */
 function sensorNovo(manda, golpe) {
-  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), qr: null, psi: 0, p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, calmo: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9 }, g0 = Math.PI / 180;
-  function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
-  /* para onde o celular aponta no chão: vale com ele deitado (ponta) ou em pé (costas) */
-  function rumo(q) { var u = qgira(q, [0, 1, 0]), n = qgira(q, [0, 0, -1]), x = u[0] + n[0], y = u[1] + n[1]; return x * x + y * y < .02 ? null : Math.atan2(-x, y); }
-  S.zera = function () { if (S.qr) { var r = rumo(S.qr); if (r !== null) S.psi = r; } S.p = [0, 0, 0]; S.vl = [0, 0, 0]; S.w = [0, 0, 0]; };
-  S.gira = function (e) {
-    if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - S.tq) / 1000, q, d, s, w, u, r, k, l; S.tem = true; S.qr = crua(e); q = qmul(qeixo(0, 0, 1, -S.psi), S.qr); if (dt < .004) return;
-    if (dt < .2) { d = qmul(q, qconj(S.q)); s = d[3] < 0 ? -2 : 2; w = [d[0] * s / dt, d[1] * s / dt, d[2] * s / dt]; k = 1 - Math.exp(-dt / .01); S.w = [mistura(S.w[0], w[0], k), mistura(S.w[1], w[1], k), mistura(S.w[2], w[2], k)]; }
-    S.q = q; S.tq = t; u = qgira(q, [0, 1, 0]); l = vtam(S.w);
-    /* celular calmo apontado para a TV: corrige aos poucos o desvio do sensor. Rápido na contagem, bem devagar durante o duelo */
-    if (S.centra && l < .5 && Math.abs(u[2]) < .65) { S.calmo += dt; r = rumo(S.qr); if (S.calmo > .4 && r !== null) { d = r - S.psi; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .5) S.psi += d * Math.min(1, dt * S.centra); } } else S.calmo = 0;
-    adianta(dt); l = vtam(vcruz(S.w, u)); if (l > 5.5 && t - S.tz > 260) { S.tz = t; golpe(limita((l - 4) / 12, .15, 1)); } S.pico = Math.max(S.pico * .9, l); envia(S.pico > 6 && l < S.pico * .7);
-  };
+  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9 };
+  var O = Movimento.objeto(function (o, dt) { S.tem = true; S.q = o.q; S.w = o.w; if (dt) passo(dt); }); S.O = O; S.gira = O.gira;
+  S.zera = function () { O.zera(); if (S.tem && !S.dedo) S.q = O.q; S.p = [0, 0, 0]; S.vl = [0, 0, 0]; S.w = [0, 0, 0]; };
+  /* leitura nova. Com giroscópio vem do devicemotion, sem ele do deviceorientation: por isso tudo usa o dt */
+  function passo(dt) {
+    var t = performance.now(), l; O.centra = S.centra; /* tira o desvio da bússola: rápido na contagem, bem devagar durante o duelo */
+    adianta(dt); l = vtam(vcruz(S.w, qgira(S.q, [0, 1, 0]))); if (l > 5.5 && t - S.tz > 260) { S.tz = t; golpe(limita((l - 4) / 12, .15, 1)); } S.pico = Math.max(S.pico * Math.pow(.9, dt * 60), l); envia(S.pico > 6 && l < S.pico * .7);
+  }
   /* para onde a mão vai nos próximos instantes: é o que a TV usa para tirar o atraso */
   function adianta(dt) {
     if (dt > .2) { S.prev = [0, 0, 0]; S.wa = S.w.slice(); return; } var a = vvez(vsoma(S.w, S.wa, -1), 1 / dt), k = 1 - Math.exp(-dt / .01), l, p; S.wa = S.w.slice(); S.ac = S.ac ? [mistura(S.ac[0], a[0], k), mistura(S.ac[1], a[1], k), mistura(S.ac[2], a[2], k)] : a; p = vsoma(S.w, S.ac, .05); l = vtam(S.w);
     if (vdot(p, S.w) <= 0) p = [0, 0, 0]; else if (vtam(p) > l * 1.2) p = vvez(p, l * 1.2 / vtam(p)); k = limita((l - .5) / 2, 0, 1); S.prev = vvez(p, k * k * (3 - 2 * k)); // mão quase parada: não adianta nada, para não tremer
   }
   S.move = function (e) {
+    O.move(e);
     var t = performance.now(), dt = Math.min(.05, (t - S.tm) / 1000), g = e.accelerationIncludingGravity, a = e.acceleration, up, c, k; S.tm = t; if (!g || g.x === null || !S.tem) return; up = qgira(qconj(S.q), [0, 0, 1]); c = vdot([g.x, g.y, g.z], up);
     /* iPhone e Android contam a gravidade com sinal trocado: descobre sozinho */
     if (Math.abs(Math.abs(c) - 9.8) < 1.5) S.sinal = limita(S.sinal + (c > 0 ? 1 : -1), -20, 20); if (Math.abs(S.sinal) < 5) return; k = S.sinal > 0 ? 1 : -1;
@@ -2830,10 +2999,15 @@ function sensorNovo(manda, golpe) {
   return S;
 }
 function controleInicia(cod) {
-  document.body.className = 'cel'; var nome = guardado('localStorage', 'espadas-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', R = espadaVale(JSON.parse(guardado('localStorage', 'espadas-espada') || 'null') || espadaNova(0)), minha = 0, gl = false, visto = 0, pronto = false, seg = null;
+  document.body.className = 'cel'; var nome = guardado('localStorage', 'espadas-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', R = espadaVale(JSON.parse(guardado('localStorage', 'espadas-espada') || 'null') || espadaNova(0)), minha = 0, TL = [innerWidth, innerHeight], gl = false, visto = 0, pronto = false, seg = null;
   var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }, function (k) { if (E && E.f !== 'fim' && E.f !== 'pausa') somToca(ESPADAS[R.e].en ? 'zumE' : 'zumA', k); }); window.CEL = { S: S, e: function () { return E; }, s: function () { return s; } };
-  function mede() { U = Math.min(innerWidth / 36, innerHeight / 64.5); document.documentElement.style.fontSize = U + 'px'; } mede(); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); minha = 0; });
-  function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-cal', 'c-lob', 'c-jogo', 'c-fim'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); } mostra('c-ini');
+  /* celular de lado: no duelo a tela fica presa ao aparelho, com a ponta da lâmina sempre no topo dele; no alinhamento só a seta vira */
+  function mede() {
+    var W = innerWidth, H = innerHeight, d = W > H && !S.dedo, j = d && tela === 'c-jogo', a = d && tela === 'c-cal', g = window.screen && screen.orientation ? screen.orientation.angle : window.orientation, r = 'rotate(' + (g === 270 || g === -90 ? 90 : -90) + 'deg)', s = $('c-jogo').style;
+    U = d && (j || a) ? Math.min(H / 36, W / 64.5) : Math.min(W / 36, H / 64.5); document.documentElement.style.fontSize = U + 'px'; $('c-cal').className = a ? 'lado' : ''; $('c-seta').style.transform = $('c-seta').style.webkitTransform = a ? r : ''; TL = j ? [H, W] : [W, H];
+    s.width = j ? H + 'px' : ''; s.height = j ? W + 'px' : ''; s.left = j ? (W - H) / 2 + 'px' : ''; s.top = j ? (H - W) / 2 + 'px' : ''; s.transform = s.webkitTransform = j ? r : ''; if (TL.join() !== mede.t) { mede.t = TL.join(); minha = 0; }
+  } mede(); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); });
+  function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-cal', 'c-lob', 'c-jogo', 'c-fim'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); mede(); } mostra('c-ini');
   function cheia() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || !('ontouchstart' in window)) return; try { var r = f.call(d); if (r && r.then) r.then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }, function () {}); } catch (e) {} }
   function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (!document.hidden && P) acorda(); });
   function vibra(x) { try { if (navigator.vibrate) navigator.vibrate(x); } catch (e) {} }
@@ -2869,7 +3043,7 @@ function controleInicia(cod) {
   });
   /* --- jogando: a tela é o cabo da espada --- */
   function jogo() {
-    var eu = s, o = 1 - s, t, c = $('c-mao'), k, w, h; mostraEsp(); if (!minha && gl) { minha = 1; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(innerWidth * k); h = Math.round(innerHeight * k); espadaSo(R, qbase([0, .02, 1], [0, -1, 0]), w, h, .92, .07); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); }
+    var eu = s, o = 1 - s, t, c = $('c-mao'), k, w, h; mostraEsp(); if (!minha && gl) { minha = 1; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(TL[0] * k); h = Math.round(TL[1] * k); espadaSo(R, qbase([0, .02, 1], [0, -1, 0]), w, h, .92, .07); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); }
     por($('c-placar'), '<b>' + E.pt[eu] + '</b><span>' + esc(E.g[eu][0]) + '<br>x<br>' + esc(E.g[o] ? E.g[o][0] : 'Robô') + '</span><b class="ou">' + E.pt[o] + '</b>');
     if (E.f === 'pausa') t = 'Duelo pausado'; else if (E.co) t = S.dedo ? 'Arraste o dedo para cortar' : 'Aponte para a TV. Mova a mão e a espada vai junto'; else t = E.mu > 1 ? 'Seus pontos valem x' + E.mu : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.co || E.mu > 1 ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
   }
