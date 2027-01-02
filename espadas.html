@@ -36,6 +36,11 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
 .am{position:absolute;top:17rem;width:60rem;text-align:center;font-size:5rem;line-height:1.1;font-weight:700;color:#ffd24a;text-shadow:0 .06em .25em #000,0 0 .5em #000;opacity:0;-webkit-transition:opacity .15s;transition:opacity .15s}#a0{left:2rem}#a1{right:2rem}.am.on{opacity:1}.am.ruim{color:#ff5a48}
 #av{position:absolute;left:0;top:25rem;width:100%;text-align:center;opacity:0;-webkit-transition:opacity .15s;transition:opacity .15s;pointer-events:none}#av.on{opacity:1}#av div{display:inline-block;background:rgba(7,9,16,.92);border-top:.5rem solid #ffb52e;font-size:5.6rem;line-height:1.1;padding:1.3rem 3.6rem 1.5rem;border-radius:.4rem}#av .so{background:none;border:0}#av .num{font-size:15rem;line-height:1;font-weight:700;text-shadow:0 .03em .15em #000,0 0 .4em #000}#av small{display:block;font-size:3.2rem;color:#d5d8e2}
 #off{display:none;position:absolute;left:50%;top:14rem;width:60rem;margin-left:-30rem;background:#c5281f;font-size:3rem;line-height:1.2;padding:1.6rem;border-radius:.4rem;text-align:center;z-index:5}#off img{width:26rem;height:26rem;image-rendering:pixelated;margin-top:1.2rem}
+/* calibração: alvo que passa de um canto ao outro da metade e para no meio */
+#k0,#k1{display:none;position:absolute;top:0;width:63.8rem;height:100%;background:rgba(5,6,10,.86);overflow:hidden;z-index:3}#k0{left:0}#k1{left:64.2rem}#tv .k3{background:rgba(5,6,10,.35)}
+.ka{display:none;position:absolute;left:31.9rem;top:36rem;width:8rem;height:8rem;margin:-4rem 0 0 -4rem;border-radius:50%;background:#fff;border:1rem solid #c5281f;box-shadow:0 0 0 .5rem #fff;-webkit-transition:-webkit-transform .35s;transition:transform .35s}.ka:before{content:"";position:absolute;left:1.9rem;top:1.9rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#c5281f}
+.k1 .ka,.k2 .ka,.k3 .ka{display:block}.k1 .ka{-webkit-transform:translate(-27.2rem,-30.6rem);transform:translate(-27.2rem,-30.6rem)}.k2 .ka{-webkit-transform:translate(27.2rem,30.6rem);transform:translate(27.2rem,30.6rem)}
+#tv .cal p{position:absolute;left:2rem;top:12rem;width:59.8rem;text-align:center;font-size:5.6rem;font-weight:700;line-height:1.15;text-shadow:0 .06em .25em #000}.cal p small{display:block;font-size:3.6rem;font-weight:400;color:#cdd0d6}.cal p i{display:block;font-style:normal;font-size:3.4rem;color:#ffb52e}#tv .k1 p,#tv .k2 p{top:25rem}
 /* fim */
 #f-carta{position:absolute;right:4rem;top:3.4rem;width:72rem;padding:2rem 3.4rem 1.4rem;text-align:center}#f-tit{font-size:7.6rem;line-height:1.05;color:#ffb52e;white-space:nowrap}#f-lis table{width:100%;font-size:3.4rem;border-collapse:collapse;table-layout:fixed}#f-lis td,#f-lis th{border-top:.15rem solid #333a4d;padding:.55rem 0}#f-lis tr:first-child td,#f-lis tr:first-child th{border:0}#f-lis th{font-size:2.8rem;font-weight:400;color:#c9ccd8}#f-lis td{font-weight:700}#f-lis .pt td{font-size:6.4rem;line-height:1}#f-carta button{margin:1.6rem .8rem 1rem;padding-left:2.6rem;padding-right:2.6rem}#tv #b-sala{background:#232838}#f-min{font-size:2.4rem;color:#8a8fa2}
 /* ===== celular: 1rem = 1/36 da largura ou 1/64,5 da altura ===== */
@@ -54,7 +59,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
 #c-placar{position:absolute;left:1rem;right:1rem;top:1rem;height:8.6rem;background:rgba(7,9,16,.88);border-radius:.5rem;pointer-events:none}#c-placar b{position:absolute;left:0;top:0;width:12rem;font-size:5rem;line-height:8.4rem;color:#ffb52e}#c-placar .ou{left:auto;right:0;color:#fff}#c-placar span{position:absolute;left:11rem;right:11rem;top:.8rem;font-size:1.9rem;line-height:1.2}
 #c-dica{position:absolute;left:1rem;right:1rem;top:10.4rem;padding:1rem;font-size:2.2rem;line-height:1.2;font-weight:700;background:rgba(7,9,16,.88);border-radius:.5rem;pointer-events:none}#c-dica.on{background:#ffb52e;color:#14100a}
 #c-pop{display:none;position:absolute;left:0;top:26rem;width:100%;font-size:7rem;font-weight:700;text-shadow:0 .2rem 1rem #000}
-#b-cen,#b-pau{position:absolute;bottom:1.4rem;width:12rem;height:6.4rem;font-size:2.1rem;line-height:1.1;overflow:hidden;background:rgba(35,40,56,.94)!important}#b-cen{left:1rem}#b-pau{right:1rem}#c-jogo button span,#c-jogo button small{position:relative;display:block}#c-jogo button i{position:absolute;left:0;top:0;height:100%;width:0;background:#c5281f}#c-jogo button i.vai{width:100%;-webkit-transition:width .6s linear;transition:width .6s linear;padding:0;margin:0}
+#b-cen,#b-pau{position:absolute;bottom:1.4rem;width:12rem;height:6.4rem;font-size:2.1rem;line-height:1.1;overflow:hidden;background:rgba(35,40,56,.94)!important}#b-marca,#b-pula{display:none}#c-jogo.cal #c-placar,#c-jogo.cal #b-cen,#c-jogo.cal #b-pau,#c-jogo.cal #c-mao{display:none}#c-jogo.cal #c-dica{top:1rem}#c-jogo.cal #b-marca{display:block;position:absolute;left:1rem;right:1rem;top:13rem;bottom:9.4rem;background:#c5281f;font-size:5.6rem;touch-action:none}#c-jogo.cal #b-pula{display:block;position:absolute;left:50%;margin-left:-6rem;bottom:1.4rem;width:12rem;height:6.4rem;font-size:2.1rem;line-height:1.1;overflow:hidden}#b-marca b{display:block;pointer-events:none}#c-jogo #c-tv{display:block;position:relative;width:12rem;height:13.5rem;margin:0 auto 2rem;background:#0b0e17;border:.4rem solid #fff;border-radius:.5rem;pointer-events:none}#c-jogo #c-tv i{left:.3rem;top:.3rem;width:2.8rem;height:2.8rem;border-radius:50%;background:#c5281f;border:.5rem solid #fff}.k2 #c-tv i{left:auto!important;top:auto!important;right:.3rem;bottom:.3rem}.k3 #c-tv i{left:50%!important;top:50%!important;margin:-1.4rem 0 0 -1.4rem}#b-cen{left:1rem}#b-pau{right:1rem}#c-jogo button span,#c-jogo button small{position:relative;display:block}#c-jogo button i{position:absolute;left:0;top:0;height:100%;width:0;background:#c5281f}#c-jogo button i.vai{width:100%;-webkit-transition:width .6s linear;transition:width .6s linear;padding:0;margin:0}
 #c-fim{padding:12rem 2rem}#c-fim h2{font-size:5rem;color:#ffb52e}#c-fim p{font-size:3rem;margin:1rem 0 2rem}#c-fim button{width:100%;font-size:2.2rem;padding:1.2rem 0;margin-top:1.2rem}
 #cel>#c-rec{top:20rem;width:30rem;margin-left:-15rem;background:#fff;color:#14100a;font-weight:700;font-size:2.2rem;padding:1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;z-index:6}#c-rec.on{opacity:1!important}
 #cel>#c-rede{display:none;left:0;bottom:0;width:100%;margin:0;background:#c5281f;font-size:1.7rem;padding:.4rem;z-index:7}
@@ -63,16 +68,16 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
   <div id="hud"><div id="meio"></div>
     <div id="h0" class="pj"><p id="p0"></p><b id="n0">0</b><div class="mu"><span id="m0">x1</span><i><i id="b0"></i></i></div></div>
     <div id="h1" class="pj"><p id="p1"></p><b id="n1">0</b><div class="mu"><span id="m1">x1</span><i><i id="b1"></i></i></div></div>
-    <div id="rel">3:00</div><div id="a0" class="am"></div><div id="a1" class="am"></div><div id="av"></div><div id="off"></div></div>
+    <div id="rel">3:00</div><div id="a0" class="am"></div><div id="a1" class="am"></div><div id="k0"><p id="kt0"></p><i class="ka"></i></div><div id="k1"><p id="kt1"></p><i class="ka"></i></div><div id="av"></div><div id="off"></div></div>
   <div id="abre" class="tela"><h1 class="logo">Swords Ligh Duel</h1><p id="a-lema">O celular é a espada</p><button id="b-abre">Abrir a sala</button></div>
-  <div id="lobby" class="tela"><h1 class="logo">Swords Ligh Duel</h1><ol class="cx"><li>Corte os cristais e os blocos. Siga o risco: vale o dobro.</li><li>Não corte as bombas: perde pontos e a sequência.</li><li>20 cortes seguidos mandam bombas para o rival.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button></div>
+  <div id="lobby" class="tela"><h1 class="logo">Swords Ligh Duel</h1><ol class="cx"><li>Corte os cristais e os blocos. Siga o risco: vale o dobro.</li><li>Não corte as bombas: perde pontos e a sequência.</li><li>20 cortes seguidos mandam bombas para o rival.</li><li>Antes do duelo, aponte para os três alvos da TV.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button></div>
   <div id="final" class="tela"><div id="f-carta" class="cx"><h2 id="f-tit"></h2><div id="f-lis"></div><button id="b-novo">Revanche</button><button id="b-sala">Voltar à sala</button><p id="f-min"></p></div></div>
 </div></div>
 <div id="cel">
   <div id="c-ini"><h1 class="logo">Swords Ligh Duel</h1><form id="c-form"><p>Sala <b id="c-cod"></b></p><label for="c-nome">Seu nome</label><input id="c-nome" maxlength="10" autocomplete="off"><button class="vai">Entrar no duelo</button><p id="c-av"></p></form><p class="esp">Se o celular pedir, permita o uso dos sensores de movimento.</p></div>
   <div id="c-cal"><h2>Alinhe com a TV</h2><div id="c-seta"><i></i></div><p>Segure como o cabo de uma espada, deitado ou de lado, do jeito que vai jogar. Aponte a parte de cima para a TV e toque no botão. A espada anda junto com a sua mão.</p><button id="b-cal" class="vai">Estou apontando</button><p class="esp"><b>Segure firme.</b> O celular nunca sai da sua mão. Deixe espaço em volta e fique longe do outro jogador.</p></div>
   <div id="c-lob"><canvas id="c-esp"></canvas><div id="c-ofi"></div><div id="c-ops"></div></div>
-  <div id="c-jogo"><canvas id="c-mao"></canvas><div id="c-placar"></div><p id="c-dica"></p><div id="c-pop">Pausa</div><button id="b-cen"><i></i><span>Alinhar</span><small>segure</small></button><button id="b-pau"><i></i><span>Pausar</span><small>segure</small></button></div>
+  <div id="c-jogo"><canvas id="c-mao"></canvas><div id="c-placar"></div><p id="c-dica"></p><div id="c-pop">Pausa</div><button id="b-marca"><i id="c-tv"><i></i></i><b>Marcar</b></button><button id="b-pula"><i></i><span>Pular</span><small>segure</small></button><button id="b-cen"><i></i><span>Alinhar</span><small>segure</small></button><button id="b-pau"><i></i><span>Pausar</span><small>segure</small></button></div>
   <div id="c-fim"><div id="c-fimt"></div></div>
   <div id="c-rec"></div><div id="c-rede"></div>
 </div>
@@ -2813,33 +2818,41 @@ var Movimento = (function () {
   }
   /* ---------- modo MIRA: o celular aponta para um lugar da tela. Código do Na Mira, aprovado pelo Bruno em 02/01/2027 ---------- */
   function mira(manda, op) {
-    op = op || {}; var TELAS = op.telas || 1, ASP = op.larg || 16 / 9 / TELAS; /* TELAS: quantas divisões lado a lado. ASP: meia largura da divisão, em meias alturas */
-    /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois tiros nos cantos da TV.
-       y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam no alinhamento e no botão "Mira no meio": nunca sozinhos */
-    var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, solto: 1, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
+    op = op || {}; var TELAS = op.telas || 1, ASP = op.larg || 16 / 9 / TELAS; /* TELAS: quantas divisões lado a lado. ASP: meia largura da divisão, em meias alturas. CANTO: onde ficam os dois primeiros alvos. RETO: 26 graus */
+    var CANTO = .85, RETO = .45;
+    /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois primeiros alvos da calibração.
+       y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam na calibração e no botão "Mira no meio": nunca sozinhos */
+    var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, dp: 0, pt: 0, pe: 0, med: 0, alto: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, giro: -1, q: null,
       par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
     /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
     var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
     function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
     function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
     function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
-    /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal, e a contagem acerta o resto */
-    var RETO = .45;
-    S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; S.solto = 1; zeraV(); envia(true); };
-    /* o cano é o topo do celular, a não ser que os tiros nos cantos mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
+    /* celular apontado para a TV fica quase na horizontal. Mais inclinado que isso (26 graus), a pessoa estava olhando para a tela dele: o meio da altura vira a horizontal */
+    S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = Math.abs(r[1]) < RETO ? r[1] : 0; zeraV(); envia(true); };
+    /* o cano é o topo do celular, a não ser que os tiros da calibração mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
     S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
     /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
     S.tomba = function () { return S.q ? qgira(S.q, [1, 0, 0])[2] * S.cano : 0; };
-    /* a = canto de cima, à esquerda; b = canto de baixo, à direita, em [rumo, altura]. A TV inteira tem 2 x TELAS x ASP de largura e 2 de altura */
-    S.cantos = function (a, b, lado) {
-      var x = gira(b[0] - a[0]) / (2 * TELAS * ASP), y = (a[1] - b[1]) / 2, m, r;
-      /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
+    /* calibração. a = alvo de cima, à esquerda; b = alvo de baixo, à direita, da metade do jogador, em [rumo, altura]. Dizem o tamanho da TV vista do sofá e onde fica o meio */
+    S.alvos = function (a, b) {
+      var x = gira(b[0] - a[0]) / (2 * CANTO * ASP), y = (a[1] - b[1]) / (2 * CANTO), r;
       /* quase sempre é tiro dado olhando para o celular. Na segunda vez seguida aceita: pode ser TV no alto da parede */
       if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
-      if (y < -.03 && x > .03 && x / -y > .5 && x / -y < 2) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
-      if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .5 && x / y < 2)) return false; r = x / y;
-      /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria nos cantos cai */
-      if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (2 * (lado || 0) + 1 - TELAS); S.p0 = (a[1] + b[1]) / 2; S.solto = S.alto = 0; zeraV(); return true;
+      /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
+      if (y < -.03 && x > .03 && x / -y > .4 && x / -y < 2.5) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
+      if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .4 && x / y < 2.5)) return false; r = x / y;
+      /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria cai */
+      if (r > .7 && r < 1.4) x = y = (x * 11 + y * 14) / 25;
+      /* já calibrou antes e a pessoa não mudou de lugar: a média das vezes é mais certa que uma só */
+      if (S.med && Math.abs(x / S.sx - 1) < .35 && Math.abs(y / S.sy - 1) < .35) { x = (x + S.sx) / 2; y = (y + S.sy) / 2; }
+      S.sx = x; S.sy = y; S.med = 1; S.y0 = a[0] + gira(b[0] - a[0]) / 2; S.p0 = (a[1] + b[1]) / 2; S.alto = 0; zeraV(); return true;
+    };
+    /* terceiro alvo, no meio, já com a mira aparecendo: confirma. Muito longe do que os outros dois disseram, algum tiro saiu errado. aceita: última tentativa, vale o que a pessoa apontou */
+    S.meio = function (c, aceita) {
+      var x = gira(c[0] - S.y0), y = c[1] - S.p0, k = 1 / 3; if (aceita) k = 1; else if (Math.abs(x / S.sx) > .5 || Math.abs(y / S.sy) > .5) return false;
+      S.y0 += x * k; S.p0 += y * k; zeraV(); envia(true); return true;
     };
     /* bússola e gravidade juntas: certo a longo prazo, mas o navegador arredonda em 0,1 grau e vira degrau na TV */
     S.gira = function (e) {
@@ -2883,8 +2896,6 @@ var Movimento = (function () {
         if (t < S.firme) { k = 1 - Math.pow(.8, dt * 60); x = S.cx + (x - S.cx) * k; y = S.cy + (y - S.cy) * k; }
         /* filtro que abre com a distância: parado tira a tremida, em movimento acompanha. Números achados por medida (testes/mao.js) */
         hx = S.cx; hy = S.cy; v = Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy)) / dt; k = 1 - Math.exp(-dt * (P.base + v * P.vel)); S.cx += (x - hx) * k; S.cy += (y - hy) * k; k = 1 - Math.exp(-dt / P.tv); if (P === S.parG) { /* a velocidade vem direto do giroscópio */ hx = S.gx / (S.sx * S.mult); hy = S.gy / (S.sy * S.mult); } else { hx = (S.cx - hx) / dt; hy = (S.cy - hy) / dt; } S.vx += (hx - S.vx) * k; S.vy += (hy - S.vy) * k; }
-      /* na contagem a pessoa aponta para o meio: se já está perto e parada, acerta o resto. Longe disso não mexe, para não estragar o alinhamento */
-      S.calmo = S.centra && !S.seg && Math.abs(S.vx) + Math.abs(S.vy) < .2 && (S.solto ? Math.abs(S.fp) < RETO : Math.abs(S.cx) < .3 && Math.abs(S.cy) < .22) ? S.calmo + dt : 0; if (S.calmo > .35) { k = 1 - Math.exp(-dt / .15); x = gira(S.fy - S.y0) * k; y = (S.fp - S.p0) * k; S.y0 += x; S.p0 += y; S.cx -= x / (S.sx * S.mult); S.cy -= y / (S.sy * S.mult); }
       /* fora da metade a mira espera na beirada, e volta exata quando a mão volta */
       S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.hist.push([t, S.x, S.y, S.fy, S.fp]); while (S.hist.length > 20) S.hist.shift(); envia(false);
     }
@@ -2967,12 +2978,26 @@ var Movimento = (function () {
 /* ===== CELULAR: vira a espada. A leitura dos sensores é a peça src/movimento.js (a mesma do Na Mira, modo objeto); aqui ficam o golpe, o lugar da mão e a mensagem. A TV decide o que foi cortado ===== */
 /* Eixos do jogo: x para a direita, y para a TV, z para cima. No celular, a ponta de cima é a ponta da lâmina */
 function sensorNovo(manda, golpe) {
-  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9 };
-  var O = Movimento.objeto(function (o, dt) { S.tem = true; S.q = o.q; S.w = o.w; if (dt) passo(dt); }); S.O = O; S.gira = O.gira;
-  S.zera = function () { O.zera(); if (S.tem && !S.dedo) S.q = O.q; S.p = [0, 0, 0]; S.vl = [0, 0, 0]; S.w = [0, 0, 0]; };
+  /* y0 e p0: para onde o celular aponta quando mira o meio da metade do jogador. Só mudam na calibração e no botão Alinhar, nunca sozinhos. cano: -1 se a pessoa segura o celular ao contrário */
+  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, tz: -9e9, y0: 0, p0: 0, cano: 1, sx: .2, sy: .2, alto: 0, med: 0, hist: [] }, RETO = .45, CANTO = .85, LARG = 8 / 9;
+  var O = Movimento.objeto(function (o, dt) { S.tem = true; poe(); if (dt) passo(dt); }); S.O = O; S.gira = O.gira;
+  function volta(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+  /* leitura da peça, com a altura da TV descontada */
+  function poe() { var r = qeixo(1, 0, 0, -S.p0); S.q = qmul(r, O.q); if (S.cano < 0) S.q = qmul(S.q, [0, 0, 1, 0]); S.w = qgira(r, O.w); }
+  function centro() { O.psi = -S.y0; } /* vale já na próxima leitura */
+  S.zera = function () { O.zera(); if (S.cano < 0) O.psi += Math.PI; S.y0 = -O.psi; S.p = [0, 0, 0]; S.vl = [0, 0, 0]; S.w = [0, 0, 0]; };
+  /* para onde a ponta apontava logo antes do toque, na média de 1/10 de segundo: [rumo, altura] */
+  S.rumo = function () { var t = performance.now(), H = S.hist, L = H.filter(function (h) { return t - h[0] > 50 && t - h[0] < 160; }), a = 0, b = 0; if (!L.length) L = H.slice(-1); if (!L.length) return [S.y0, S.p0]; L.forEach(function (h) { a += volta(h[1] - L[0][1]); b += h[2]; }); return [L[0][1] + a / L.length, b / L.length]; };
+  /* calibração da skill (Movimento.mira), para a espada: a = alvo de cima, à esquerda; b = de baixo, à direita, na metade do jogador. Dizem onde fica o meio e se os tiros fazem sentido */
+  S.alvos = function (a, b) {
+    var x = volta(b[0] - a[0]) / (2 * CANTO * LARG), y = (a[1] - b[1]) / (2 * CANTO); if (Math.abs(a[1] + b[1]) / 2 > RETO && !S.alto) { S.alto = 1; return false; }
+    if (y < -.03 && x > .03 && x / -y > .4 && x / -y < 2.5) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.cano = -S.cano; S.hist = []; }
+    if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .4 && x / y < 2.5)) return false; S.sx = x; S.sy = y; S.y0 = a[0] + volta(b[0] - a[0]) / 2; S.p0 = limita((a[1] + b[1]) / 2, -RETO, RETO); S.alto = 0; S.med = 1; centro(); return true;
+  };
+  S.meio = function (c, aceita) { var x = volta(c[0] - S.y0), y = c[1] - S.p0, k = 1 / 3; if (aceita) k = 1; else if (Math.abs(x / S.sx) > .5 || Math.abs(y / S.sy) > .5) return false; S.y0 += x * k; S.p0 = limita(S.p0 + y * k, -RETO, RETO); S.p = [0, 0, 0]; S.vl = [0, 0, 0]; centro(); return true; };
   /* leitura nova. Com giroscópio vem do devicemotion, sem ele do deviceorientation: por isso tudo usa o dt */
   function passo(dt) {
-    var t = performance.now(), l; O.centra = S.centra; /* tira o desvio da bússola: rápido na contagem, bem devagar durante o duelo */
+    var t = performance.now(), l, u = qgira(O.q, [0, S.cano, 0]); S.hist.push([t, Math.atan2(u[0], u[1]) - O.psi, Math.asin(limita(u[2], -1, 1))]); if (S.hist.length > 30) S.hist.shift();
     adianta(dt); l = vtam(vcruz(S.w, qgira(S.q, [0, 1, 0]))); if (l > 5.5 && t - S.tz > 260) { S.tz = t; golpe(limita((l - 4) / 12, .15, 1)); } S.pico = Math.max(S.pico * Math.pow(.9, dt * 60), l); envia(S.pico > 6 && l < S.pico * .7);
   }
   /* para onde a mão vai nos próximos instantes: é o que a TV usa para tirar o atraso */
@@ -2982,10 +3007,10 @@ function sensorNovo(manda, golpe) {
   }
   S.move = function (e) {
     O.move(e);
-    var t = performance.now(), dt = Math.min(.05, (t - S.tm) / 1000), g = e.accelerationIncludingGravity, a = e.acceleration, up, c, k; S.tm = t; if (!g || g.x === null || !S.tem) return; up = qgira(qconj(S.q), [0, 0, 1]); c = vdot([g.x, g.y, g.z], up);
+    var t = performance.now(), dt = Math.min(.05, (t - S.tm) / 1000), g = e.accelerationIncludingGravity, a = e.acceleration, up, c, k; S.tm = t; if (!g || g.x === null || !S.tem) return; up = qgira(qconj(O.q), [0, 0, 1]); c = vdot([g.x, g.y, g.z], up);
     /* iPhone e Android contam a gravidade com sinal trocado: descobre sozinho */
     if (Math.abs(Math.abs(c) - 9.8) < 1.5) S.sinal = limita(S.sinal + (c > 0 ? 1 : -1), -20, 20); if (Math.abs(S.sinal) < 5) return; k = S.sinal > 0 ? 1 : -1;
-    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(S.q, a); c = vtam(a); g = vtam(S.w); if (c < .3) a = [0, 0, 0];
+    a = a && a.x !== null ? [a.x * k, a.y * k, a.z * k] : vsoma([g.x * k, g.y * k, g.z * k], up, -9.81); a = qgira(O.q, a); c = vtam(a); g = vtam(S.w); if (c < .3) a = [0, 0, 0];
     /* mão parada zera a velocidade, e o erro do sensor não se acumula. O lugar volta ao meio devagar com a mão calma e depressa depois de um golpe */
     S.quieto = c < .5 && g < .8 ? S.quieto + dt : 0; S.vl = vvez(vsoma(S.vl, a, dt), Math.exp(-dt / (S.quieto > .06 ? .05 : g > 4 ? .5 : 1.4))); S.p = vvez(vsoma(S.p, S.vl, dt), Math.exp(-dt / (g > 4 ? .5 : 2.2))); k = vtam(S.p); if (k > .45) { S.p = vvez(S.p, .45 / k); if (vdot(S.vl, S.p) > 0) S.vl = vvez(S.vl, .5); }
   };
@@ -2999,7 +3024,7 @@ function sensorNovo(manda, golpe) {
   return S;
 }
 function controleInicia(cod) {
-  document.body.className = 'cel'; var nome = guardado('localStorage', 'espadas-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', R = espadaVale(JSON.parse(guardado('localStorage', 'espadas-espada') || 'null') || espadaNova(0)), minha = 0, TL = [innerWidth, innerHeight], gl = false, visto = 0, pronto = false, seg = null;
+  document.body.className = 'cel'; var nome = guardado('localStorage', 'espadas-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', R = espadaVale(JSON.parse(guardado('localStorage', 'espadas-espada') || 'null') || espadaNova(0)), minha = 0, TL = [innerWidth, innerHeight], gl = false, visto = 0, pronto = false, seg = null, sumiu = 0, calN = 1, calA = null, calR = '', calE = 0, calT = 0, calI = 0;
   var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }, function (k) { if (E && E.f !== 'fim' && E.f !== 'pausa') somToca(ESPADAS[R.e].en ? 'zumE' : 'zumA', k); }); window.CEL = { S: S, e: function () { return E; }, s: function () { return s; } };
   /* celular de lado: no duelo a tela fica presa ao aparelho, com a ponta da lâmina sempre no topo dele; no alinhamento só a seta vira */
   function mede() {
@@ -3009,7 +3034,7 @@ function controleInicia(cod) {
   } mede(); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); });
   function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-cal', 'c-lob', 'c-jogo', 'c-fim'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); mede(); } mostra('c-ini');
   function cheia() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || !('ontouchstart' in window)) return; try { var r = f.call(d); if (r && r.then) r.then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }, function () {}); } catch (e) {} }
-  function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (!document.hidden && P) acorda(); });
+  function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (document.hidden) { sumiu = Date.now(); return; } if (!P) return; acorda(); /* celular que apagou a tela perde o rumo: calibra de novo */ if (sumiu && Date.now() - sumiu > 1500 && E && (E.f === 'joga' || E.f === 'pausa') && !S.dedo) P.pede('cal', -1); });
   function vibra(x) { try { if (navigator.vibrate) navigator.vibrate(x); } catch (e) {} }
   if (nome) $('c-nome').value = nome; $('c-cod').textContent = cod; if (!CONFIG.url) $('c-av').textContent = 'O controle ainda não está ligado neste endereço.';
   $('c-form').onsubmit = function (e) {
@@ -3020,10 +3045,20 @@ function controleInicia(cod) {
   function recado(t) { var r = $('c-rec'); r.textContent = t; r.className = 'on'; clearTimeout(recado.t); recado.t = setTimeout(function () { r.className = ''; }, 2200); }
   /* segurar o botão evita toque sem querer no meio do duelo */
   function segura(id, f) { var b = $(id), t = null, i = b.querySelector('i'); function a(e) { e.preventDefault(); clearTimeout(t); i.className = 'vai'; t = setTimeout(function () { i.className = ''; vibra(40); f(); }, 600); } function z() { clearTimeout(t); i.className = ''; } b.addEventListener('touchstart', a); b.addEventListener('mousedown', a); ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function (n) { b.addEventListener(n, z); }); }
-  segura('b-cen', function () { S.zera(); recado('Espada alinhada'); }); segura('b-pau', function () { P.pede('pausa', 0); });
+  segura('b-cen', function () { if (E && E.f === 'pausa' && !S.dedo) { P.pede('cal', -1); return; } S.zera(); recado('Espada alinhada'); });
+  /* --- calibrar, antes de cada duelo, como no Na Mira: três alvos na metade do jogador, na TV. E.ca: alvo que a TV mostra (1 cima e esquerda, 2 baixo e direita, 3 meio). E.ci: número da calibração */
+  function alvo(e) {
+    if (e.cancelable) e.preventDefault(); var r, t = Date.now(); if (!E || E.ca !== calN || S.dedo || t - calT < 350) return; calT = t; somLiga(); r = S.rumo(); vibra(30); calR = '';
+    if (calN === 1) { calA = r; calN = 2; } else if (calN === 2) { if (S.alvos(calA, r)) calN = 3; else erra(); }
+    /* duas voltas erradas: basta o alvo do meio */
+    else if (calE > 1 && Math.abs(r[1]) > .45 && calE < 4) { calE++; calR = 'Aponte o celular para a TV. '; } else if (S.meio(r, calE > 1)) { P.pede('cal', 4); calN = 1; recado('Calibrado'); return; } else erra();
+    P.pede('cal', calR ? 10 + calN : calN); segue();
+  }
+  function erra() { calE++; calR = 'Não deu certo. '; calN = calE > 1 ? 3 : 1; vibra([60, 60, 60]); }
+  $('b-marca').addEventListener('touchstart', alvo, { passive: false }); $('b-marca').addEventListener('mousedown', alvo); segura('b-pula', function () { if (!E || !E.ca) return; S.p0 = S.med ? S.p0 : 0; P.pede('cal', 4); }); segura('b-pau', function () { P.pede('pausa', 0); });
   function estado(d) {
     var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { if (d.hb[1] < 0) { vibra([90, 40, 140]); pisca(); } else vibra(12 + d.hb[1] * 6); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
-    S.centra = d.f === 'joga' ? d.co ? 1.5 : .05 : 0; segue(!era || era.f !== d.f);
+    if (d.ca && d.ci !== calI) { calI = d.ci; calN = 1; calR = ''; calE = 0; if (S.dedo) P.pede('cal', 4); else if (d.ca !== 1) P.pede('cal', -1); else if (era) vibra(40); } segue(!era || era.f !== d.f);
   }
   function pisca() { var j = $('c-jogo'); j.style.background = '#a01414'; setTimeout(function () { j.style.background = ''; }, 180); }
   function segue() { if (!E || !(S.tem || S.dedo)) return; if (!pronto && !S.dedo) { mostra('c-cal'); return; } if (E.f === 'lobby') { mostra('c-lob'); lobby(); } else if (E.f === 'fim') { mostra('c-fim'); fim(); } else { mostra('c-jogo'); jogo(); } }
@@ -3043,9 +3078,9 @@ function controleInicia(cod) {
   });
   /* --- jogando: a tela é o cabo da espada --- */
   function jogo() {
-    var eu = s, o = 1 - s, t, c = $('c-mao'), k, w, h; mostraEsp(); if (!minha && gl) { minha = 1; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(TL[0] * k); h = Math.round(TL[1] * k); espadaSo(R, qbase([0, .02, 1], [0, -1, 0]), w, h, .92, .07); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); }
+    var eu = s, o = 1 - s, ca = E.ca && !S.dedo, t, c = $('c-mao'), k, w, h; mostraEsp(); if (!minha && gl) { minha = 1; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(TL[0] * k); h = Math.round(TL[1] * k); espadaSo(R, qbase([0, .02, 1], [0, -1, 0]), w, h, .92, .07); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); }
     por($('c-placar'), '<b>' + E.pt[eu] + '</b><span>' + esc(E.g[eu][0]) + '<br>x<br>' + esc(E.g[o] ? E.g[o][0] : 'Robô') + '</span><b class="ou">' + E.pt[o] + '</b>');
-    if (E.f === 'pausa') t = 'Duelo pausado'; else if (E.co) t = S.dedo ? 'Arraste o dedo para cortar' : 'Aponte para a TV. Mova a mão e a espada vai junto'; else t = E.mu > 1 ? 'Seus pontos valem x' + E.mu : 'Olhe para a TV'; por($('c-dica'), t); $('c-dica').className = E.co || E.mu > 1 ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
+    $('c-jogo').className = ca ? 'cal k' + E.ca : ''; if (ca) t = calR + E.ca + ' de 3: aponte para o alvo da TV e toque em Marcar'; else if (E.f === 'pausa') t = 'Duelo pausado'; else if (E.co) t = S.dedo ? 'Arraste o dedo para cortar' : 'Aponte para a TV. Mova a mão e a espada vai junto'; else t = E.mu > 1 ? 'Seus pontos valem x' + E.mu : 'Olhe para a TV'; por($('c-dica'), t); $('b-cen').querySelector('span').textContent = E.f === 'pausa' && !S.dedo ? 'Calibrar' : 'Alinhar'; $('c-dica').className = ca || E.co || E.mu > 1 ? 'on' : ''; $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none';
   }
   function fim() { por($('c-fimt'), '<h2>' + (E.fim === s ? 'Você venceu!' : E.fim < 0 ? 'Empate' : 'Fim do duelo') + '</h2><p>' + E.pt[s] + ' a ' + E.pt[1 - s] + '</p>' + (E.h ? '<button class="vai" data-a="denovo" data-x="0">Revanche</button><button data-a="sala" data-x="0">Trocar espada ou nível</button>' : '<p>' + esc(E.g[1 - s] ? E.g[1 - s][0] : '') + ' escolhe se tem revanche.</p>')); }
   /* --- sem sensor --- */
@@ -3056,7 +3091,7 @@ function controleInicia(cod) {
 }
 
 /* ===== JOGO NA TV: sala, as duas metades da tela, brilhos, placar e fim. As regras ficam em 3-partida.js ===== */
-var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 1, dur: 180 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], ped: [[], []], fai: [[], []], num: [[], []], ond: [[], []], ras: [[], []], treme: [0, 0], emp: [[0, 0], [0, 0]], clar: [0, 0], verm: [0, 0], vit: [], t: 0 }, Q = { ult: 0, lin: 0 };
+var J = { fase: 'abre', gente: [null, null], ids: [], op: { nivel: 1, dur: 180 }, G: null, sala: null, rec: [{ mk: 0, mt: '' }, { mk: 0, mt: '' }], hb: [[0, 0], [0, 0]], seq: [0, 0], sm: [[0, '', 0], [0, '', 0]], fora: [0, 0], pausa: false, avT: 0, pv: [0, 0], ped: [[], []], fai: [[], []], num: [[], []], ond: [[], []], ras: [[], []], treme: [0, 0], emp: [[0, 0], [0, 0]], clar: [0, 0], verm: [0, 0], vit: [], t: 0, cal: [0, 0], calE: [0, 0], calI: 0, volta: 0 }, Q = { ult: 0, lin: 0 };
 function nomeDe(i) { var g = J.gente[i]; return g ? g.nome : 'Robô'; }
 function espDe(i) { var g = J.G && J.fase !== 'lobby' ? J.G.jog[i] : J.gente[i]; return g ? g.r : espadaNova(i); }
 function dono1() { for (var s = 0; s < 2; s++) if (J.gente[s] && J.sala.vivo(s)) return s; return J.gente[0] ? 0 : 1; }
@@ -3079,7 +3114,19 @@ function emJogo() { return J.fase === 'joga' || J.fase === 'fim'; }
 function pedido(s, a, x) {
   var g = J.gente[s], h = s === dono1(); if (!g) return; if (J.fase === 'abre') lobby(); if (a === 'esp') { g.r = espadaVale(x); if (J.fase === 'joga' && J.G) J.G.jog[s].r = g.r; lobbyPinta(); return; }
   if (J.fase === 'lobby' && h) { if (a === 'nivel' && NIVEIS[x]) J.op.nivel = x; else if (a === 'dur' && (x === 3 || x === 5)) J.op.dur = x * 60; else if (a === 'comeca') { comeca(); return; } lobbyPinta(); }
-  else if (J.fase === 'fim' && h) { if (a === 'denovo') comeca(); else if (a === 'sala') lobby(); } else if (J.fase === 'joga' && a === 'pausa') { J.pausa = !J.pausa; J.quemP = s; avisoPausa(); }
+  else if (J.fase === 'fim' && h) { if (a === 'denovo') comeca(); else if (a === 'sala') lobby(); } else if (J.fase === 'joga' && a === 'cal') calAnda(s, x); else if (J.fase === 'joga' && a === 'pausa' && !calibrando()) { J.pausa = !J.pausa; J.quemP = s; avisoPausa(); }
+}
+/* --- calibração na TV, antes de cada duelo, como no Na Mira: cada um marca três alvos na sua metade e o duelo só conta quando todos acabam. J.cal[s]: 0 pronto, 1 a 3 o alvo da vez --- */
+function calibrando() { return !!(J.cal[0] || J.cal[1]); }
+function calComeca(s) { J.cal[s] = 1; J.calE[s] = 0; J.calI = J.calI % 999 + 1; J.pausa = false; $('av').className = ''; J.avT = 0; musicaPara(); calPinta(); }
+function calAnda(s, x) {
+  if (x === -1) { if (J.G.T < J.G.dur) calComeca(s); J.sala.estado(s, true); return; } if (!J.cal[s]) return; J.calE[s] = 0; if (x === 2 || x === 3) J.cal[s] = x; else if (x === 11 || x === 13) { J.cal[s] = x - 10; J.calE[s] = 1; } else if (x === 4) J.cal[s] = 0; else return;
+  toca(J.calE[s] ? 'falha' : x === 4 ? 'sobe' : 'entra', 1, s ? .5 : -.5, s); calPinta(); if (!calibrando() && J.G.T > 0) { J.volta = 1.6; aviso('Prepare-se', 1.6); } J.sala.estado(s, true);
+}
+function calPinta() {
+  $('rel').style.display = calibrando() ? 'none' : '';
+  for (var i = 0; i < 2; i++) { var d = $('k' + i), c = J.cal[i], o = calibrando(), t; d.style.display = o ? 'block' : 'none'; if (!o) continue; d.className = 'cal' + (c ? ' k' + c : '');
+    if (c) t = (J.calE[i] ? '<i>Não deu certo. Tente de novo</i>' : '') + '<small>' + esc(nomeDe(i)) + ', alvo ' + c + ' de 3</small>' + (c === 3 ? 'Agora o do meio' : 'Aponte para o alvo e toque em Marcar'); else t = J.gente[i] ? '<small>' + esc(nomeDe(i)) + '</small>Calibrado<small>Esperando ' + esc(nomeDe(1 - i)) + '</small>' : '<small>Robô</small>Pronto'; por($('kt' + i), t); }
 }
 /* pacote do celular: [número, giro x4 /1000, deslocamento x3 mm, giro previsto x3 (rad/s x 50)] */
 function movimento(s, m) {
@@ -3088,7 +3135,7 @@ function movimento(s, m) {
 }
 function estadoCel(s) {
   var G = J.G, r = J.rec[s], o = { f: J.fase === 'joga' ? J.pausa ? 'pausa' : 'joga' : J.fase === 'fim' ? 'fim' : 'lobby', g: J.gente.map(function (g) { return g ? [g.nome] : 0; }), h: s === dono1() ? 1 : 0, o: J.op, mk: r.mk, mt: r.mt, hb: J.hb[s], sm: J.sm[s] };
-  if (G && emJogo()) { o.pt = [G.P[0].pts, G.P[1].pts]; o.mu = G.P[s].mult; o.co = G.T < 0 ? 1 : 0; o.fim = G.fim ? G.fim.g : -1; } return o;
+  if (G && emJogo()) { o.pt = [G.P[0].pts, G.P[1].pts]; o.mu = G.P[s].mult; o.co = G.T < 0 ? 1 : 0; o.fim = G.fim ? G.fim.g : -1; if (J.fase === 'joga' && J.cal[s]) { o.ca = J.cal[s]; o.ci = J.calI; } } return o;
 }
 /* --- telas --- */
 function telas(n) { ['abre', 'lobby', 'final'].forEach(function (i) { $(i).style.display = i === n ? 'block' : 'none'; }); $('hud').style.display = n === 'hud' ? 'block' : 'none'; }
@@ -3103,7 +3150,7 @@ function lobbyPinta() {
 }
 function comeca() {
   somLiga(); if ((J.fase !== 'lobby' && J.fase !== 'fim') || !quantos()) return; var i, c0, jog = [0, 1].map(function (i) { var g = J.gente[i]; return g ? { nome: g.nome, r: g.r, robo: false } : { nome: 'Robô', r: null, robo: true }; }); for (i = 0; i < 2; i++) if (jog[i].robo) { c0 = jog[1 - i].r.c; jog[i].r = { e: 2 + Math.floor(Math.random() * 6), c: c0 === 5 ? 0 : 5 }; }
-  musicaPara(); J.G = partidaNova(jog, { nivel: J.op.nivel, dur: J.op.dur }); J.G.ev = evento; for (i = 0; i < 2; i++) { if (J.gente[i] && J.gente[i].q) J.G.M[i].q = J.gente[i].q; J.ped[i] = []; J.fai[i] = []; J.num[i] = []; J.ond[i] = []; J.ras[i] = []; J.treme[i] = J.clar[i] = J.verm[i] = 0; J.pv[i] = 0; $('a' + i).className = 'am'; } J.fase = 'joga'; J.pausa = false; J.fora = [0, 0]; J.avT = 0; $('av').className = ''; $('off').style.display = 'none'; J.off = ''; telas('hud'); tamanho(); medeTela(); J.cores = [coresDe(0), coresDe(1)]; placar(true);
+  musicaPara(); J.G = partidaNova(jog, { nivel: J.op.nivel, dur: J.op.dur }); J.G.ev = evento; for (i = 0; i < 2; i++) { if (J.gente[i] && J.gente[i].q) J.G.M[i].q = J.gente[i].q; J.ped[i] = []; J.fai[i] = []; J.num[i] = []; J.ond[i] = []; J.ras[i] = []; J.treme[i] = J.clar[i] = J.verm[i] = 0; J.pv[i] = 0; $('a' + i).className = 'am'; } J.fase = 'joga'; J.pausa = false; J.fora = [0, 0]; J.avT = 0; $('av').className = ''; $('off').style.display = 'none'; J.off = ''; telas('hud'); tamanho(); medeTela(); J.cores = [coresDe(0), coresDe(1)]; placar(true); J.volta = 0; J.cal = [J.gente[0] ? 1 : 0, J.gente[1] ? 1 : 0]; J.calE = [0, 0]; J.calI = J.calI % 999 + 1; calPinta();
 }
 function aviso(h, s, k) { $('av').innerHTML = '<div class="' + (k || '') + '">' + h + '</div>'; $('av').className = 'on'; J.avT = s; }
 function avisoPausa() { if (J.pausa) { musicaPara(); aviso('Pausa<small>' + esc(nomeDe(J.quemP)) + ' parou o duelo. Segure o botão do celular para continuar.</small>', 1e9); } else { $('av').className = ''; J.avT = 0; } }
@@ -3163,7 +3210,7 @@ function cenaMontar(dt) {
 function catmull(a, b, c, d, t) { return [0, 1, 2].map(function (i) { return .5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t * t * t); }); }
 function metade(G, i, dt) {
   var M = G.M[i], C = J.cores[i], r = G.jog[i].r, cor = C.a, v = { x: i * .5, w: .5, olho: CAM, alvo: CALVO, fov: CFOV, esp: [], sol: [], ped: J.ped[i].map(function (o) { o.k = o.t > .7 ? Math.max(0, 1 - (o.t - .7) / .4) : 1; return o; }) }, T = G.T, tr = J.treme[i], R = J.ras[i], u = M.u, k;
-  luzes(v, C, Math.max(0, T), T < 0 ? .45 + .45 * (1 + T / ESPERA) : G.final ? 1.15 : 1, J.verm[i], J.clar[i]); v.trx = Math.sin(J.t * 71) * tr * .035 + J.emp[i][0]; v.try = Math.cos(J.t * 83) * tr * .035 + J.emp[i][1]; v.esp.push({ r: r, q: M.qr || M.q, c: M.c, cor: cor, k: T < -2.4 ? Math.max(0, (T + ESPERA)) : 1 + J.clar[i] * .5 });
+  luzes(v, C, Math.max(0, T), T < 0 ? .45 + .45 * (1 + T / ESPERA) : G.final ? 1.15 : 1, J.verm[i], J.clar[i]); v.trx = Math.sin(J.t * 71) * tr * .035 + J.emp[i][0]; v.try = Math.cos(J.t * 83) * tr * .035 + J.emp[i][1]; v.esp.push({ r: r, q: M.qr || M.q, c: M.c, cor: cor, k: calibrando() ? 1 : T < -2.4 ? Math.max(0, (T + ESPERA)) : 1 + J.clar[i] * .5 });
   if (dt) { R.unshift({ a: vsoma(M.c, u, .45), b: vsoma(M.c, u, LAM), t: J.t }); while (R.length > 16 || (R.length && J.t - R[R.length - 1].t > .2)) R.pop(); }
   G.vivos[i].forEach(function (o) { if (!o.p) return; var d = o.p[1] - CAM[1], f = limita((34 - d) / 8, .25, 1), b = o.tp === 'b' ? .55 + .6 * Math.pow(Math.abs(Math.sin(T * 7)), 2) : 1; if (d > .35) v.sol.push({ tp: o.tp, q: o.q, p: o.p, r: RAIO[o.tp], cor: alvoCor(i, o.tp), luz: [f, b] }); });
   v.F = function (F) {
@@ -3182,7 +3229,7 @@ function quadro(t) { requestAnimationFrame(quadro); if (window.PARA || (Q.trinta
 function passo(dt) {
   var G = J.G, i, o = []; if (J.fase !== 'joga') return; if (J.avT > 0 && (J.avT -= dt) <= 0) $('av').className = '';
   for (i = 0; i < 2; i++) if (J.gente[i]) { J.fora[i] = J.sala.vivo(i) && J.sala.v[i] ? 0 : J.fora[i] + dt; if (J.fora[i] > .5) o.push(nomeDe(i)); } o = o.join(' e '); if (J.off !== o) { J.off = o; $('off').style.display = o ? 'block' : 'none'; if (o) { musicaPara(); $('off').innerHTML = '<p>Sem sinal do celular de ' + esc(o) + '. O duelo parou.<br>Leia o QR code e entre com o mesmo nome.</p>' + $('qr').innerHTML; } }
-  if (J.pausa || o) return; partidaAnda(G, dt); brilhosAndam(dt); if (J.fase !== 'joga') return; placar(); if (G.T > -.2 && G.T < G.dur + .2) musicaAnda(G.T, G.T < TEMPO * 8 ? 'i' : parteEm(G.T, G.dur)); else if (G.T > G.dur) musicaPara();
+  if (J.pausa || o) return; if (calibrando()) { for (i = 0; i < 2; i++) maoAnda(G, G.M[i], dt); return; } if (J.volta > 0) { J.volta -= dt; for (i = 0; i < 2; i++) maoAnda(G, G.M[i], dt); return; } partidaAnda(G, dt); brilhosAndam(dt); if (J.fase !== 'joga') return; placar(); if (G.T > -.2 && G.T < G.dur + .2) musicaAnda(G.T, G.T < TEMPO * 8 ? 'i' : parteEm(G.T, G.dur)); else if (G.T > G.dur) musicaPara();
 }
 /* --- começo: o mesmo endereço serve para a TV e para o celular (?c=SALA) --- */
 if (!window.SO_CENA) (function () {
