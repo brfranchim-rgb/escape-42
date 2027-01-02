@@ -73,7 +73,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#232838;curso
     <div id="h1" class="pj"><i class="br" id="br1"></i><p id="p1"></p><div class="vi"><i id="v1"></i></div><div class="en"><i id="e1"></i></div><p class="es" id="s1"></p></div>
     <div id="rel"></div><div id="rod"></div><div id="g0" class="gs"></div><div id="g1" class="gs"></div><div id="a0" class="am"></div><div id="a1" class="am"></div><div id="av"></div><div id="off"></div></div>
   <div id="abre" class="tela"><h1 class="logo">Varinhada</h1><p id="a-lema">O celular é a varinha</p><button id="b-abre">Abrir a sala</button></div>
-  <div id="lobby" class="tela"><h1 class="logo">Varinhada</h1><ol class="cx"><li>Segure o polegar na tela, desenhe o gesto no ar e solte.</li><li>Celular no peito defende. Na hora exata, devolve.</li><li>Todo duelo dá pontos para gastar nas lojas do celular.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button></div>
+  <div id="lobby" class="tela"><h1 class="logo">Varinhada</h1><ol class="cx"><li>Desenhe o gesto no ar com o celular: o feitiço sai na hora.</li><li>Celular no peito defende. Na hora exata, devolve.</li><li>Todo duelo dá pontos para gastar nas lojas do celular.</li></ol><div id="l-dir" class="cx"><div id="qr"></div><p id="l-qr"></p><p id="l-cod"></p></div><div id="l0" class="jg"></div><div id="l1" class="jg"></div><p id="l-op" class="cx"></p><button id="b-vai"></button></div>
   <div id="final" class="tela"><div id="f-carta" class="cx"><h2 id="f-tit"></h2><div id="f-lis"></div><p id="f-loja">As lojas estão abertas no celular</p><button id="b-novo">Revanche</button><button id="b-sala">Voltar à sala</button><p id="f-min"></p></div></div>
 </div></div>
 <div id="cel">
@@ -2464,20 +2464,40 @@ var NG = 32, MOLDES = (function () {
   var M = {}, k, g, L, i, j, c; function espelha(P) { return P.map(function (q) { return [-q[0], q[1]]; }); }
   for (k in GESTOS) { g = GESTOS[k]; if (g.torce) continue; L = []; if (g.roda) for (i = 0; i < 12; i++) { c = []; for (j = 0; j <= 24; j++) c.push([Math.cos(i * .5236 - j * .2618), Math.sin(i * .5236 - j * .2618)]); L.push(c, espelha(c)); } else { L.push(g.p); if (g.lado2) L.push(espelha(g.p)); } M[k] = L.map(function (p) { return iguala(p, NG); }); } return M;
 })();
-/* sem o botão do polegar, a mão sai do meio, desenha e muitas vezes já volta: esses caminhos também contam como o gesto */
-var MOLDES_S = (function () { var M = {}, k; for (k in MOLDES) { M[k] = []; MOLDES[k].forEach(function (p) { var o = [[0, 0]]; M[k].push(p, iguala(o.concat(p), NG), iguala(p.concat(o), NG), iguala(o.concat(p, o), NG)); }); } return M; })();
 /* distância média entre o gesto e o molde, aceitando o desenho um pouco tombado e um pouco mais largo ou mais alto */
 function difere(R, M) {
   var m = 9, t, c, s, i, d, x, y, k; for (t = -2; t < 3; t++) { c = Math.cos(t * .13); s = Math.sin(t * .13); for (k = 0; k < 3; k++) { d = 0; for (i = 0; i < NG; i++) { x = (R[i][0] * c - R[i][1] * s) * [1, .84, 1][k]; y = (R[i][0] * s + R[i][1] * c) * [1, 1, .84][k]; x -= M[i][0]; y -= M[i][1]; d += Math.sqrt(x * x + y * y); } m = Math.min(m, d / NG + Math.abs(t) * .012 + (k ? .01 : 0)); } } return m;
 }
+/* o caminho da ponta visto de trás da mão. O meio do gesto vira a frente, então vale com o celular deitado, inclinado ou em pé, e não depende da bússola. T: [[u, giro, frente x, frente y]...] */
+function noPlano(T) {
+  var i, m = [0, 0, 0], hx = 0, hy = 0, a, b; for (i = 0; i < T.length; i++) { m = vsoma(m, T[i][0]); hx += T[i][2] === undefined ? T[i][0][0] : T[i][2]; hy += T[i][3] === undefined ? T[i][0][1] : T[i][3]; } m = vnorm(m); a = Math.atan2(hx, hy); b = Math.atan2(m[2], m[0] * Math.sin(a) + m[1] * Math.cos(a)); a = qmul(qeixo(1, 0, 0, -b), qeixo(0, 0, 1, a));
+  return T.map(function (q) { var u = qgira(a, q[0]), h = Math.sqrt(u[0] * u[0] + u[2] * u[2]), t = Math.atan2(h, u[1]); return h < 1e-6 ? [0, 0] : [u[0] / h * t, u[2] / h * t]; });
+}
+/* --- leitura corrida: olha o movimento enquanto ele acontece e diz qual feitiço saiu, sem botão ---
+   B: [{ u, r: giro, f: frente, l: rapidez, t: segundos, p: lugar da mão }]. acabou: a mão parou, então tenta também pedaços do meio e a mão que anda sem girar */
+var COMECO = { desce: ['vale', 'canto', 'onda'], lado: ['raio'], vale: ['onda'], pico: ['onda'] }; // gestos que são o começo de outros: esperam um instante a mais
+var COB = .45;
+function leFluxo(B, lista, ajuda, acabou) {
+  var n = B.length, i, j, k, e, pk = 0, rot = [9e9, -9e9], P, M = [], ini, fim, r = { d: 9 }, seg = { d: 9 }, volta; if (n < 5) return { erro: 'curto' };
+  for (i = 0; i < n; i++) { pk = Math.max(pk, B[i].l); rot[0] = Math.min(rot[0], B[i].r); rot[1] = Math.max(rot[1], B[i].r); }
+  for (i = 2; i < n - 2; i++) if (B[i].l < pk * .55 && B[i].l <= B[i - 1].l && B[i].l < B[i + 1].l && B[i].l <= B[i - 2].l && B[i].l <= B[i + 2].l) M.push(i); M = M.slice(-7); ini = [0].concat(M); fim = acabou ? M.concat([n - 1]) : [n - 1];
+  function tenta(P, min) {
+    var S = [0], x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9, R, d, c; for (i = 0; i < n; i++) { if (i) S.push(S[i - 1] + Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2))); x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]); } volta = Math.max(x1 - x0, y1 - y0);
+    ini.forEach(function (a) { fim.forEach(function (b) {
+      if (b - a < 4 || B[b].t - B[a].t < .09 || B[b].t - B[a].t > 2.4) return; R = iguala(P.slice(a, b + 1), NG); if (!R || R.tam < min || R.tam < volta * .5) return; c = COB * (1 - (S[b] - S[a]) / S[n - 1]);
+      for (k = 0; k < lista.length; k++) { if (!MOLDES[lista[k]]) continue; for (e = 0; e < MOLDES[lista[k]].length; e++) { d = difere(R, MOLDES[lista[k]][e]) + c; if (d < r.d) { if (r.g !== lista[k]) seg = r; r = { g: lista[k], d: d, a: a, b: b, tam: R.tam }; } else if (r.g !== lista[k] && d < seg.d) seg = { g: lista[k], d: d }; } }
+    }); });
+  }
+  P = noPlano(B.map(function (q) { return [q.u, 0, q.f[0], q.f[1]]; })); tenta(P, .2); e = volta; if (lista.indexOf('torce') >= 0 && rot[1] - rot[0] > 1.05 && rot[1] - rot[0] > e * 1.7) return { g: 'torce', d: .1, a: 0, b: n - 1, q: limita(.55 + (rot[1] - rot[0] - .95) * .5, .55, 1) };
+  if (acabou && r.d > .36) { k = r; tenta(B.map(function (q) { return [q.p[0] * 3, q.p[2] * 3]; }), .3); if (r !== k && r.d > .3) r = k; }
+  if (!r.g) return { erro: e < .3 ? 'curto' : 'torto' }; if (r.d > (acabou ? .46 : .26) + ajuda * .02 || seg.d - r.d < .012) return { erro: 'torto', perto: r.g, tam: e }; r.q = limita(1.14 - r.d * 2.1, .4, 1); return r;
+}
 /* T: [[direção u, giro do punho acumulado em rad]...]; lista: gestos que a pessoa tem; ajuda: 0 a 3. Devolve { g, q } ou { erro } */
-function leGesto(T, lista, ajuda, solto) {
-  var i, m = [0, 0, 0], P, a, l, x, z, rot = [9, -9], R, B = null, C = null, k, d, e, L, corte, j, MO = solto ? MOLDES_S : MOLDES; if (T.length < 4) return { erro: 'curto' };
-  for (i = 0; i < T.length; i++) { m = vsoma(m, T[i][0]); rot[0] = Math.min(rot[0], T[i][1]); rot[1] = Math.max(rot[1], T[i][1]); } a = Math.atan2(m[0], m[1]); /* o meio do gesto vira a frente: não depende da bússola */
-  P = T.map(function (q) { var u = qgira(qeixo(0, 0, 1, a), q[0]), h = Math.sqrt(u[0] * u[0] + u[2] * u[2]), t = Math.atan2(h, u[1]); return h < 1e-6 ? [0, 0] : [u[0] / h * t, u[2] / h * t]; });
+function leGesto(T, lista, ajuda) {
+  var i, P, l, x, z, rot = [9, -9], R, B = null, C = null, k, d, e, L, corte, j; if (T.length < 4) return { erro: 'curto' };
+  for (i = 0; i < T.length; i++) { rot[0] = Math.min(rot[0], T[i][1]); rot[1] = Math.max(rot[1], T[i][1]); } P = noPlano(T);
   R = iguala(P, NG); l = R ? R.tam : 0; x = rot[1] - rot[0]; if (lista.indexOf('torce') >= 0 && x > .95 && x > l * 1.7) return { g: 'torce', q: limita(.55 + (x - .95) * .5, .55, 1) }; if (!R || l < .2) return { erro: 'curto' };
-  /* solto: sem botão, o começo do movimento pode ser só o preparo, então tenta também sem ele */
-  for (j = 0; j < (solto ? 5 : 3); j++) { corte = solto ? j * .11 : j * .07; L = j ? iguala(P.slice(Math.floor(P.length * corte)), NG) : R; if (!L || L.tam < l * .6) continue; for (k = 0; k < lista.length; k++) { if (!MO[lista[k]]) continue; for (e = 0; e < MO[lista[k]].length; e++) { d = difere(L, MO[lista[k]][e]) + corte * .25; if (!B || d < B.d) { if (B && B.g !== lista[k]) C = B; B = { g: lista[k], d: d }; } else if (B.g !== lista[k] && (!C || d < C.d)) C = { g: lista[k], d: d }; } } }
+  for (j = 0; j < 3; j++) { corte = j * .07; L = j ? iguala(P.slice(Math.floor(P.length * corte)), NG) : R; if (!L || L.tam < l * .6) continue; for (k = 0; k < lista.length; k++) { if (!MOLDES[lista[k]]) continue; for (e = 0; e < MOLDES[lista[k]].length; e++) { d = difere(L, MOLDES[lista[k]][e]) + corte * .25; if (!B || d < B.d) { if (B && B.g !== lista[k]) C = B; B = { g: lista[k], d: d }; } else if (B.g !== lista[k] && (!C || d < C.d)) C = { g: lista[k], d: d }; } } }
   z = .30 + ajuda * .03; if (!B || B.d > z || (C && C.d - B.d < .025)) return { erro: 'torto', perto: B && B.g }; return { g: B.g, q: limita(1.12 - B.d * 2.3, .4, 1) };
 }
 /* pontos do gesto ao longo do tempo (0 a 1), para o robô e para os desenhos animados */
@@ -2835,9 +2855,9 @@ function imgsAbre(L, ok) { var f = L.length; if (!f) return ok(); L.forEach(func
 
 /* ===== CELULAR: vira a varinha. Os sensores viram direção, giro e deslocamento; o gesto é reconhecido aqui mesmo, sem esperar a rede. O leitor de sensores veio da Raquetada e do duelo de espadas ===== */
 /* Eixos do jogo: x para a direita, y para a TV, z para cima. No celular, a ponta de cima é a ponta da varinha */
-/* h: gesto(traço) quando o desenho acaba no modo solto, defesa(sim) */
+/* h: lista() diz quais gestos valem agora, { g, a }, ou nada; saiu(gesto, traço); errou(motivo, traço); defesa(sim) */
 function sensorNovo(manda, h) {
-  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), qr: null, psi: 0, p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, calmo: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, des: false, tr: [], rol: 0, def: false, tdef: 0, solto: false, pre: [], par: 0, ini: 0 }, g0 = Math.PI / 180;
+  var S = { q: qbase([0, .8, .6], [0, -.6, .8]), qr: null, psi: 0, p: [0, 0, 0], vl: [0, 0, 0], w: [0, 0, 0], pico: 0, tq: 0, tm: 0, sinal: 0, n: 0, tem: false, dedo: false, centra: 0, calmo: 0, quieto: 0, prev: [0, 0, 0], wa: [0, 0, 0], ac: null, des: false, tr: [], rol: 0, def: false, tdef: 0, solto: true, fl: [], par: 0, pk: 0, ol: 0, cala: 0, ant: null, arma: false, fora: 0 }, g0 = Math.PI / 180;
   function crua(e) { return qmul(qmul(qeixo(0, 0, 1, (e.alpha || 0) * g0), qeixo(1, 0, 0, (e.beta || 0) * g0)), qeixo(0, 1, 0, (e.gamma || 0) * g0)); }
   /* para onde o celular aponta no chão: vale com ele deitado (ponta) ou em pé (costas) */
   function rumo(q) { var u = qgira(q, [0, 1, 0]), n = qgira(q, [0, 0, -1]), x = u[0] + n[0], y = u[1] + n[1]; return x * x + y * y < .02 ? null : Math.atan2(-x, y); }
@@ -2849,11 +2869,30 @@ function sensorNovo(manda, h) {
     /* celular calmo apontado para a TV: corrige aos poucos o desvio do sensor. Rápido na contagem, bem devagar durante o duelo */
     if (S.centra && l < .5 && Math.abs(u[2]) < .65) { S.calmo += dt; r = rumo(S.qr); if (S.calmo > .4 && r !== null) { d = r - S.psi; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .5) S.psi += d * Math.min(1, dt * S.centra); } } else S.calmo = 0;
     adianta(dt); S.rol += vdot(S.w, u) * dt; l = vtam(vcruz(S.w, u));
-    if (S.solto && !S.des) { S.pre.push([u, S.rol]); if (S.pre.length > 14) S.pre.shift(); if (!S.def && (l > 1.5 || Math.abs(vdot(S.w, u)) > 2.6)) { r = S.pre; S.comeca(); S.tr = r.map(function (x) { return [x[0], x[1] - r[r.length - 1][1]]; }); S.pre = []; S.ini = t; } } if (S.des) { S.tr.push([u, S.rol]); if (S.tr.length > 400) S.tr.shift(); if (S.solto) { S.par = l < .55 && Math.abs(vdot(S.w, u)) < .8 ? S.par + dt : 0; if (S.par > .12 || t - S.ini > 2600) { r = S.acaba(); if (r.length > 8) h.gesto(r); } } }
+    if (S.solto) vigia(u, t / 1000, Math.max(l, Math.abs(vdot(S.w, u)) * .7, vtam(S.vl) * 2.6), dt); else if (S.des) { S.tr.push([u, S.rol].concat(frente(q))); if (S.tr.length > 400) S.tr.shift(); }
     /* celular no peito: defende. Com o polegar desenhando, não */
-    r = (!S.des || S.solto) && noPeito(q, S.def); S.tdef = r !== S.def ? S.tdef + dt : 0; if (S.tdef > (r ? .07 : .1)) { S.tdef = 0; S.def = r; if (r && S.des) { S.des = false; S.tr = []; S.pre = []; } h.defesa(r); envia(true); return; }
+    /* só vale quem levou o celular ao peito: quem joga com ele em pé na mão não fica defendendo sem querer */
+    r = noPeito(q, S.def); S.fora = r ? 0 : S.fora + dt; if (S.fora > .7) S.arma = true; r = r && S.arma && !(S.des && (!S.solto || !S.def && S.fl.length && S.fl[0].u[2] > .62)); S.tdef = r !== S.def ? S.tdef + dt : 0; if (S.tdef > (r ? .07 : .1)) { S.tdef = 0; S.def = r; if (S.solto) { S.des = false; S.fl = []; S.cala = t / 1000 + (r ? .1 : .3); } h.defesa(r); envia(true); return; }
     S.pico = Math.max(S.pico * .9, l); envia(S.pico > 6 && l < S.pico * .7);
   };
+  /* para onde a mão olha no chão, com o celular deitado ou em pé */
+  function frente(q) { var u = qgira(q, [0, 1, 0]), n = qgira(q, [0, 0, -1]), k; k = 1 + 4 * Math.sqrt(u[0] * u[0] + u[1] * u[1]); return [u[0] * k + n[0], u[1] * k + n[1]]; }
+  /* sem botão: acompanha a mão o tempo todo e solta o feitiço no instante em que o gesto fica pronto */
+  function vigia(u, t, l, dt) {
+    var L = h.lista(), r, k, esp, F = S.fl; if (!L || t < S.cala) { if (S.des) { S.des = false; envia(true); } S.fl = []; S.pk = 0; return; }
+    F.push({ u: u, r: S.rol, f: frente(S.q), l: l, t: t, p: S.p.slice() });
+    if (!S.des) { if (F.length > 8) F.shift(); if (l > 1.4) { S.des = true; S.pk = l; S.par = 0; S.ol = 0; } else return; }
+    S.pk = Math.max(S.pk, l); S.par = l < Math.max(.7, Math.min(1.2, S.pk * .28)) ? S.par + dt : 0; while (F.length > 12 && t - F[0].t > 2.6) F.shift(); if (t - S.ol < .03) return; S.ol = t; if (S.pk < 1.7 && S.par < .15) return;
+    if (!S.def && S.arma && F[0].u[2] <= .62 && noPeito(S.q, false)) return; /* indo para o peito: é defesa */
+    k = S.par > .15; r = S.pk < 1.7 ? { erro: 'nada' } : leFluxo(F, L.g, L.a, k);
+    if (r.g) {
+      esp = r.g === 'desce' || r.g === 'lado' ? .05 : 0; if ((COMECO[r.g] || []).some(function (x) { return L.g.indexOf(x) >= 0; })) esp = r.g === 'desce' && L.g.indexOf('canto') >= 0 ? .28 : .14; if (S.par < esp) return;
+      /* a mão voltando para o lugar depois de um feitiço não é outro feitiço */
+      if (S.ant && t - S.ant.t < 1.1 && (r.g === 'desce' || r.g === 'lado') && vtam(vsoma(u, S.ant.u, -1)) < .45 * r.tam) { limpa(); return; }
+      S.ant = { u: F[0].u, t: t }; if (F[0].u[2] > .8 && S.def || noPeito(S.q, false)) { S.arma = false; S.fora = 0; } L = F.map(function (x) { return [x.u, x.r].concat(x.f); }); limpa(); S.cala = t + (r.g === 'torce' ? .5 : r.g === 'desce' || r.g === 'lado' ? .12 : .35); if (S.def) { S.def = false; h.defesa(false); } envia(true); h.saiu(r, L);
+    } else if (k) { L = F.map(function (x) { return [x.u, x.r].concat(x.f); }); k = S.pk > 3 && !(S.ant && t - S.ant.t < 1.1) && r.erro !== 'nada'; limpa(); envia(true); if (k) h.errou(r, L); }
+  }
+  function limpa() { S.des = false; S.fl = S.fl.slice(-2); S.pk = 0; S.par = 0; }
   S.comeca = function () { S.des = true; S.tr = []; S.rol = 0; S.par = 0; if (S.def) { S.def = false; h.defesa(false); } envia(true); }; S.acaba = function () { var L = S.tr; S.des = false; S.tr = []; envia(true); return L; }; S.defende = function (v) { if (S.def === v) return; S.def = v; h.defesa(v); envia(true); };
   /* para onde a mão vai nos próximos instantes: é o que a TV usa para tirar o atraso */
   function adianta(dt) {
@@ -2870,7 +2909,7 @@ function sensorNovo(manda, h) {
   };
   function envia(ja) { var k = function (v, e) { return Math.round(v * e); }, m = [++S.n].concat(S.q.map(function (x) { return k(x, 1000); }), S.p.map(function (x) { return k(x, 1000); }), S.prev.map(function (x) { return k(x, 50); }), [(S.def ? 1 : 0) + (S.des ? 2 : 0)]); manda(m, ja); }
   /* sem sensor: o dedo desenha o gesto na tela */
-  S.toque = function (x, y) { S.tem = true; S.q = S.def ? qbase([.2, .1, 1], [0, 1, 0]) : qbase([x * .7, 1, y * .6], [0, -.3, 1]); S.prev = [0, 0, 0]; if (S.des) S.tr.push([vnorm([x * .7, 1, y * .6]), 0]); envia(false); };
+  S.toque = function (x, y) { S.tem = true; S.solto = false; S.q = S.def ? qbase([.2, .1, 1], [0, 1, 0]) : qbase([x * .7, 1, y * .6], [0, -.3, 1]); S.prev = [0, 0, 0]; if (S.des) S.tr.push([vnorm([x * .7, 1, y * .6]), 0]); envia(false); };
   S.liga = function (ok) { // no iPhone precisa ser chamado dentro de um toque
     var D = window.DeviceOrientationEvent, M = window.DeviceMotionEvent, L = []; function ouve() { addEventListener('deviceorientation', S.gira); addEventListener('devicemotion', S.move); setTimeout(function () { ok(S.tem); }, 900); }
     try { if (D && D.requestPermission) L.push(D.requestPermission()); if (M && M.requestPermission) L.push(M.requestPermission()); } catch (e) {} if (L.length) Promise.all(L).then(ouve, ouve); else ouve();
@@ -2881,12 +2920,12 @@ function sensorNovo(manda, h) {
 /* --- o caderno de cada bruxo fica guardado no próprio celular: pontos, o que comprou e o que está usando --- */
 function cadernoAbre() {
   var c = null; try { c = JSON.parse(guardado('localStorage', 'varinhada-bruxo') || 'null'); } catch (e) {} if (!c || typeof c !== 'object') c = {}; function L(a, m, base) { a = Array.isArray(a) ? a.filter(function (x, i) { return typeof x === 'number' && x >= 0 && x < m && a.indexOf(x) === i; }) : []; base.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; } function n(v) { v = Math.floor(v); return v > 0 && isFinite(v) ? v : 0; }
-  c.pts = n(c.pts); c.xp = n(c.xp); c.vit = n(c.vit); c.due = n(c.due); c.ult = String(c.ult || ''); c.tv = L(c.tv, VARINHAS.length, [0]); c.tf = L(c.tf, FEITICOS.length, [0, 1, 2, 3]); c.tr = L(c.tr, ROUPAS.length, [0]); c.solto = !!c.solto; var sem = !c.b || !(c.b.c >= 0); c.b = bruxoVale(c.b); if (sem) { c.b.c = -1; c.b.p = Math.floor(Math.random() * PESSOAS.length); } if (c.tv.indexOf(c.b.v) < 0) c.b.v = 0; if (c.tr.indexOf(c.b.r) < 0) c.b.r = 0; c.b.f = c.b.f.filter(function (x) { return c.tf.indexOf(x) >= 0; }); for (var i = 0; c.b.f.length < 4; i++) if (c.b.f.indexOf(i) < 0) c.b.f.push(i); return c;
+  c.pts = n(c.pts); c.xp = n(c.xp); c.vit = n(c.vit); c.due = n(c.due); c.ult = String(c.ult || ''); c.tv = L(c.tv, VARINHAS.length, [0]); c.tf = L(c.tf, FEITICOS.length, [0, 1, 2, 3]); c.tr = L(c.tr, ROUPAS.length, [0]); c.solto = c.modo !== 'dedao'; var sem = !c.b || !(c.b.c >= 0); c.b = bruxoVale(c.b); if (sem) { c.b.c = -1; c.b.p = Math.floor(Math.random() * PESSOAS.length); } if (c.tv.indexOf(c.b.v) < 0) c.b.v = 0; if (c.tr.indexOf(c.b.r) < 0) c.b.r = 0; c.b.f = c.b.f.filter(function (x) { return c.tf.indexOf(x) >= 0; }); for (var i = 0; c.b.f.length < 4; i++) if (c.b.f.indexOf(i) < 0) c.b.f.push(i); return c;
 }
 function minus(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
 function controleInicia(cod) {
   document.body.className = 'cel'; var nome = guardado('localStorage', 'varinhada-nome') || '', C = cadernoAbre(), P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, U = 10, aba = 0, tela = '', minha = '', gl = 0, pronto = false, treino = -1, ganho = null, avT = 0;
-  var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }, { gesto: tenta, defesa: function (v) { if (tela === 'c-jogo') { if (v) vibra(25); jogo(); } } }); S.solto = C.solto; window.CEL = { S: S, e: function () { return E; }, s: function () { return s; }, c: function () { return C; } };
+  var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }, { lista: quais, saiu: tenta, errou: tenta, defesa: function (v) { if (tela === 'c-jogo') { if (v) vibra(25); jogo(); } } }); S.solto = C.solto; window.CEL = { S: S, e: function () { return E; }, s: function () { return s; }, c: function () { return C; } };
   function guarda() { guardado('localStorage', 'varinhada-bruxo', JSON.stringify(C)); } function manda() { guarda(); if (P) P.pede('bruxo', C.b); }
   function mede() { U = Math.min(innerWidth / 36, innerHeight / 64.5); document.documentElement.style.fontSize = U + 'px'; } mede(); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); minha = ''; });
   function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-casa', 'c-cal', 'c-lob', 'c-trei', 'c-jogo'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); } mostra('c-ini');
@@ -2896,7 +2935,7 @@ function controleInicia(cod) {
   if (nome) $('c-nome').value = nome; $('c-cod').textContent = cod; if (!CONFIG.url) $('c-av').textContent = 'O controle ainda não está ligado neste endereço.';
   $('c-form').onsubmit = function (e) {
     e.preventDefault(); if (P || !CONFIG.url) return; nome = $('c-nome').value.trim().slice(0, 10); if (!nome) { $('c-av').textContent = 'Escreva seu nome.'; return; } guardado('localStorage', 'varinhada-nome', nome); $('c-nome').blur(); somLiga(); $('c-av').textContent = 'Entrando…';
-    S.liga(function (tem) { S.dedo = !tem; document.body.className = 'cel' + (tem ? '' : ' dedo'); if (!tem) $('b-cen').querySelector('span').textContent = 'Defender'; if (E) segue(); }); cheia(); acorda();
+    S.liga(function (tem) { S.dedo = !tem; if (!tem) S.solto = false; document.body.className = 'cel' + (tem ? '' : ' dedo'); if (!tem) $('b-cen').querySelector('span').textContent = 'Defender'; if (E) segue(); }); cheia(); acorda();
     P = salaCelular(cod, nome, { entrou: function (x) { s = x; P.pede('bruxo', C.b.c < 0 ? bruxoVale(C.b) : C.b); }, cheio: function (t) { $('c-av').textContent = t; }, rede: function (t) { $('c-rede').textContent = t; $('c-rede').style.display = t ? 'block' : 'none'; }, estado: estado }); };
   por($('c-casas'), CASAS.map(function (c, i) { return '<button data-a="casa" data-x="' + i + '" style="background:' + c.cor + '">' + svgCasa(i) + '<b>' + c.nome + '</b><i>' + c.lugar + '. ' + c.lema + '.</i><small>' + c.dom + '</small></button>'; }).join(''));
   $('b-cal').onclick = function () { somLiga(); S.zera(); pronto = true; vibra(30); segue(); };
@@ -2905,16 +2944,17 @@ function controleInicia(cod) {
   function segura(id, f) { var b = $(id), t = null, i = b.querySelector('i'); function a(e) { e.preventDefault(); e.stopPropagation(); if (id === 'b-cen' && S.dedo) { S.defende(true); return; } clearTimeout(t); i.className = 'vai'; t = setTimeout(function () { i.className = ''; vibra(40); f(); }, 600); } function z(e) { e.stopPropagation(); clearTimeout(t); i.className = ''; if (id === 'b-cen' && S.dedo) S.defende(false); } b.addEventListener('touchstart', a); b.addEventListener('mousedown', a); ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function (n) { b.addEventListener(n, z); }); }
   segura('b-cen', function () { S.zera(); recado('Varinha alinhada'); }); segura('b-pau', function () { P.pede('pausa', 0); });
   /* --- o gesto: o polegar segura, a mão desenha, o polegar solta --- */
-  function tenta(L) {
-    var k = C.b.f.map(function (f) { return FEITICOS[f].g; }), r, n; if (treino >= 0) k = C.tf.map(function (f) { return FEITICOS[f].g; }).concat(C.tf.indexOf(treino) < 0 ? [FEITICOS[treino].g] : []); else if (tela !== 'c-jogo' || !E || E.f !== 'joga' || E.co) return; r = leGesto(L, k, VARINHAS[C.b.v].a, S.solto);
+  function quais() { var k = C.b.f.map(function (f) { return FEITICOS[f].g; }), g; if (treino >= 0) { g = FEITICOS[treino].g; return { g: C.tf.map(function (f) { return FEITICOS[f].g; }).filter(function (x) { return x !== g; }).concat([g]), a: VARINHAS[C.b.v].a }; } return tela === 'c-jogo' && E && E.f === 'joga' && !E.co ? { g: k, a: VARINHAS[C.b.v].a } : null; }
+  function tenta(r, L) {
+    var k = quais(), n; if (!k) return;
     if (treino >= 0) { risca(L); n = FEITICOS[treino]; if (r.g === n.g) { $('t-msg').textContent = (r.q >= .88 ? 'Perfeito! ' : 'Saiu! ') + Math.round(r.q * 100) + '%'; vibra(r.q >= .88 ? [20, 30, 60] : 30); somToca('perf'); } else { $('t-msg').textContent = r.erro === 'curto' ? 'Faça o gesto maior, com o punho' : r.g ? 'Isso foi ' + minus(GESTOS[r.g].nome) + '. Tente de novo' : 'Quase. Tente de novo'; vibra(8); } return; }
-    if (r.g) { n = k.indexOf(r.g); P.pede('lanca', [n, Math.round(r.q * 100)]); dica(FEITICOS[C.b.f[n]].nome + (r.q >= .88 ? ', perfeito!' : ''), 1); vibra(r.q >= .88 ? [15, 25, 50] : 25); } else if (!S.solto || r.erro !== 'curto') { dica(r.erro === 'curto' ? 'Faça o gesto maior' : 'O gesto não saiu'); vibra(8); }
+    if (r.g) { n = k.g.indexOf(r.g); P.pede('lanca', [n, Math.round(r.q * 100)]); dica(FEITICOS[C.b.f[n]].nome + (r.q >= .88 ? ', perfeito!' : ''), 1); vibra(r.q >= .88 ? [15, 25, 50] : 25); } else { dica(r.erro === 'curto' ? 'Faça o gesto maior' : 'Não saiu. Siga o desenho'); vibra(8); }
   }
   function dica(t, on) { avT = Date.now() + 1100; por($('c-dica'), t); $('c-dica').className = on ? 'on' : ''; }
-  function risca(L) { var c = $('t-risco'), g, R = iguala(L.map(function (q) { var u = q[0], a = CEL.m || 0; return [Math.atan2(u[0], Math.max(.2, u[1])), Math.asin(limita(u[2], -1, 1))]; }), 48), k = Math.min(2, window.devicePixelRatio || 1), w = c.width = c.clientWidth * k, h = c.height = c.clientHeight * k, z = Math.min(w, h) * .3; g = c.getContext('2d'); if (!R || R.tam < .1) return; g.lineWidth = z * .07; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = FEITICOS[treino].cor; g.beginPath(); R.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](w / 2 + q[0] * z, h * .44 - q[1] * z); }); g.stroke(); }
+  function risca(L) { var c = $('t-risco'), g, R = iguala(noPlano(L), 48), k = Math.min(2, window.devicePixelRatio || 1), w = c.width = c.clientWidth * k, h = c.height = c.clientHeight * k, z = Math.min(w, h) * .3; g = c.getContext('2d'); if (!R || R.tam < .1) return; g.lineWidth = z * .07; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = FEITICOS[treino].cor; g.beginPath(); R.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](w / 2 + q[0] * z, h * .44 - q[1] * z); }); g.stroke(); }
   function area(el) {
     function pos(e) { var t = e.touches && e.touches.length ? e.touches[0] : e.changedTouches ? e.changedTouches[0] : e, r = el.getBoundingClientRect(); return [((t.clientX - r.left) / r.width - .5) * 2, (.5 - (t.clientY - r.top) / r.height) * 2 * r.height / r.width]; } var em = false;
-    function ini(e) { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); somLiga(); if (em || (S.solto && !S.dedo)) return; em = true; S.comeca(); if (S.dedo) S.toque.apply(S, pos(e)); if (tela === 'c-jogo') jogo(); } function mv(e) { if (!em) return; if (e.cancelable) e.preventDefault(); if (S.dedo) S.toque.apply(S, pos(e)); } function fim(e) { if (!em || (e.touches && e.touches.length)) return; em = false; var L = S.acaba(); tenta(L); if (tela === 'c-jogo') jogo(); }
+    function ini(e) { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); somLiga(); if (em || (S.solto && !S.dedo)) return; em = true; S.comeca(); if (S.dedo) S.toque.apply(S, pos(e)); if (tela === 'c-jogo') jogo(); } function mv(e) { if (!em) return; if (e.cancelable) e.preventDefault(); if (S.dedo) S.toque.apply(S, pos(e)); } function fim(e) { if (!em || (e.touches && e.touches.length)) return; em = false; var L = S.acaba(), k = quais(); if (k) tenta(leGesto(L, k.g, k.a), L); if (tela === 'c-jogo') jogo(); }
     el.addEventListener('touchstart', ini, { passive: false }); el.addEventListener('touchmove', mv, { passive: false }); el.addEventListener('touchend', fim); el.addEventListener('touchcancel', function () { if (em) { em = false; S.acaba(); } }); el.addEventListener('mousedown', ini); addEventListener('mousemove', mv); addEventListener('mouseup', fim);
   } area($('c-jogo')); area($('t-area'));
   function estado(d) {
@@ -2933,7 +2973,7 @@ function controleInicia(cod) {
     if (!aba) {
       if (E.f === 'fim' && ganho) h += '<div class="ganho"><h2>' + (ganho.v ? 'Você venceu!' : 'Fim do duelo') + '</h2><p><b>+' + ganho.t + ' pontos</b></p><p>' + ganho.l.map(function (x) { return x[0] + ' ' + x[1]; }).join('<br>') + '</p><p>Gaste nas lojas aqui em cima.</p></div>';
       if (E.h && E.f === 'lobby') h += (o ? '' : '<h3>Robô</h3><div class="li">' + NIVEIS.map(function (n, i) { return '<button data-a="nivel" data-x="' + i + '" class="' + (E.o.nivel === i ? 'sim' : '') + '">' + n.nome + '<small>' + n.txt + '</small></button>'; }).join('') + '</div>') + '<h3>Ganha quem vencer</h3><div class="li">' + [1, 2, 3].map(function (n) { return '<button data-a="rod" data-x="' + n + '" class="' + (E.o.rod === n ? 'sim' : '') + '">' + n + (n > 1 ? ' rodadas' : ' rodada') + '</button>'; }).join('') + '</div>';
-      if (!S.dedo && !(E.f === 'fim' && ganho)) h += '<h3>Como lançar</h3><div class="li d">' + ['Com o polegar<small>segura, desenha e solta</small>', 'Só no movimento<small>sem tocar na tela</small>'].map(function (t, i) { return '<button data-a="solto" data-x="' + i + '" class="' + (+C.solto === i ? 'sim' : '') + '">' + t + '</button>'; }).join('') + '</div>'; if (E.f === 'lobby') h += '<h3>Seus feitiços: treine os gestos na aba Feitiços. Para se defender, encoste o celular no peito.</h3>';
+      if (!S.dedo && !(E.f === 'fim' && ganho)) h += '<h3>Como lançar</h3><div class="li d">' + ['Só o movimento<small>o feitiço sai sozinho</small>', 'Com o polegar<small>segura, desenha e solta</small>'].map(function (t, i) { return '<button data-a="solto" data-x="' + i + '" class="' + (+!C.solto === i ? 'sim' : '') + '">' + t + '</button>'; }).join('') + '</div>'; if (E.f === 'lobby') h += '<h3>Seus feitiços: treine os gestos na aba Feitiços. Para se defender, encoste o celular no peito.</h3>';
     } else if (aba === 1) h = VARINHAS.map(function (v, i) { var n = [pct(v.f, 'Força'), pct(v.e, 'Energia'), pct(v.d, 'Defesa'), v.a > 1 ? 'Perdoa gesto torto' : !v.a ? 'Pede gesto certo' : ''].filter(Boolean).join(', '); return '<div class="it"><b>' + v.nome + '</b><small>' + v.txt + '</small><small class="n">' + (n || 'Equilibrada') + '</small>' + bt(C.tv.indexOf(i) >= 0, C.b.v === i, v.preco, 'v', i) + '</div>'; }).join('');
     else if (aba === 2) h = '<h3>Leve 4 para o duelo. Tocar em Usar troca o mais antigo.</h3>' + FEITICOS.map(function (f, i) { return '<div class="it g"><span style="color:' + f.cor + '">' + gestoSvg(f.g) + '</span><b>' + f.nome + '</b><small>' + f.txt + '</small><small class="n">' + (f.d ? 'Dano ' + f.d + ', e' : 'E') + 'nergia ' + f.en + '</small><button class="tr" data-a="treina" data-x="' + i + '">Treinar: ' + minus(GESTOS[f.g].nome) + '</button>' + bt(C.tf.indexOf(i) >= 0, C.b.f.indexOf(i) >= 0, f.preco, 'f', i) + '</div>'; }).join('');
     else if (aba === 3) h = ROUPAS.map(function (r, i) { return '<div class="it"><b>' + r.nome + '</b><small>' + r.txt + '</small>' + bt(C.tr.indexOf(i) >= 0, C.b.r === i, r.preco, 'r', i) + '</div>'; }).join('');
@@ -2945,8 +2985,8 @@ function controleInicia(cod) {
   function compra(lista, x, preco, n) { if (lista.indexOf(x) >= 0) return true; if (C.pts < preco) { recado('Faltam ' + (preco - C.pts) + ' pontos'); return false; } C.pts -= preco; lista.push(x); somToca('compra'); vibra([20, 30, 40]); recado(n + ' é seu!'); return true; }
   $('cel').addEventListener('click', function (e) {
     var b = e.target, a, x, f; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-a'))) b = b.parentNode; if (!b || b === this || !P || !E) return; somLiga(); a = b.getAttribute('data-a'); x = +b.getAttribute('data-x'); vibra(12);
-    if (a === 'aba') aba = x; else if (a === 'casa') { C.b.c = x; manda(); minha = ''; } else if (a === 'p') { C.b.p = x; manda(); } else if (a === 'solto') { C.solto = !!x; S.solto = C.solto; guarda(); } else if (a === 'v') { if (compra(C.tv, x, VARINHAS[x].preco, VARINHAS[x].nome)) { C.b.v = x; manda(); minha = ''; } } else if (a === 'r') { if (compra(C.tr, x, ROUPAS[x].preco, ROUPAS[x].nome)) { C.b.r = x; manda(); } }
-    else if (a === 'f') { f = C.b.f.indexOf(x); if (f < 0 && compra(C.tf, x, FEITICOS[x].preco, FEITICOS[x].nome)) { C.b.f.shift(); C.b.f.push(x); manda(); } } else if (a === 'treina') { treino = x; f = FEITICOS[x]; por($('t-info'), '<span style="color:' + f.cor + '">' + gestoSvg(f.g) + '</span><b>' + f.nome + ': ' + minus(GESTOS[f.g].nome) + '</b>'); $('t-msg').textContent = S.dedo ? 'Desenhe aqui com o dedo' : S.solto ? 'Faça o gesto apontando para a TV' : 'Segure o polegar aqui, desenhe no ar e solte'; f = $('t-risco'); f.width = f.width; } else { P.pede(a, x); return; } segue();
+    if (a === 'aba') aba = x; else if (a === 'casa') { C.b.c = x; manda(); minha = ''; } else if (a === 'p') { C.b.p = x; manda(); } else if (a === 'solto') { C.solto = !x; C.modo = x ? 'dedao' : 'mao'; S.solto = C.solto; guarda(); } else if (a === 'v') { if (compra(C.tv, x, VARINHAS[x].preco, VARINHAS[x].nome)) { C.b.v = x; manda(); minha = ''; } } else if (a === 'r') { if (compra(C.tr, x, ROUPAS[x].preco, ROUPAS[x].nome)) { C.b.r = x; manda(); } }
+    else if (a === 'f') { f = C.b.f.indexOf(x); if (f < 0 && compra(C.tf, x, FEITICOS[x].preco, FEITICOS[x].nome)) { C.b.f.shift(); C.b.f.push(x); manda(); } } else if (a === 'treina') { treino = x; f = FEITICOS[x]; por($('t-info'), '<span style="color:' + f.cor + '">' + gestoSvg(f.g) + '</span><b>' + f.nome + ': ' + minus(GESTOS[f.g].nome) + '</b>'); $('t-msg').textContent = S.dedo ? 'Desenhe aqui com o dedo' : S.solto ? 'Desenhe no ar com o celular. O risco aparece aqui' : 'Segure o polegar aqui, desenhe no ar e solte'; f = $('t-risco'); f.width = f.width; } else { P.pede(a, x); return; } segue();
   });
   $('t-sai').onclick = function () { treino = -1; segue(); };
   /* --- duelando: a tela é o cabo da varinha --- */
@@ -2954,7 +2994,7 @@ function controleInicia(cod) {
     var t, k, w, h, d = E.du, z = C.b.v + '.' + C.b.c; abre3d(); if (minha !== z && gl === 2) { minha = z; k = Math.min(2, window.devicePixelRatio || 1); w = Math.round(innerWidth * k); h = Math.round(innerHeight * k); soBruxo(C.b, w, h, 0, 2); var c = $('c-mao'); c.width = w; c.height = h; c.getContext('2d').drawImage(T3.c, 0, 0); } if (!d) return;
     por($('c-vida'), '<div><i style="width:' + d.v + '%"></i><b>Vida ' + d.v + '</b></div><div><i style="width:' + d.e + '%"></i><b>Energia</b></div>'); por($('c-fei'), C.b.f.map(function (f) { f = FEITICOS[f]; return '<div style="border-color:' + f.cor + '" class="' + (f.en > d.e + 4 || d.p ? 'nao' : '') + '"><span style="color:' + f.cor + '">' + gestoSvg(f.g) + '</span><b>' + f.nome + '</b><small>energia ' + f.en + '</small></div>'; }).join(''));
     $('b-pau').querySelector('span').textContent = E.f === 'pausa' ? 'Continuar' : 'Pausar'; $('c-pop').style.display = E.f === 'pausa' ? 'block' : 'none'; if (Date.now() < avT) return;
-    if (E.f === 'pausa') t = 'Duelo pausado'; else if (S.def) t = 'Defendendo'; else if (S.des) t = 'Desenhe e solte'; else if (E.co) t = S.dedo ? 'Desenhe o gesto com o dedo' : 'Aponte para a TV'; else t = S.dedo ? 'Desenhe um gesto na tela' : S.solto ? 'Faça um gesto. No peito, defende' : 'Segure o polegar e desenhe. No peito, defende'; por($('c-dica'), t); $('c-dica').className = S.def || S.des ? 'on' : '';
+    if (E.f === 'pausa') t = 'Duelo pausado'; else if (S.def) t = 'Defendendo'; else if (S.des) t = S.solto ? 'Lendo o gesto' : 'Desenhe e solte'; else if (E.co) t = S.dedo ? 'Desenhe o gesto com o dedo' : 'Aponte para a TV'; else t = S.dedo ? 'Desenhe um gesto na tela' : S.solto ? 'Desenhe no ar. No peito, defende' : 'Segure o polegar e desenhe. No peito, defende'; por($('c-dica'), t); $('c-dica').className = S.def || S.des ? 'on' : '';
   }
   setInterval(function () { if (S.dedo && P && !S.des) S.toque(0, 0); }, 400);
 }
