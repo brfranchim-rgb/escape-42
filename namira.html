@@ -69,7 +69,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;background:#2a2d33;curso
 #b-rec,#b-cen{position:absolute;width:10rem;height:10rem;margin-left:-5rem;padding:0 .4rem;border-radius:50%;font-size:1.9rem;line-height:1.05;border:.35rem solid rgba(255,255,255,.55)}#b-rec{left:38%;bottom:.3rem;background:#34506b}#b-cen{left:21%;bottom:1.6rem}#b-rec.on,#b-cen.on{background:#ffb52e;color:#14100a}.canh #b-rec{left:62%}.canh #b-cen{left:79%}
 #b-pau,#b-pula{position:absolute;overflow:hidden;line-height:1.05}#b-pau{right:1rem;top:1rem;width:10rem;height:5rem;font-size:1.8rem;padding:0}#b-pula{bottom:1rem;height:6rem;font-size:2rem}#b-pau span,#b-pau small{position:relative;display:block}#b-pau small{font-size:1.4rem}#b-pau i{position:absolute;left:0;top:0;height:100%;width:0;background:#c5281f}#b-pau i.vai{width:100%;-webkit-transition:width .6s linear;transition:width .6s linear;padding:0;margin:0}
 #b-pula,#c-tv{display:none}.cal #c-placar,.cal #b-rec,.cal #b-cen,.cal #b-pau{display:none}.cal #b-pula{display:block;left:1rem;width:10rem}.canh #b-pula{left:auto;right:1rem}.cal #c-dica{left:1rem;right:1rem;font-size:2.05rem}.cal #c-tv{display:block;position:absolute;left:34%;bottom:1.6rem;width:12.4rem;height:7rem;margin-left:-6.2rem;background:#14161a;border:.4rem solid #fff;border-radius:.5rem}.canh #c-tv{left:66%!important}#c-tv i{position:absolute;left:-1.5rem;top:-1.5rem;width:3rem;height:3rem;border-radius:50%;background:#c5281f;border:.4rem solid #ffb52e}#c-tv.dois i{left:auto;top:auto;right:-1.5rem;bottom:-1.5rem}
-#cel>#c-rec{top:20rem;width:30rem;margin-left:-15rem;background:#fff;color:#14100a;font-weight:700;font-size:2.2rem;padding:1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;z-index:6}#c-rec.on{opacity:1!important}
+#cel>#c-rec{top:20rem;width:30rem;margin-left:-15rem;background:#fff;color:#14100a;font-weight:700;font-size:2.2rem;padding:1.1rem;border-radius:.5rem;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s;z-index:6}#c-rec.on{opacity:1!important}#c-jogo #c-rec{position:absolute;top:.6rem;left:56%;width:28rem;margin-left:-14rem;font-size:2rem;padding:1rem .6rem;text-align:center;background:#fff!important;color:#14100a!important;border-radius:.5rem;z-index:9}
 #cel>#c-rede{display:none;left:0;bottom:0;width:100%;margin:0;background:#c5281f;font-size:1.7rem;padding:.4rem;z-index:7}
 </style></head><body>
 <div id="tv"><canvas id="c"></canvas><div id="pal">
@@ -3015,7 +3015,7 @@ var SENS = [['Calma', 1.35], ['Igual à mão', 1], ['Rápida', .7]];
 function sensorNovo(manda) {
   /* sx e sy: quantos radianos a mão gira para a mira andar uma unidade. Saem dos dois tiros nos cantos da TV.
      y0 e p0: para onde o celular aponta quando a mira está no meio. Só mudam no alinhamento e no botão "Mira no meio": nunca sozinhos */
-  var S = { tem: false, dedo: false, cano: 1, inv: 1, ponto: 1, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
+  var S = { tem: false, dedo: false, cano: 1, des: 0, hv: 0, mult: 1, sx: .2, sy: .2, y0: 0, p0: 0, yaw: 0, pitch: 0, fy: 0, fp: 0, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, gx: 0, gy: 0, tq: 0, to: 0, tg: 0, n: 0, seg: 0, tiros: 0, mt: [0, 0], hist: [], firme: 0, centra: 0, calmo: 0, giro: -1, q: null,
     par: { base: 5, vel: 17, tv: .024, lead: .045, lim: .3 }, parG: { base: 13, vel: 13, tv: .019, lead: .05, lim: .28, tau: .09 } }, g0 = Math.PI / 180;
   /* giroscópio: 4 jeitos de ler o aparelho (ordem dos eixos e unidade). Só vale o que bater com a bússola */
   var GI = [[0, 0], [0, 0], [0, 0], [0, 0]], GE = [0, 0, 0, 0], GM = 0, GR = [0, 0, 0, 0], GRM = 0, JAN = [];
@@ -3023,13 +3023,15 @@ function sensorNovo(manda) {
   function gira(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function zeraV() { S.cx = (gira(S.fy - S.y0)) / (S.sx * S.mult); S.cy = (S.fp - S.p0) / (S.sy * S.mult); S.x = limita(S.cx, -ASP, ASP); S.y = limita(S.cy, -1, 1); S.vx = S.vy = 0; S.hist = []; }
   S.zera = function () { var r = S.rumo(); S.y0 = r[0]; S.p0 = r[1]; zeraV(); envia(true); };
-  /* virou o celular para o outro lado: o cano é a outra ponta */
-  S.ponta = function (c) { S.ponto = c; c *= S.inv; if (c === S.cano) return; S.cano = c; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
+  /* o cano é o topo do celular, a não ser que os tiros nos cantos mostrem o contrário. A tela do aparelho virar sozinha não muda nada aqui */
+  S.vira = function () { S.cano = -S.cano; S.tem = S.tem ? 2 : false; S.hist = []; JAN = []; };
+  /* de que lado está a tela: negativo com ela em pé virada para a direita de quem atira, positivo para a esquerda, perto de zero deitada */
+  S.tomba = function () { return S.q ? qgira(S.q, [1, 0, 0])[2] * S.cano : 0; };
   /* a = canto de cima, à esquerda; b = canto de baixo, à direita, em [rumo, altura]. A TV inteira tem 4 x ASP de largura e 2 de altura */
   S.cantos = function (a, b, lado) {
     var x = gira(b[0] - a[0]) / (4 * ASP), y = (a[1] - b[1]) / 2, m, r;
     /* celular apontado pela outra ponta: o rumo sai certo e a altura, de cabeça para baixo. Troca a ponta em vez de recusar */
-    if (y < -.03 && x > .03) { S.inv = -S.inv; a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.ponta(S.ponto); }
+    if (y < -.03 && x > .03) { a = [a[0] + Math.PI, -a[1]]; b = [b[0] + Math.PI, -b[1]]; y = -y; S.vira(); }
     if (!(y > .03 && y < .5 && x > .03 && x < .5 && x / y > .5 && x / y < 2)) return false; r = x / y;
     /* de frente para a TV a medida é a mesma nos dois sentidos: junta as duas e o erro de pontaria nos cantos cai */
     if (r > .77 && r < 1.3) x = y = (x * 16 + y * 9) / 25; S.sx = x; S.sy = y; m = a[0] + gira(b[0] - a[0]) / 2; S.y0 = m + x * ASP * (lado ? 1 : -1); S.p0 = (a[1] + b[1]) / 2; zeraV(); return true;
@@ -3038,8 +3040,10 @@ function sensorNovo(manda) {
   S.gira = function (e) {
     if (e.alpha === null && e.beta === null) return; var t = performance.now(), dt = (t - S.to) / 1000, q = crua(e), u = qgira(q, [0, S.cano, 0]), h, k; S.q = q; S.to = t;
     h = u[0] * u[0] + u[1] * u[1]; k = Math.asin(limita(u[2], -1, 1));
-    if (S.tem !== true) { h = !S.tem; S.tem = true; S.yaw = S.fy = Math.atan2(u[0], u[1]); S.pitch = S.fp = k; if (h) { S.y0 = S.yaw; S.p0 = S.pitch; } zeraV(); S.tq = t; JAN = []; return; }
-    if (h > .06) S.yaw += gira(Math.atan2(u[0], u[1]) - S.yaw); S.pitch = k; /* quase em pé não existe rumo: segura o último */
+    if (S.tem !== true) { S.hv = h; h = !S.tem; S.tem = true; S.yaw = S.fy = gira(Math.atan2(u[0], u[1]) - S.des); S.pitch = S.fp = k; if (h) { S.y0 = S.yaw; S.p0 = S.pitch; } zeraV(); S.tq = t; JAN = []; return; }
+    /* nenhuma mão gira mais de 35 graus de uma leitura para a outra: é a bússola pulando. Desconta o pulo e a mira não sai do lugar */
+    if (h > .15 && S.hv > .15 && dt < .08) { var pulo = gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); if (Math.abs(pulo) > .6) { S.des += pulo; JAN = []; } } S.hv = h;
+    if (h > .06) S.yaw += gira(Math.atan2(u[0], u[1]) - S.des - S.yaw); S.pitch = k; /* quase em pé não existe rumo: segura o último */
     confere(t);
     if (S.giro < 0 || t - S.tg > 120) { S.fy = S.yaw; S.fp = S.pitch; anda(t, S.par); return; }
     k = dt > .3 ? 1 : 1 - Math.exp(-dt / S.parG.tau); S.fy += gira(S.yaw - S.fy) * k; S.fp += (S.pitch - S.fp) * k;
@@ -3088,7 +3092,7 @@ function controleInicia(cod) {
   document.body.className = 'cel'; var nome = guardado('localStorage', 'namira-nome') || '', P = null, E = null, s = -1, msg = -1, hb = -1, sm = -1, tela = '', arma = armaVale(+(guardado('localStorage', 'namira-arma') || 0)), sens = limita(+(guardado('localStorage', 'namira-mira') || 1) | 0, 0, 2), pronto = false, rep = null, tiroEm = 0;
   var S = sensorNovo(function (m, ja) { return P ? P.solta(m, ja) : false; }); S.mult = SENS[sens][1]; window.CEL = { S: S, e: function () { return E; }, s: function () { return s; } };
   function mede() { var j = tela === 'c-jogo', a = innerWidth, b = innerHeight; if (j && a > b) { a = b; b = innerWidth; } document.documentElement.style.fontSize = Math.min(a / 36, b / 64.5) + 'px'; if (j) deita(); } addEventListener('orientationchange', function () { setTimeout(mede, 250); }); addEventListener('resize', function () { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; mede(); });
-  function mostra(x) { if (tela === x) return; tela = x; ['c-ini', 'c-lob', 'c-jogo'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); mede(); } mostra('c-ini');
+  var casa = $('c-rec').parentNode; function mostra(x) { if (tela === x) return; tela = x; (x === 'c-jogo' ? $('c-jogo') : casa).appendChild($('c-rec')); /* deitado, o recado gira junto e fica em cima, longe do gatilho */ ['c-ini', 'c-lob', 'c-jogo'].forEach(function (i) { $(i).style.display = i === x ? 'block' : 'none'; }); mede(); } mostra('c-ini');
   function cheia() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || !('ontouchstart' in window)) return; try { var r = f.call(d); if (r && r.then) r.then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }, function () {}); } catch (e) {} }
   function acorda() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {} } document.addEventListener('visibilitychange', function () { if (!document.hidden && P) acorda(); else S.larga(); });
   function vibra(x) { try { if (navigator.vibrate) navigator.vibrate(x); } catch (e) {} }
@@ -3106,17 +3110,19 @@ function controleInicia(cod) {
   toqueCurto('b-cen', function () { S.zera(); vibra(25); recado('Mira no meio'); }); segura('b-pau', function () { P.pede('pausa', 0); });
   toqueCurto('b-rec', function () { if (!E || E.f !== 'joga' || E.ok) return; vibra(20); P.pede('rec', 0); });
   /* --- a arma deitada. O gatilho fica na ponta do dedo indicador esticado (68% do comprimento), sempre no mesmo lugar. Atrás, no caminho do dedo: recarregar (38%) e mira no meio (21%) --- */
-  var canh = guardado('localStorage', 'namira-mao') === '1', calN = 0, calA = null, calR = '', flash = 0;
+  var canh = guardado('localStorage', 'namira-mao') === '1', calN = 0, calA = null, calR = '', flash = 0, esq = canh, lado = 0;
   function deita() {
-    var W = innerWidth, H = innerHeight, r = H >= W, a = window.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0, j = $('c-jogo'), s = j.style, L = r ? H : W, C = r ? W : H, rem = parseFloat(document.documentElement.style.fontSize) || 10, c; a = (a + 360) % 360;
-    s.width = L + 'px'; s.height = C + 'px'; s.webkitTransform = s.transform = !r ? 'none' : canh ? 'translate(' + W + 'px,0) rotate(90deg)' : 'translate(0,' + H + 'px) rotate(-90deg)'; j.className = canh ? 'canh' : '';
-    /* qual ponta do celular é a boca do cano */
-    c = r ? (a === 180 ? -1 : 1) : a === 270 ? 1 : a === 90 ? -1 : 1; if (!r && canh && a) c = -c; S.ponta(c); foto(L / rem);
+    var W = innerWidth, H = innerHeight, r = H >= W, a = window.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0, j = $('c-jogo'), s = j.style, L = r ? H : W, C = r ? W : H, rem = parseFloat(document.documentElement.style.fontSize) || 10, c = S.cano, giro = 0; a = (a + 360) % 360;
+    /* o cano desenhado sempre aponta para onde o celular aponta, e o desenho fica de cabeça para cima dos dois lados. Deitado com a tela para cima, vale a mão escolhida */
+    if (r) { if (a === 180) c = -c; giro = lado ? (lado < 0 ? -90 : 90) * c : (canh ? 90 : -90) * c; esq = (giro < 0) !== (c > 0); } else esq = a === 90 ? c > 0 : a === 270 ? c < 0 : canh;
+    s.width = L + 'px'; s.height = C + 'px'; s.webkitTransform = s.transform = !r ? 'none' : giro > 0 ? 'translate(' + W + 'px,0) rotate(90deg)' : 'translate(0,' + H + 'px) rotate(-90deg)'; j.className = esq ? 'canh' : ''; foto(L / rem);
   }
+  /* celular em pé, virado para o outro lado: desvira o desenho */
+  setInterval(function () { var t = S.tomba(), n = t < -.7 ? -1 : t > .7 ? 1 : Math.abs(t) < .3 ? 0 : lado; if (n === lado || S.seg || tela !== 'c-jogo') return; lado = n; deita(); }, 200);
   function foto(L) {
     /* a arma ocupa a parte de cima; embaixo fica o dedo indicador esticado */
     var A = ARMAS[arma], m = DEITADA[A.id], e = Math.min((L - 3) / m.w, 16.2 / m.h), g = $('c-foto'), u = PASTA + 'd-' + A.id, v = '.webp?v=' + ARTE_V;
-    g.style.width = m.w * e + 'rem'; g.style.height = m.h * e + 'rem'; g.style.top = 14.7 - m.h * e / 2 + 'rem'; g.style.left = (L - m.w * e) / 2 + 'rem'; g.style.webkitTransformOrigin = g.style.transformOrigin = (canh ? 1 - m.gx / m.w : m.gx / m.w) * 100 + '% ' + m.gy / m.h * 100 + '%';
+    g.style.width = m.w * e + 'rem'; g.style.height = m.h * e + 'rem'; g.style.top = 14.7 - m.h * e / 2 + 'rem'; g.style.left = (L - m.w * e) / 2 + 'rem'; g.style.webkitTransformOrigin = g.style.transformOrigin = (esq ? 1 - m.gx / m.w : m.gx / m.w) * 100 + '% ' + m.gy / m.h * 100 + '%';
     por($('c-peca'), '<img alt="" src="' + u + v + '"><img alt="" id="c-dente" src="' + u + '-g' + v + '">'); $('c-fogo').style.left = m.bx * e + 'rem'; $('c-fogo').style.top = m.by * e + 'rem';
   }
   /* --- gatilho --- */
@@ -3131,7 +3137,7 @@ function controleInicia(cod) {
   }
   function alinhou() { pronto = true; calR = ''; calN = 0; segue(); recado('Mira alinhada'); }
   toqueEm('b-pula', function () { if (pronto) return; S.sx = S.sy = .15; S.zera(); alinhou(); });
-  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + (calN ? '2 de 2: mire no canto de baixo, à direita, da TV e puxe o gatilho' : '1 de 2: mire no canto de cima, à esquerda, da TV e puxe o gatilho')); $('c-tv').className = calN ? 'dois' : ''; }
+  function calibra() { $('c-dica').className = 'on'; por($('c-dica'), calR + (calN ? '2 de 2: mire no canto de baixo, à direita, da TV e puxe o gatilho' : '1 de 2: segure como vai jogar e atire no canto de cima, à esquerda, da TV')); $('c-tv').className = calN ? 'dois' : ''; }
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); setInterval(function () { if (P && E && (S.seg || S.dedo)) S.envia(false); }, 150);
   function estado(d) {
     var era = E; E = d; if (d.hb && d.hb[0] !== hb) { if (hb >= 0) { vibra(d.hb[1] === 2 ? [80, 40, 160] : [70, 30, 70]); pisca(); } hb = d.hb[0]; } if (d.sm && d.sm[0] !== sm) { if (sm >= 0) somToca(d.sm[1], d.sm[2]); sm = d.sm[0]; } /* TV sem som: o celular toca no lugar dela */ if (d.mk !== msg) { if (msg >= 0 && d.mt) recado(d.mt); msg = d.mk; }
